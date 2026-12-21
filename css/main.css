@@ -3239,3 +3239,27 @@ body {
 .v1_717::before{content:"";position:absolute;inset:0;background:currentColor;mask:url("data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20viewBox%3D'0%200%2024%2024'%3E%3Cpath%20d%3D'M4%2012.5l5%205L20%206.5'%20fill%3D'none'%20stroke%3D'black'%20stroke-width%3D'1.8'%20stroke-linecap%3D'round'%20stroke-linejoin%3D'round'%2F%3E%3C%2Fsvg%3E") center/contain no-repeat;-webkit-mask:url("data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20viewBox%3D'0%200%2024%2024'%3E%3Cpath%20d%3D'M4%2012.5l5%205L20%206.5'%20fill%3D'none'%20stroke%3D'black'%20stroke-width%3D'1.8'%20stroke-linecap%3D'round'%20stroke-linejoin%3D'round'%2F%3E%3C%2Fsvg%3E") center/contain no-repeat;}
 .v1_743{background-image:none!important;border:0!important;position:absolute;}
 .v1_743::before{content:"";position:absolute;inset:0;background:currentColor;mask:url("data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20viewBox%3D'0%200%2024%2024'%3E%3Cpath%20d%3D'M4%2016.8%2015.9%204.9a2.1%202.1%200%200%201%203%203L7%2019.8%203%2021l1-4.2zM14.5%206.3l3.2%203.2'%20fill%3D'none'%20stroke%3D'black'%20stroke-width%3D'1.8'%20stroke-linecap%3D'round'%20stroke-linejoin%3D'round'%2F%3E%3C%2Fsvg%3E") center/contain no-repeat;-webkit-mask:url("data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20viewBox%3D'0%200%2024%2024'%3E%3Cpath%20d%3D'M4%2016.8%2015.9%204.9a2.1%202.1%200%200%201%203%203L7%2019.8%203%2021l1-4.2zM14.5%206.3l3.2%203.2'%20fill%3D'none'%20stroke%3D'black'%20stroke-width%3D'1.8'%20stroke-linecap%3D'round'%20stroke-linejoin%3D'round'%2F%3E%3C%2Fsvg%3E") center/contain no-repeat;}
+
+
+/* Seven evenly spaced destinations in the original bottom navigation. */
+.v1_746{
+  width:830px!important;left:305px!important;
+  display:flex!important;align-items:center!important;justify-content:space-around!important;
+  gap:3px!important;padding:7px 9px!important;box-sizing:border-box!important;
+  overflow:visible!important;
+}
+.v1_746>div{
+  position:relative!important;inset:auto!important;
+  flex:1 1 0!important;width:auto!important;height:39px!important;
+  min-width:0!important;margin:0!important;
+  display:flex!important;align-items:center!important;justify-content:center!important;
+  border-radius:19px!important;background:rgba(246,234,247,1)!important;
+  overflow:visible!important;
+}
+.v1_746>div:first-child{background:rgba(247,205,227,1)!important}
+.v1_746>div>span{
+  position:static!important;display:block!important;
+  width:auto!important;white-space:nowrap!important;
+  text-align:center!important;font-size:14px!important;
+  line-height:1.2!important;
+}
