@@ -124,7 +124,7 @@ function renderPaperNotes(){
  const holder=$('.v1_741');if(!holder)return;
  holder.innerHTML='';holder.classList.add('bk-note-holder');
  const notes=noteItems();
- const create=document.createElement('button');create.className='bk-note-create';create.type='button';create.textContent='＋ Новая заметка';create.addEventListener('click',()=>{const list=noteItems();list.push({id:'note-'+Date.now(),text:'',x:Math.max(20,holder.clientWidth-300),y:140+list.length*24});saveNoteItems(list);renderPaperNotes();const editors=holder.querySelectorAll('[data-note-edit]');const editor=editors[editors.length-1];if(editor)editor.click();});
+ const create=document.createElement('button');create.className='bk-note-create';create.type='button';create.textContent='＋ Новая заметка';create.addEventListener('click',()=>{const list=noteItems();list.push({id:'note-'+Date.now(),text:'',color:'#fffdf0',x:Math.max(20,holder.clientWidth-300),y:140+list.length*24,editOnCreate:true});saveNoteItems(list);renderPaperNotes();const editors=holder.querySelectorAll('[data-note-edit]');const editor=editors[editors.length-1];if(editor)editor.click();});
  holder.append(create);
  const base=holder.getBoundingClientRect();
  notes.forEach((item,index)=>{
@@ -132,23 +132,31 @@ function renderPaperNotes(){
   card.style.left=(Number(item.x)||0)+'px';card.style.top=(Number(item.y)||0)+'px';
   const head=document.createElement('div');head.className='bk-paper-head';
   const title=document.createElement('span');title.textContent='Путевая заметка';
+  const paletteBtn=document.createElement('button');paletteBtn.type='button';paletteBtn.className='bk-note-palette-toggle';paletteBtn.textContent='🎨';paletteBtn.title='Цвет заметки';
   const pencil=document.createElement('button');pencil.type='button';pencil.className='bk-note-pencil';pencil.textContent='✎';pencil.title='Редактировать заметку';pencil.dataset.noteEdit='1';
-  head.append(title,pencil);
+  head.append(title,paletteBtn,pencil);
+  const palette=document.createElement('div');palette.className='bk-note-palette';palette.hidden=true;
+  const colors=[['Кремовый','#fffdf0'],['Розовый','#ffe5ef'],['Лавандовый','#eee6ff'],['Мятный','#e5f5e8'],['Голубой','#e5f2ff'],['Персиковый','#ffeadc']];
+  colors.forEach(([label,color])=>{const swatch=document.createElement('button');swatch.type='button';swatch.className='bk-note-swatch';swatch.title=label;swatch.setAttribute('aria-label',label);swatch.style.backgroundColor=color;swatch.addEventListener('click',()=>{item.color=color;card.style.setProperty('--note-paper',color);saveNoteItems(noteItems());palette.querySelectorAll('.bk-note-swatch').forEach(b=>b.classList.toggle('selected',b===swatch));});palette.append(swatch);});
+  paletteBtn.addEventListener('click',()=>{palette.hidden=!palette.hidden;});
+  card.append(palette);
+  card.style.setProperty('--note-paper',item.color||'#fffdf0');
+  if(item.editOnCreate)palette.hidden=false;
   const body=document.createElement('div');body.className='bk-paper-text';body.textContent=item.text||'Нажми на карандаш, чтобы написать заметку';
   card.append(head,body);holder.append(card);
   pencil.addEventListener('click',()=>{
    if(card.classList.contains('editing'))return;
-   card.classList.add('editing');body.replaceChildren();
+   card.classList.add('editing');body.replaceChildren();palette.hidden=false;
    const input=document.createElement('textarea');input.className='bk-note-editor';input.value=item.text||'';input.placeholder='Твоя маленькая мысль…';body.append(input);
    pencil.textContent='✓';pencil.title='Сохранить заметку';
-   pencil.onclick=()=>{const list=noteItems(),found=list.find(n=>n.id===item.id);if(found)found.text=input.value;saveNoteItems(list);renderPaperNotes();};
+   pencil.onclick=()=>{const list=noteItems(),found=list.find(n=>n.id===item.id);if(found){found.text=input.value;delete found.editOnCreate;}saveNoteItems(list);renderPaperNotes();};
    input.focus();
   });
   const startDrag=e=>{
    if(e.target.closest('button,textarea,input'))return;
    e.preventDefault();const rect=card.getBoundingClientRect(),sx=e.clientX,sy=e.clientY,ox=rect.left,oy=rect.top;
    card.setPointerCapture?.(e.pointerId);card.classList.add('dragging');
-   const scaleX=base.width/(holder.offsetWidth||base.width),scaleY=base.height/(holder.offsetHeight||base.height);const startLeft=parseFloat(card.style.left)||0,startTop=parseFloat(card.style.top)||0;const move=ev=>{card.style.left=Math.max(0,Math.min(holder.offsetWidth-40,startLeft+(ev.clientX-sx)/scaleX))+'px';card.style.top=Math.max(0,Math.min(holder.offsetHeight-40,startTop+(ev.clientY-sy)/scaleY))+'px';};
+   const scaleX=base.width/(holder.offsetWidth||base.width),scaleY=base.height/(holder.offsetHeight||base.height);const startLeft=parseFloat(card.style.left)||0,startTop=parseFloat(card.style.top)||0;const move=ev=>{card.style.left=Math.max(0,Math.min(holder.clientWidth-card.offsetWidth,startLeft+(ev.clientX-sx)/scaleX))+'px';card.style.top=Math.max(0,Math.min(holder.clientHeight-card.offsetHeight,startTop+(ev.clientY-sy)/scaleY))+'px';};
    const stop=()=>{card.classList.remove('dragging');card.removeEventListener('pointermove',move);card.removeEventListener('pointerup',stop);card.removeEventListener('pointercancel',stop);const list=noteItems(),found=list.find(n=>n.id===item.id);if(found){found.x=parseFloat(card.style.left)||0;found.y=parseFloat(card.style.top)||0;saveNoteItems(list);}};
    card.addEventListener('pointermove',move);card.addEventListener('pointerup',stop);card.addEventListener('pointercancel',stop);
   };
