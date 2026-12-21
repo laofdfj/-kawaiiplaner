@@ -17,8 +17,8 @@ const fmt=(k,o={day:'numeric',month:'long',year:'numeric'})=>new Intl.DateTimeFo
 const tasks=()=>state.days[state.selectedDate]||(state.days[state.selectedDate]=[]);
 const catalog=[{id:'bow',name:'Бантик',price:120,icon:'🎀',kind:'Аксессуар'},{id:'hood',name:'Мягкое худи',price:260,icon:'🧥',kind:'Одежда'},{id:'star',name:'Звёздная заколка',price:180,icon:'⭐',kind:'Аксессуар'},{id:'socks',name:'Носочки с облаками',price:90,icon:'🧦',kind:'Одежда'},{id:'bag',name:'Сумочка-котик',price:340,icon:'🐱',kind:'Аксессуар'}];
 let route='home',weekOffset=0,monthOffset=0,diaryFlip=0;
-const nav=['Квесты','Дневник','Банк дел','Развитие','Магазин','Гардероб','Идеи'];
-const icons={'Квесты':'✦','Дневник':'▤','Банк дел':'▤','Развитие':'✧','Магазин':'♧','Гардероб':'♡','Идеи':'✎'};
+const nav=['Главная','Квесты','Дневник','Банк дел','Развитие','Магазин','Гардероб','Идеи'];
+const icons={'Главная':'⌂','Квесты':'✦','Дневник':'▤','Банк дел':'▤','Развитие':'✧','Магазин':'♧','Гардероб':'♡','Идеи':'✎'};
 const shell=document.createElement('main');shell.className='bk-app-pages';shell.hidden=true;document.body.append(shell);
 function toast(t){let n=$('.bk-page-toast');if(!n){n=document.createElement('div');n.className='bk-page-toast';document.body.append(n)}n.textContent=t;n.classList.add('show');clearTimeout(n._timer);n._timer=setTimeout(()=>n.classList.remove('show'),2100)}
 function go(name){route=name;shell.hidden=name==='home';document.body.classList.toggle('bk-pages-active',name!=='home');if(name==='home')return;render();}
@@ -59,7 +59,7 @@ function render(){if(route==='Квесты')questsPage();else if(route==='Дне
 shell.addEventListener('click',e=>{
  const b=e.target.closest('button,a');if(!b)return;
  if(b.hasAttribute('data-home')){e.preventDefault();go('home');return}
- if(b.dataset.route){go(b.dataset.route);return}
+ if(b.dataset.route){go(b.dataset.route==='Главная'?'home':b.dataset.route);return}
  if(b.dataset.day){const d=dateObj(state.selectedDate);d.setDate(d.getDate()+Number(b.dataset.day));state.selectedDate=key(d);save();render();return}
  if(b.hasAttribute('data-today')){state.selectedDate=key(new Date());save();render();return}
  if(b.hasAttribute('data-add-task')){const name=prompt('Название квеста');if(name?.trim()){tasks().push({id:'q'+Date.now(),title:name.trim(),xp:15,done:false});save();render()}return}
@@ -94,6 +94,6 @@ shell.addEventListener('input',e=>{
  if(host)host.innerHTML=list.map(t=>'<article class="bp-bank-item"><div><b>'+esc(t.text)+'</b><small>'+esc(t.category||'Без категории')+' · '+Number(t.xp||0)+' XP</small></div><button class="bp-primary" data-bank-to-day="'+esc(t.id)+'">＋ В квесты</button><button class="bp-icon-btn" data-bank-delete="'+esc(t.id)+'">×</button></article>').join('')||empty('Ничего не найдено.');
 });
 document.addEventListener('click',e=>{const item=e.target.closest('.v1_746 > div');if(!item)return;const label=item.querySelector('span')?.textContent?.trim();if(!label)return;e.preventDefault();e.stopImmediatePropagation();go(label) },true);
-document.addEventListener('keydown',e=>{const item=e.target.closest?.('.v1_746 > div');if(item&&(e.key==='Enter'||e.key===' ')){e.preventDefault();e.stopImmediatePropagation();const label=item.querySelector('span')?.textContent?.trim();if(label)go(label)}},true);
+document.addEventListener('keydown',e=>{const item=e.target.closest?.('.v1_746 > div');if(item&&(e.key==='Enter'||e.key===' ')){e.preventDefault();e.stopImmediatePropagation();const label=item.querySelector('span')?.textContent?.trim();if(label)go(label==='Главная'?'home':label)}},true);
 document.addEventListener('click',e=>{if(e.target.closest('.v1_738')){e.preventDefault();e.stopImmediatePropagation();go('Гардероб')}},true);
 })();
