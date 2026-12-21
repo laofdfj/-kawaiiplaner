@@ -3272,3 +3272,11 @@ body {
 .v1_660 .v1_661,.v1_660 .v1_662{display:none!important}
 .v1_660{background:transparent!important;box-shadow:none!important;border:0!important}
 .v1_660:after{content:"✎";display:grid;place-items:center;width:52px;height:50px;border-radius:11px;background:#fce2f0;color:#7b315b;font:800 25px Nunito}
+
+/* Definitive sidebar cleanup: no moon/star tile, just the pencil action. */
+.v1_660{display:grid!important;place-items:center!important;background:transparent!important;border:0!important;box-shadow:none!important;overflow:visible!important}
+.v1_660:after{content:"✎"!important;display:grid!important;place-items:center!important;width:52px!important;height:50px!important;border-radius:11px!important;background:#fce2f0!important;color:#7b315b!important;font:800 27px/1 "Nunito",sans-serif!important}
+.v1_660 .v1_661,.v1_660 .v1_662{display:none!important}
+.v1_663{color:#fff3df!important}
+.v1_727{background:transparent!important;border:0!important;border-radius:0!important;box-shadow:none!important;overflow:visible!important}
+.v1_728{background-image:url("../images/chibi")!important;background-repeat:no-repeat!important;background-position:center bottom!important;background-size:contain!important;border:0!important;border-radius:0!important;box-shadow:none!important;overflow:visible!important}
