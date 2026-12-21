@@ -133,3 +133,21 @@ body,.v1_481,.v1_481 button,.v1_481 input,.bk-modal,.bp-app-pages{font-family:'N
   cursor:ns-resize!important;accent-color:#c987ad;
   touch-action:pan-x;
 }
+
+
+/* Note creation belongs near the top edge of the planner, not beside the low note cards. */
+.bk-note-create{top:-650px!important;left:0!important;z-index:150!important}
+
+/* Scroll only the task rows below the fixed progress panel. */
+.bk-quest-viewport{top:200px!important;bottom:22px!important;overflow-y:auto!important}
+.bk-quest-range{top:200px!important;bottom:22px!important;height:311px!important;left:9px!important;right:auto!important;writing-mode:vertical-lr!important;direction:ltr!important;appearance:slider-vertical;-webkit-appearance:slider-vertical;accent-color:#c987ad}
+
+/* The old decorative binding line and its two pins are not part of the scrollbar. */
+.v1_666,.v1_667,.v1_668{display:none!important}
+
+/* Replace white icon tiles with simple readable emoji marks. */
+.v1_655,.v1_658,.v1_661{background:transparent!important;overflow:visible!important}
+.v1_656,.v1_659,.v1_662{display:none!important}
+.v1_655:before{content:"📖";font-size:20px;line-height:24px;display:block;text-align:center}
+.v1_658:before{content:"›";font-size:19px;line-height:16px;display:block;text-align:center;color:#fff3df}
+.v1_661:before{content:"✏️";font-size:19px;line-height:21px;display:block;text-align:center}
