@@ -154,12 +154,36 @@ function renderPaperNotes(){
    input.focus();
   });
   const startDrag=e=>{
+   if(e.button!==undefined&&e.button!==0)return;
    if(e.target.closest('button,textarea,input'))return;
-   e.preventDefault();const rect=card.getBoundingClientRect(),sx=e.clientX,sy=e.clientY,ox=rect.left,oy=rect.top;
-   card.setPointerCapture?.(e.pointerId);card.classList.add('dragging');
-   const scaleX=base.width/(holder.offsetWidth||base.width),scaleY=base.height/(holder.offsetHeight||base.height);const startLeft=parseFloat(card.style.left)||0,startTop=parseFloat(card.style.top)||0;const move=ev=>{card.style.left=Math.max(0,Math.min(holder.clientWidth-card.offsetWidth,startLeft+(ev.clientX-sx)/scaleX))+'px';card.style.top=Math.max(0,Math.min(holder.clientHeight-card.offsetHeight,startTop+(ev.clientY-sy)/scaleY))+'px';};
-   const stop=()=>{card.classList.remove('dragging');card.removeEventListener('pointermove',move);card.removeEventListener('pointerup',stop);card.removeEventListener('pointercancel',stop);const list=noteItems(),found=list.find(n=>n.id===item.id);if(found){found.x=parseFloat(card.style.left)||0;found.y=parseFloat(card.style.top)||0;saveNoteItems(list);}};
-   card.addEventListener('pointermove',move);card.addEventListener('pointerup',stop);card.addEventListener('pointercancel',stop);
+   e.preventDefault();
+   const sx=e.clientX,sy=e.clientY;
+   const startLeft=parseFloat(card.style.left)||0,startTop=parseFloat(card.style.top)||0;
+   const rect=holder.getBoundingClientRect();
+   const scaleX=rect.width/(holder.offsetWidth||rect.width)||1;
+   const scaleY=rect.height/(holder.offsetHeight||rect.height)||1;
+   const pointerId=e.pointerId;
+   card.classList.add('dragging');
+   const move=ev=>{
+    if(pointerId!==undefined&&ev.pointerId!==pointerId)return;
+    const dx=(ev.clientX-sx)/scaleX,dy=(ev.clientY-sy)/scaleY;
+    const maxX=Math.max(0,holder.clientWidth-card.offsetWidth);
+    const maxY=Math.max(0,holder.clientHeight-card.offsetHeight);
+    card.style.left=Math.max(0,Math.min(maxX,startLeft+dx))+'px';
+    card.style.top=Math.max(0,Math.min(maxY,startTop+dy))+'px';
+   };
+   const stop=ev=>{
+    if(ev&&pointerId!==undefined&&ev.pointerId!==pointerId)return;
+    window.removeEventListener('pointermove',move);
+    window.removeEventListener('pointerup',stop);
+    window.removeEventListener('pointercancel',stop);
+    card.classList.remove('dragging');
+    const list=noteItems(),found=list.find(n=>n.id===item.id);
+    if(found){found.x=parseFloat(card.style.left)||0;found.y=parseFloat(card.style.top)||0;saveNoteItems(list);}
+   };
+   window.addEventListener('pointermove',move,{passive:false});
+   window.addEventListener('pointerup',stop);
+   window.addEventListener('pointercancel',stop);
   };
   card.addEventListener('pointerdown',startDrag);
  });
