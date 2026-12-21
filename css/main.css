@@ -3320,3 +3320,24 @@ body {
 .v1_739{position:static!important;width:auto!important;left:auto!important;top:auto!important;font-family:Nunito!important;font-size:0!important;color:#743d5b!important}
 .v1_739:after{content:"✎";font-size:27px!important;font-weight:800!important;line-height:1}
 .v1_740{display:none!important}
+
+/* Final cleanup: the moon/star were baked into the sidebar's exported background image,
+   not present as live HTML nodes. Cover that exact artwork and draw the pencil there. */
+.v1_644:after{
+ content:"✎"!important;
+ position:absolute!important;
+ top:211px!important;left:740px!important;
+ width:52px!important;height:50px!important;
+ display:grid!important;place-items:center!important;
+ border-radius:11px!important;
+ background:#fce2f0!important;
+ color:#7b315b!important;
+ font:800 27px/1 "Nunito",sans-serif!important;
+ z-index:50!important;
+ box-shadow:0 2px 6px #38204b25!important;
+}
+/* Drop the chibi lower in the open workspace. */
+.v1_727{top:102px!important}
+.v1_728{top:24px!important}
+/* Pencil action below the character, not overlapping its feet. */
+.v1_738{top:548px!important;left:193px!important}
