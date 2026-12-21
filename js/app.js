@@ -136,7 +136,7 @@ function renderPaperNotes(){
   const pencil=document.createElement('button');pencil.type='button';pencil.className='bk-note-pencil';pencil.textContent='✎';pencil.title='Редактировать заметку';pencil.dataset.noteEdit='1';
   const remove=document.createElement('button');remove.type='button';remove.className='bk-note-remove';remove.textContent='×';remove.title='Отправить заметку в корзину';
   head.append(title,paletteBtn,pencil,remove);
-  remove.addEventListener('click',e=>{e.stopPropagation();if(!confirm('Отправить заметку в корзину?'))return;state.notesTrash=state.notesTrash||[];state.notesTrash.unshift({...item,date:state.selectedDate,deletedAt:Date.now()});save();renderPaperNotes();});
+  remove.addEventListener('click',e=>{e.stopPropagation();if(!confirm('Отправить заметку в корзину?'))return;state.notesTrash=state.notesTrash||[];state.notesTrash.unshift({...item,date:state.selectedDate,deletedAt:Date.now()});state.notes[state.selectedDate]=noteItems().filter(n=>n.id!==item.id);save();renderPaperNotes();});
   const palette=document.createElement('div');palette.className='bk-note-palette';palette.hidden=true;
   const colors=[['Кремовый','#fffdf0'],['Розовый','#ffe5ef'],['Лавандовый','#eee6ff'],['Мятный','#e5f5e8'],['Голубой','#e5f2ff'],['Персиковый','#ffeadc']];
   colors.forEach(([label,color])=>{const swatch=document.createElement('button');swatch.type='button';swatch.className='bk-note-swatch';swatch.title=label;swatch.setAttribute('aria-label',label);swatch.style.backgroundColor=color;swatch.addEventListener('click',()=>{item.color=color;card.style.setProperty('--note-paper',color);saveNoteItems(noteItems());palette.querySelectorAll('.bk-note-swatch').forEach(b=>b.classList.toggle('selected',b===swatch));});palette.append(swatch);});
