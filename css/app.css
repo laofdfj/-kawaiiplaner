@@ -187,3 +187,6 @@ body{min-height:100vh;overflow-y:auto}
 .bk-note-swatch{width:20px;height:20px;flex:0 0 20px;border:2px solid #fff!important;border-radius:50%!important;box-shadow:0 0 0 1px #d8b8c9!important;padding:0!important;cursor:pointer}
 .bk-note-swatch.selected{box-shadow:0 0 0 2px #a45f88!important;transform:scale(1.12)}
 .bk-paper-card.editing{z-index:30}
+
+.bk-note-remove{flex:0 0 25px;display:grid;place-items:center;padding:0!important;margin-left:2px;font:800 17px/1 Nunito!important}
+.bk-paper-head{gap:5px}
