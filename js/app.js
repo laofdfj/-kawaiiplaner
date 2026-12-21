@@ -57,7 +57,7 @@ function renderTasks(){
  const a=tasks().filter(t=>!t.done),b=tasks().filter(t=>t.done);
  a.forEach(t=>openList.append(makeTask(t)));b.forEach(t=>doneList.append(makeTask(t)));
  doneHead.style.top=(211+a.length*49+16)+'px';doneList.style.top=(211+a.length*49+43)+'px';
- board.style.height=Math.max(533,211+a.length*49+43+b.length*47+18)+'px';
+ const contentHeight=211+a.length*49+43+b.length*47+18;layer.style.height=Math.max(511,contentHeight)+'px';board.style.height='533px';
  stats();save();
 }
 function toggle(id){const t=tasks().find(x=>x.id===id);if(!t)return;t.done=!t.done;
