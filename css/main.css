@@ -3263,3 +3263,12 @@ body {
   text-align:center!important;font-size:14px!important;
   line-height:1.2!important;
 }
+
+/* Shared rounded navigation matching the reference pill. */
+.v1_746{width:min(850px,calc(100% - 32px))!important;height:60px!important;left:50%!important;top:854px!important;transform:translateX(-50%);box-sizing:border-box;padding:6px 8px!important;display:flex!important;align-items:center!important;justify-content:space-between!important;gap:4px!important;border-radius:32px!important;background:#fffafd!important;overflow:hidden!important}
+.v1_746>div{position:relative!important;top:auto!important;left:auto!important;flex:1 1 0!important;width:auto!important;height:44px!important;min-width:0!important;border-radius:24px!important;background:transparent!important;display:flex!important;align-items:center!important;justify-content:center!important}
+.v1_746>div span{position:static!important;width:auto!important;text-align:center!important;font:700 13px Nunito!important;color:#79536a!important;white-space:nowrap}
+.v1_746>.v1_home{background:#f4cfe2!important}
+.v1_660 .v1_661,.v1_660 .v1_662{display:none!important}
+.v1_660{background:transparent!important;box-shadow:none!important;border:0!important}
+.v1_660:after{content:"✎";display:grid;place-items:center;width:52px;height:50px;border-radius:11px;background:#fce2f0;color:#7b315b;font:800 25px Nunito}
