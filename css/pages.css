@@ -24,3 +24,20 @@ body.bk-pages-active>.v1_481{display:none!important}
 @media(max-width:440px){.bp-top-right{gap:5px}.bp-coins{padding:9px 10px;font-size:12px}.bp-brand-mark{width:36px;height:36px}.bp-heading h1{font-size:34px}.bp-panel{padding:16px}.bp-goal-form{flex-direction:column}.bp-shop-grid,.bp-idea-grid{grid-template-columns:1fr 1fr}.bp-product{padding:11px}.bp-product-art{height:95px;font-size:48px}.bp-task{gap:7px;padding:10px}.bp-task small{font-size:10px}.bp-achievements{grid-template-columns:1fr}}
 
 .bp-nav button[data-route="Главная"]{background:#f5dbe8;color:#68344f}
+
+/* Diary notes are filed by day and displayed as a neat paper stack. */
+.bp-diary-note-shelf{grid-column:2;min-width:0;margin-top:-4px;padding:18px;border:1px solid #f0d9e7;border-radius:20px;background:#fffdfd}
+.bp-shelf-title{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+.bp-shelf-title h3,.bp-trash-panel h3{margin:0;color:#70465e;font-size:16px}
+.bp-shelf-title span{border-radius:20px;background:#f8e6f0;padding:3px 9px;color:#8f5b78;font-size:12px}
+.bp-diary-note-stack{position:relative;display:grid;gap:8px;padding:2px 0 10px}
+.bp-diary-note{position:relative;margin-left:calc(var(--stack)*5px);margin-top:calc(var(--stack)*-1px);padding:12px 14px;border:1px solid #e8c9d8;border-radius:5px 9px 9px 5px;background:repeating-linear-gradient(to bottom,var(--note-paper,#fffdf0) 0,var(--note-paper,#fffdf0) 27px,#f2dce8 28px);box-shadow:2px 3px 0 #d9b7c8,4px 6px 12px #75465b18;z-index:calc(10 - var(--stack));}
+.bp-diary-note-head{display:flex;align-items:center;justify-content:space-between;color:#95637d;font-size:12px}
+.bp-diary-note p{margin:8px 0 0;color:#75546a;font-size:13px;white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.5}
+.bp-note-trash,.bk-note-remove{width:25px;height:25px;border:1px solid #e8c5d6!important;border-radius:50%!important;background:#fff7fb!important;color:#95617b!important;font-size:18px!important;line-height:1!important;cursor:pointer}
+.bp-trash-panel{margin-top:16px;padding-top:14px;border-top:1px solid #f0dce7}
+.bp-trash-item{display:flex;align-items:center;gap:8px;justify-content:space-between;padding:9px 0;border-bottom:1px solid #f5e8ef;font-size:12px}
+.bp-trash-item span{display:grid;min-width:0;gap:3px;color:#76536a}
+.bp-trash-item small{color:#a8899b}
+.bp-trash-item button{border:0;background:#f8e9f1;color:#87566f;border-radius:10px;padding:6px 8px;font:700 11px Nunito;cursor:pointer}
+@media(max-width:760px){.bp-diary-note-shelf{grid-column:1}.bp-trash-item{flex-wrap:wrap}}
