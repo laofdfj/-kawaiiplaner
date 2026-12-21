@@ -79,7 +79,16 @@ shell.addEventListener('click',e=>{
  if(b.hasAttribute('data-add-idea')){const i=$('#bp-new-idea');if(i.value.trim()){state.ideas.unshift({id:Date.now(),text:i.value.trim()});save();render()}return}
  if(b.dataset.ideaDelete!==undefined){state.ideas.splice(Number(b.dataset.ideaDelete),1);save();render();return}
 });
-shell.addEventListener('input',e=>{if(!e.target.matches('#bp-bank-search,#bp-bank-filter,#bp-bank-sort'))return;const q=$('#bp-bank-search').value.toLowerCase(),cat=$('#bp-bank-filter').value,sort=$('#bp-bank-sort').value;let list=state.bank.filter(t=>(!cat||t.category===cat)&&t.text.toLowerCase().includes(q));if(sort==='title')list.sort((a,b)=>a.text.localeCompare(b.text,'ru'));if(sort==='xp-high')list.sort((a,b)=>b.xp-a.xp);if(sort==='xp-low')list.sort((a,b)=>a.xp-b.xp);const host=$('.bp-bank-list');if(host)host.innerHTML=list.map(t=>'<article class="bp-bank-item"><div><b>'+esc(t.text)+'</b><small>'+esc(t.category||'Без категории')+' · '+Number(t.xp||0)+' XP</small></div><button class="bp-primary" data-bank-to-day="'+esc(t.id)+'">＋ В квесты</button><button class="bp-icon-btn" data-bank-delete="'+esc(t.id)+'">×</button></article>').join('')||empty('Ничего не найдено.')});
+shell.addEventListener('input',e=>{
+ if(!e.target.matches('#bp-bank-search,#bp-bank-filter,#bp-bank-sort'))return;
+ const q=$('#bp-bank-search').value.toLowerCase(),cat=$('#bp-bank-filter').value,sort=$('#bp-bank-sort').value;
+ let list=(state.bank||[]).filter(t=>(!cat||t.category===cat)&&t.text.toLowerCase().includes(q));
+ if(sort==='title')list.sort((a,b)=>a.text.localeCompare(b.text,'ru'));
+ if(sort==='xp-high')list.sort((a,b)=>b.xp-a.xp);
+ if(sort==='xp-low')list.sort((a,b)=>a.xp-b.xp);
+ const host=$('.bp-bank-list');
+ if(host)host.innerHTML=list.map(t=>'<article class="bp-bank-item"><div><b>'+esc(t.text)+'</b><small>'+esc(t.category||'Без категории')+' · '+Number(t.xp||0)+' XP</small></div><button class="bp-primary" data-bank-to-day="'+esc(t.id)+'">＋ В квесты</button><button class="bp-icon-btn" data-bank-delete="'+esc(t.id)+'">×</button></article>').join('')||empty('Ничего не найдено.');
+});
 document.addEventListener('click',e=>{const item=e.target.closest('.v1_746 > div');if(!item)return;const label=item.querySelector('span')?.textContent?.trim();if(!label)return;e.preventDefault();e.stopImmediatePropagation();go(label) },true);
 document.addEventListener('keydown',e=>{const item=e.target.closest?.('.v1_746 > div');if(item&&(e.key==='Enter'||e.key===' ')){e.preventDefault();e.stopImmediatePropagation();const label=item.querySelector('span')?.textContent?.trim();if(label)go(label)}},true);
 document.addEventListener('click',e=>{if(e.target.closest('.v1_738')){e.preventDefault();e.stopImmediatePropagation();go('Гардероб')}},true);
