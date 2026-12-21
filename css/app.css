@@ -79,3 +79,23 @@ body,.v1_481,.v1_481 button,.v1_481 input,.bk-modal,.bp-app-pages{font-family:'N
 .v1_741 .v1_742,.v1_738 .v1_740,.v1_654 .v1_656,.v1_660 .v1_662{background-color:transparent!important;background-blend-mode:multiply}
 @media(max-width:900px){.bk-bank-form{grid-template-columns:1fr 90px}.bk-bank-controls,.bp-bank-tools{grid-template-columns:1fr 1fr}}
 @media(max-width:560px){.bk-bank-form,.bk-bank-controls,.bp-bank-tools{grid-template-columns:1fr}.bp-bank-item{flex-wrap:wrap}}
+
+/* Notes: each paper belongs to the currently selected calendar day. */
+.v1_741.bk-note-holder{position:relative;overflow:visible;background:transparent!important;border:0!important;box-shadow:none!important;transform:none!important;z-index:65;pointer-events:none}
+.v1_741.bk-note-holder:before{display:none}
+.bk-note-create{position:fixed;left:18px;top:-42px;z-index:80;border:1px solid #e6bfd3;border-radius:999px;padding:8px 13px;background:#fff8fc;color:#925c79;box-shadow:0 3px 10px #87546b20;font:800 12px Nunito;cursor:pointer;pointer-events:auto}
+.bk-paper-card{position:absolute;width:260px;min-height:135px;padding:12px 13px 14px 28px;border:1px solid #e8c9d8;border-radius:4px 8px 8px 4px;background:repeating-linear-gradient(to bottom,#fffdf0 0,#fffdf0 27px,#f2dce8 28px);box-shadow:3px 4px 0 #d9b7c8,7px 10px 24px #75465b30;transform:rotate(-1deg);touch-action:none;pointer-events:auto;cursor:grab}
+.bk-paper-card:before{content:'';position:absolute;left:19px;top:0;bottom:0;border-left:1px solid #e9b9ce;pointer-events:none}
+.bk-paper-card.dragging{cursor:grabbing;z-index:90;transform:rotate(0) scale(1.02);box-shadow:8px 14px 30px #75465b45}
+.bk-paper-head{display:flex;align-items:center;justify-content:space-between;gap:8px;position:relative;z-index:1;color:#95637d;font:800 13px 'Comic Neue',Nunito}
+.bk-note-pencil{width:28px;height:28px;display:grid;place-items:center;border:1px solid #e8c5d6!important;border-radius:50%!important;background:#fff7fb!important;color:#95617b!important;font:800 16px Nunito!important;box-shadow:none!important;cursor:pointer;pointer-events:auto}
+.bk-paper-text{position:relative;z-index:1;min-height:74px;padding-top:7px;color:#75546a;font:700 13px/28px 'Comic Neue',Nunito;white-space:pre-wrap;overflow-wrap:anywhere;cursor:grab}
+.bk-note-editor{width:100%;min-height:90px;resize:vertical;border:0!important;outline:0;background:#fffdf0!important;color:#75546a;font:700 13px/24px 'Comic Neue',Nunito;pointer-events:auto}
+.bk-quest-range{right:12px!important;left:auto!important;direction:ltr!important;writing-mode:vertical-lr!important;transform:none!important}
+.bk-quest-range::-webkit-slider-thumb{cursor:ns-resize}
+.bp-week-nav button,.bp-calendar-day,.bp-recent-entry{appearance:none;-webkit-appearance:none;background:#fff8fc!important;background-image:none!important;box-shadow:none!important;border:1px solid #edcfdf!important;color:#895b76!important}
+.bp-week-nav button{width:34px;height:34px;border-radius:50%!important;font:800 18px Nunito!important;line-height:1!important}
+.bp-calendar-day{border-radius:11px!important}
+.bp-calendar-day.active{background:#f3d9e7!important;border-color:#d89fbd!important}
+.bp-recent-entry{display:flex;flex-direction:column;align-items:flex-start;width:100%;padding:10px 12px;border-radius:12px!important;text-align:left}
+.bp-recent-entry small{color:#98768b}
