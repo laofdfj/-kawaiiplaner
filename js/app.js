@@ -22,7 +22,7 @@ function dateObj(key){const [y,m,d]=key.split('-').map(Number);return new Date(y
 function shiftDate(n){const d=dateObj(state.selectedDate);d.setDate(d.getDate()+n);state.selectedDate=dayKey(d);if(!state.days[state.selectedDate])state.days[state.selectedDate]=[];renderTasks();showDate();if(typeof renderPaperNotes==='function')renderPaperNotes();save();}
 function fmtDate(key,opts={weekday:'short',day:'numeric',month:'long'}){return new Intl.DateTimeFormat('ru-RU',opts).format(dateObj(key)).replace('.','');}
 function toast(msg){const el=document.createElement('div');el.className='bk-toast';el.textContent=msg;document.body.append(el);setTimeout(()=>el.remove(),2300);}
-const style=document.createElement('link');style.rel='stylesheet';style.href='./css/app.css';document.head.append(style);
+// app.css is loaded once from index.html with a cache-busting version.
 const board=$('.v1_644'),addButton=$('.v1_671');
 if(!board||!addButton)return;
 // Remove only the exported sample task rows; preserve the original illustrated board.
@@ -44,7 +44,7 @@ function stats(){
 }
 function makeTask(t){
  const row=document.createElement('div');row.className='bk-task'+(t.done?' is-done':'');
- const check=document.createElement('button');check.className='bk-check';check.textContent=t.done?'✓':'';check.title=t.done?'Вернуть квест':'Завершить квест';check.onclick=()=>toggle(t.id);
+ const check=document.createElement('button');check.className='bk-check';check.textContent=t.done?'★':'☆';check.title=t.done?'Вернуть квест':'Завершить квест';check.onclick=()=>toggle(t.id);
  const name=document.createElement('span');name.className='bk-task-name';name.textContent=t.title;
  const reward=document.createElement('span');reward.className='bk-reward';reward.textContent='+'+t.xp+' XP';
  row.append(check,name,reward);
