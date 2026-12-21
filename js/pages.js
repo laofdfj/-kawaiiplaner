@@ -69,6 +69,10 @@ shell.addEventListener('click',e=>{
  if(b.hasAttribute('data-save-diary')){state.diary[state.selectedDate]=$('#bp-diary-text').value;save();toast('Страница сохранена');render();return}
  if(b.dataset.week){diaryFlip+=Number(b.dataset.week);render();return}
  if(b.dataset.selectDate){state.selectedDate=b.dataset.selectDate;save();render();return}
+  if(b.hasAttribute('data-add-bank')){const name=$('#bp-new-bank'),xp=$('#bp-new-bank-xp'),cat=$('#bp-new-bank-cat');if(name.value.trim()){state.bank=state.bank||[];state.bank.push({id:'bank-'+Date.now(),text:name.value.trim(),category:cat.value,xp:Math.max(0,Number(xp.value)||0)});save();render()}return}
+ if(b.hasAttribute('data-add-bank-cat')){const name=$('#bp-new-bank-cat-name');if(name.value.trim()){state.bankCategories=state.bankCategories||[];if(!state.bankCategories.includes(name.value.trim()))state.bankCategories.push(name.value.trim());save();render()}return}
+ if(b.dataset.bankToDay){const item=(state.bank||[]).find(x=>x.id===b.dataset.bankToDay);if(item){tasks().push({id:'quest-'+Date.now(),title:item.text,xp:item.xp||10,done:false});state.bank=state.bank.filter(x=>x.id!==item.id);save();render();toast('Дело добавлено в квесты дня')}return}
+ if(b.dataset.bankDelete){state.bank=(state.bank||[]).filter(x=>x.id!==b.dataset.bankDelete);save();render();return}
  if(b.hasAttribute('data-add-bank')){const i=$('#bp-new-bank');if(i.value.trim()){state.bank.push({id:'bank-'+Date.now(),text:i.value.trim(),category:$('#bp-new-bank-cat').value,xp:Math.max(0,Number($('#bp-new-bank-xp').value)||0)});save();render()}return}
  if(b.hasAttribute('data-add-bank-cat')){const i=$('#bp-new-bank-cat-name');if(i.value.trim()&&!state.bankCategories.includes(i.value.trim())){state.bankCategories.push(i.value.trim());save();render()}return}
  if(b.dataset.bankToDay){const item=state.bank.find(x=>x.id===b.dataset.bankToDay);if(item){tasks().push({id:'quest-'+Date.now(),title:item.text,xp:item.xp||10,done:false});state.bank=state.bank.filter(x=>x.id!==item.id);save();render();toast('Дело добавлено в квесты дня')}return}
