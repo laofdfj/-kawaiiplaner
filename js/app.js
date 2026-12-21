@@ -1,237 +1,125 @@
 (() => {
-  'use strict';
-
-  const STORAGE_KEY = 'bookavy-planner-v1';
-  const board = document.querySelector('.v1_644');
-  const addButton = document.querySelector('.v1_671');
-  if (!board || !addButton) return;
-
-  const initialState = {
-    xp: 560,
-    coins: 2840,
-    level: 12,
-    dateOffset: 0,
-    tasks: [
-      { id: 'a1', title: 'Выпить воды', xp: 10, done: false },
-      { id: 'a2', title: 'Вечерний отдых', xp: 10, done: false },
-      { id: 'a3', title: 'Почитать 10 минут', xp: 15, done: false },
-      { id: 'a4', title: 'Занятие в академии', xp: 30, done: true },
-      { id: 'a5', title: 'Нарисовать скетч', xp: 20, done: true }
-    ]
-  };
-
-  let state;
-  try {
-    const saved = JSON.parse(localStorage.getItem(STORAGE_KEY));
-    state = saved && Array.isArray(saved.tasks) ? { ...initialState, ...saved } : initialState;
-  } catch (_) {
-    state = initialState;
-  }
-
-  const style = document.createElement('style');
-  style.textContent = `
-    .bookavy-task-layer { position:absolute; inset:0; z-index:5; pointer-events:none; }
-    .bookavy-task-list { position:absolute; left:41px; width:627px; display:grid; gap:5px; pointer-events:auto; }
-    .bookavy-task-list.open { top:211px; }
-    .bookavy-task-list.done { top:0; }
-    .bookavy-task-row { min-height:44px; display:flex; align-items:center; gap:12px; padding:5px 9px; border-radius:13px; background:#fff9fb; color:#54203e; font:700 15px Nunito, sans-serif; box-shadow:0 1px 3px #8f55701a; }
-    .bookavy-task-row.completed { background:#edf4e6; color:#354d42; }
-    .bookavy-task-check { flex:0 0 25px; width:25px; height:25px; border:1.5px solid #d69abb; border-radius:8px; background:#fff4fb; color:#8c4d72; cursor:pointer; font-size:15px; }
-    .bookavy-task-row.completed .bookavy-task-check { background:#d8eacb; border-color:#a6c58e; color:#42664a; }
-    .bookavy-task-title { flex:1; min-width:0; overflow-wrap:anywhere; }
-    .bookavy-task-reward { white-space:nowrap; color:#89627a; font-size:12px; }
-    .bookavy-task-actions { display:flex; gap:4px; }
-    .bookavy-task-actions button { border:0; background:#f8e8f1; color:#80516b; border-radius:7px; padding:5px 7px; cursor:pointer; font:700 11px Nunito,sans-serif; }
-    .bookavy-task-row.completed .bookavy-task-actions { display:none; }
-    .bookavy-task-head { position:absolute; left:42px; z-index:6; color:#642845; font:900 17px Nunito,sans-serif; }
-    .bookavy-task-head.open { top:183px; }
-    .bookavy-task-head.done { z-index:6; }
-    .bookavy-count { position:absolute; z-index:6; color:#842951; font:900 13px Nunito,sans-serif; }
-    .bookavy-progress-copy { position:absolute; left:80px; top:126px; z-index:6; color:#754867; font:700 13px Nunito,sans-serif; }
-    .bookavy-progress-track { position:absolute; left:140px; top:140px; width:474px; height:7px; border-radius:8px; background:#edd5ec; z-index:6; overflow:hidden; }
-    .bookavy-progress-fill { height:100%; background:#b86eaa; border-radius:8px; transition:width .2s; }
-    .bookavy-date-nav { cursor:pointer; user-select:none; }
-    .bookavy-date-nav span { cursor:pointer; }
-    .bookavy-toast { position:fixed; left:50%; bottom:24px; transform:translateX(-50%); z-index:1000; background:#fff9fc; color:#642845; border:1px solid #efc9dc; box-shadow:0 5px 20px #75486730; border-radius:14px; padding:10px 16px; font:700 14px Nunito,sans-serif; }
-    @media (max-width: 700px) {
-      .bookavy-task-list { width:calc(100% - 82px); }
-      .bookavy-task-row { font-size:13px; }
-      .bookavy-task-actions button { padding:5px; }
-    }
-  `;
-  document.head.appendChild(style);
-
-  // The exported Figma page contains decorative placeholder rows. Hide only those
-  // rows; the original layout, typography, illustrations and surrounding panels stay intact.
-  ['.v1_688','.v1_694','.v1_700','.v1_709','.v1_715'].forEach(sel => {
-    document.querySelectorAll(sel).forEach(el => { el.style.display = 'none'; });
-  });
-  document.querySelectorAll('.v1_685,.v1_686,.v1_706,.v1_707').forEach(el => { el.style.display = 'none'; });
-
-  const layer = document.createElement('div');
-  layer.className = 'bookavy-task-layer';
-  board.appendChild(layer);
-  const openHead = document.createElement('div');
-  openHead.className = 'bookavy-task-head open';
-  openHead.textContent = 'Открытые квесты';
-  layer.appendChild(openHead);
-  const openList = document.createElement('div');
-  openList.className = 'bookavy-task-list open';
-  layer.appendChild(openList);
-  const doneHead = document.createElement('div');
-  doneHead.className = 'bookavy-task-head done';
-  doneHead.textContent = 'Завершённые';
-  layer.appendChild(doneHead);
-  const doneList = document.createElement('div');
-  doneList.className = 'bookavy-task-list done';
-  layer.appendChild(doneList);
-
-  const xpValue = document.querySelector('.v1_609');
-  const levelValue = document.querySelector('.v1_608');
-  const coinValue = document.querySelector('.v1_616');
-  const dateValue = document.querySelector('.v1_628');
-  const progressText = document.querySelector('.v1_676');
-  const progressPercent = document.querySelector('.v1_677');
-  const progressFill = document.querySelector('.v1_679');
-  const openCount = document.querySelector('.v1_687');
-  const doneCount = document.querySelector('.v1_708');
-
-  function save() {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-  }
-  function toast(message) {
-    const el = document.createElement('div');
-    el.className = 'bookavy-toast';
-    el.textContent = message;
-    document.body.appendChild(el);
-    setTimeout(() => el.remove(), 2200);
-  }
-  function updateStats() {
-    const xpIntoLevel = state.xp % 1000;
-    const level = Math.floor(state.xp / 1000) + 12;
-    if (xpValue) xpValue.textContent = xpIntoLevel + ' / 1000 XP';
-    if (levelValue) levelValue.textContent = 'Уровень ' + level;
-    if (coinValue) coinValue.textContent = state.coins.toLocaleString('ru-RU');
-    const open = state.tasks.filter(t => !t.done).length;
-    const done = state.tasks.filter(t => t.done).length;
-    const total = state.tasks.length;
-    const percent = total ? Math.round(done / total * 100) : 0;
-    if (progressText) progressText.textContent = 'Пройдено ' + done + ' из ' + total + ' квестов';
-    if (progressPercent) progressPercent.textContent = percent + '%';
-    if (progressFill) progressFill.style.width = percent + '%';
-    if (openCount) openCount.textContent = open;
-    if (doneCount) doneCount.textContent = done;
-  }
-  function render() {
-    openList.replaceChildren();
-    doneList.replaceChildren();
-    const open = state.tasks.filter(t => !t.done);
-    const done = state.tasks.filter(t => t.done);
-    open.forEach(task => openList.appendChild(makeRow(task)));
-    done.forEach(task => doneList.appendChild(makeRow(task)));
-    doneHead.style.top = (211 + open.length * 49 + 22) + 'px';
-    doneList.style.top = (211 + open.length * 49 + 49) + 'px';
-    board.style.height = Math.max(533, 211 + open.length * 49 + 49 + done.length * 47 + 20) + 'px';
-    updateStats();
-    save();
-  }
-  function makeRow(task) {
-    const row = document.createElement('div');
-    row.className = 'bookavy-task-row' + (task.done ? ' completed' : '');
-    const check = document.createElement('button');
-    check.className = 'bookavy-task-check';
-    check.type = 'button';
-    check.textContent = task.done ? '✓' : '';
-    check.setAttribute('aria-label', task.done ? 'Вернуть квест' : 'Завершить квест');
-    check.addEventListener('click', () => toggleTask(task.id));
-    const title = document.createElement('span');
-    title.className = 'bookavy-task-title';
-    title.textContent = task.title;
-    const reward = document.createElement('span');
-    reward.className = 'bookavy-task-reward';
-    reward.textContent = task.done ? '+' + task.xp + ' XP' : task.xp + ' XP';
-    row.append(check, title, reward);
-    if (!task.done) {
-      const actions = document.createElement('span');
-      actions.className = 'bookavy-task-actions';
-      const edit = document.createElement('button');
-      edit.type = 'button'; edit.textContent = 'Изменить';
-      edit.addEventListener('click', () => editTask(task.id));
-      const remove = document.createElement('button');
-      remove.type = 'button'; remove.textContent = '×';
-      remove.setAttribute('aria-label', 'Удалить квест');
-      remove.addEventListener('click', () => deleteTask(task.id));
-      actions.append(edit, remove);
-      row.appendChild(actions);
-    }
-    return row;
-  }
-  function toggleTask(id) {
-    const task = state.tasks.find(t => t.id === id);
-    if (!task) return;
-    if (!task.done) {
-      task.done = true;
-      state.xp += task.xp;
-      state.coins += Math.max(5, Math.round(task.xp / 2));
-      toast('Квест выполнен! +' + task.xp + ' XP ✨');
-    } else {
-      task.done = false;
-      state.xp = Math.max(0, state.xp - task.xp);
-      state.coins = Math.max(0, state.coins - Math.max(5, Math.round(task.xp / 2)));
-      toast('Квест возвращён в открытые');
-    }
-    render();
-  }
-  function addTask() {
-    const title = prompt('Название нового квеста:');
-    if (!title || !title.trim()) return;
-    const rewardInput = prompt('Сколько XP дать за выполнение?', '10');
-    if (rewardInput === null) return;
-    const xp = Math.max(1, Math.min(500, Math.round(Number(rewardInput) || 10)));
-    state.tasks.push({ id: 'q' + Date.now(), title: title.trim().slice(0, 90), xp, done: false });
-    render();
-    toast('Квест добавлен');
-  }
-  function editTask(id) {
-    const task = state.tasks.find(t => t.id === id);
-    if (!task) return;
-    const title = prompt('Изменить название квеста:', task.title);
-    if (title === null || !title.trim()) return;
-    task.title = title.trim().slice(0, 90);
-    render();
-  }
-  function deleteTask(id) {
-    const task = state.tasks.find(t => t.id === id);
-    if (!task || !confirm('Удалить квест «' + task.title + '»?')) return;
-    state.tasks = state.tasks.filter(t => t.id !== id);
-    render();
-    toast('Квест удалён');
-  }
-
-  addButton.setAttribute('role', 'button');
-  addButton.setAttribute('tabindex', '0');
-  addButton.addEventListener('click', addTask);
-  addButton.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); addTask(); } });
-
-  const dateNav = document.querySelector('.v1_625');
-  if (dateNav && dateValue) {
-    dateNav.classList.add('bookavy-date-nav');
-    const prev = dateNav.querySelector('.v1_626');
-    const next = dateNav.querySelector('.v1_629');
-    const formatter = new Intl.DateTimeFormat('ru-RU', { weekday: 'short', day: 'numeric', month: 'long' });
-    const base = new Date();
-    base.setHours(0, 0, 0, 0);
-    function showDate() {
-      const date = new Date(base);
-      date.setDate(base.getDate() + state.dateOffset);
-      const label = formatter.format(date).replace('.', '');
-      dateValue.textContent = label.charAt(0).toUpperCase() + label.slice(1);
-      save();
-    }
-    prev && prev.addEventListener('click', () => { state.dateOffset--; showDate(); });
-    next && next.addEventListener('click', () => { state.dateOffset++; showDate(); });
-    showDate();
-  }
-
-  render();
+'use strict';
+const KEY='bookavy-planner-v2';
+const $=(s,r=document)=>r.querySelector(s);
+const $$=(s,r=document)=>Array.from(r.querySelectorAll(s));
+const dayKey=d=>{const x=new Date(d);return [x.getFullYear(),String(x.getMonth()+1).padStart(2,'0'),String(x.getDate()).padStart(2,'0')].join('-')};
+const today=new Date(); today.setHours(0,0,0,0);
+const seedTasks=[
+{id:'a1',title:'Выпить воды',xp:10,done:false},
+{id:'a2',title:'Вечерний отдых',xp:10,done:false},
+{id:'a3',title:'Почитать 10 минут',xp:15,done:false},
+{id:'a4',title:'Занятие в академии',xp:30,done:true},
+{id:'a5',title:'Нарисовать скетч',xp:20,done:true}
+];
+const defaults={xp:560,coins:2840,level:12,selectedDate:dayKey(today),days:{},diary:{},ideas:[],goals:[],notes:{},inventory:[],equipped:'',purchases:[]};
+let state;
+try{state={...defaults,...JSON.parse(localStorage.getItem(KEY)||'{}')};}catch(e){state={...defaults};}
+if(!state.days[state.selectedDate]) state.days[state.selectedDate]=seedTasks.map(t=>({...t}));
+let tasks=()=>state.days[state.selectedDate];
+function save(){localStorage.setItem(KEY,JSON.stringify(state));}
+function dateObj(key){const [y,m,d]=key.split('-').map(Number);return new Date(y,m-1,d);}
+function shiftDate(n){const d=dateObj(state.selectedDate);d.setDate(d.getDate()+n);state.selectedDate=dayKey(d);if(!state.days[state.selectedDate])state.days[state.selectedDate]=[];renderTasks();showDate();save();}
+function fmtDate(key,opts={weekday:'short',day:'numeric',month:'long'}){return new Intl.DateTimeFormat('ru-RU',opts).format(dateObj(key)).replace('.','');}
+function toast(msg){const el=document.createElement('div');el.className='bk-toast';el.textContent=msg;document.body.append(el);setTimeout(()=>el.remove(),2300);}
+const style=document.createElement('link');style.rel='stylesheet';style.href='./css/app.css';document.head.append(style);
+const board=$('.v1_644'),addButton=$('.v1_671');
+if(!board||!addButton)return;
+// Remove only the exported sample task rows; preserve the original illustrated board.
+['.v1_688','.v1_694','.v1_700','.v1_709','.v1_715','.v1_685','.v1_686','.v1_706','.v1_707'].forEach(s=> $$(s).forEach(e=>e.hidden=true));
+const layer=document.createElement('div');layer.className='bk-task-layer';board.append(layer);
+const openHead=document.createElement('div');openHead.className='bk-list-title';openHead.textContent='Открытые квесты';
+const openList=document.createElement('div');openList.className='bk-task-list';
+const doneHead=document.createElement('div');doneHead.className='bk-list-title';
+const doneList=document.createElement('div');doneList.className='bk-task-list bk-done-list';
+layer.append(openHead,openList,doneHead,doneList);
+const xpEl=$('.v1_609'),levelEl=$('.v1_608'),coinEl=$('.v1_616'),dateEl=$('.v1_628');
+const progressText=$('.v1_676'),progressPercent=$('.v1_677'),openCount=$('.v1_687'),doneCount=$('.v1_708');
+function stats(){
+ const xpInto=state.xp%1000,level=state.level+Math.floor(state.xp/1000);
+ if(xpEl)xpEl.textContent=xpInto+' / 1000 XP';if(levelEl)levelEl.textContent='Уровень '+level;if(coinEl)coinEl.textContent=state.coins.toLocaleString('ru-RU');
+ const done=tasks().filter(t=>t.done).length,total=tasks().length,pct=total?Math.round(done/total*100):0;
+ if(progressText)progressText.textContent='Пройдено '+done+' из '+total+' квестов';if(progressPercent)progressPercent.textContent=pct+'%';
+ const fill=$('.v1_679');if(fill)fill.style.width=pct+'%';if(openCount)openCount.textContent=total-done;if(doneCount)doneCount.textContent=done;
+}
+function makeTask(t){
+ const row=document.createElement('div');row.className='bk-task'+(t.done?' is-done':'');
+ const check=document.createElement('button');check.className='bk-check';check.textContent=t.done?'✓':'';check.title=t.done?'Вернуть квест':'Завершить квест';check.onclick=()=>toggle(t.id);
+ const name=document.createElement('span');name.className='bk-task-name';name.textContent=t.title;
+ const reward=document.createElement('span');reward.className='bk-reward';reward.textContent='+'+t.xp+' XP';
+ row.append(check,name,reward);
+ const tools=document.createElement('div');tools.className='bk-task-tools';
+ if(!t.done){const edit=document.createElement('button');edit.textContent='✎';edit.title='Изменить';edit.onclick=()=>editTask(t.id);const del=document.createElement('button');del.textContent='×';del.title='Удалить';del.onclick=()=>removeTask(t.id);tools.append(edit,del);}
+ row.append(tools);return row;
+}
+function renderTasks(){
+ openList.replaceChildren();doneList.replaceChildren();
+ const a=tasks().filter(t=>!t.done),b=tasks().filter(t=>t.done);
+ a.forEach(t=>openList.append(makeTask(t)));b.forEach(t=>doneList.append(makeTask(t)));
+ doneHead.style.top=(211+a.length*49+16)+'px';doneList.style.top=(211+a.length*49+43)+'px';
+ board.style.height=Math.max(533,211+a.length*49+43+b.length*47+18)+'px';
+ stats();save();
+}
+function toggle(id){const t=tasks().find(x=>x.id===id);if(!t)return;t.done=!t.done;
+ const delta=t.done?1:-1;state.xp=Math.max(0,state.xp+delta*t.xp);state.coins=Math.max(0,state.coins+delta*Math.max(5,Math.round(t.xp/2)));
+ renderTasks();toast(t.done?'Квест выполнен! +'+t.xp+' XP ✨':'Квест снова открыт');}
+function addTask(){const title=prompt('Название квеста:');if(!title?.trim())return;const xp=Number(prompt('Награда в XP','10'));tasks().push({id:'t'+Date.now(),title:title.trim().slice(0,100),xp:Number.isFinite(xp)&&xp>0?Math.min(500,Math.round(xp)):10,done:false});renderTasks();toast('Квест добавлен');}
+function editTask(id){const t=tasks().find(x=>x.id===id);if(!t)return;const title=prompt('Название квеста',t.title);if(title?.trim()){t.title=title.trim().slice(0,100);renderTasks();}}
+function removeTask(id){if(!confirm('Удалить этот квест?'))return;state.days[state.selectedDate]=tasks().filter(t=>t.id!==id);renderTasks();}
+addButton.setAttribute('role','button');addButton.tabIndex=0;addButton.onclick=addTask;addButton.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();addTask();}};
+const dateNav=$('.v1_625');if(dateNav){const prev=$('.v1_626',dateNav),next=$('.v1_629',dateNav);if(prev)prev.onclick=()=>shiftDate(-1);if(next)next.onclick=()=>shiftDate(1);}
+function showDate(){if(dateEl)dateEl.textContent=fmtDate(state.selectedDate);}
+function modal(title,body,wide=false){
+ closeModal();const shade=document.createElement('div');shade.className='bk-modal-shade';shade.innerHTML='<section class="bk-modal'+(wide?' bk-modal-wide':'')+'" role="dialog" aria-modal="true"><header><h2></h2><button class="bk-close" aria-label="Закрыть">×</button></header><div class="bk-modal-content"></div></section>';
+ $('h2',shade).textContent=title;$('.bk-modal-content',shade).append(body);document.body.append(shade);
+ $('.bk-close',shade).onclick=closeModal;shade.addEventListener('click',e=>{if(e.target===shade)closeModal();});document.addEventListener('keydown',escClose,{once:true});return shade;
+}
+function escClose(e){if(e.key==='Escape')closeModal();}
+function closeModal(){$('.bk-modal-shade')?.remove();}
+function button(label,fn,cls='bk-button'){const b=document.createElement('button');b.className=cls;b.textContent=label;b.onclick=fn;return b;}
+function field(placeholder,value=''){const i=document.createElement('input');i.className='bk-input';i.placeholder=placeholder;i.value=value;return i;}
+function area(placeholder,value=''){const a=document.createElement('textarea');a.className='bk-input bk-area';a.placeholder=placeholder;a.value=value;return a;}
+function empty(msg){const p=document.createElement('p');p.className='bk-empty';p.textContent=msg;return p;}
+function diary(){
+ const box=document.createElement('div');const key=state.selectedDate;const nav=document.createElement('div');nav.className='bk-inline-nav';nav.append(button('‹',()=>{shiftDate(-1);closeModal();diary();},'bk-round'),Object.assign(document.createElement('strong'),{textContent:fmtDate(key,{weekday:'long',day:'numeric',month:'long',year:'numeric'})}),button('›',()=>{shiftDate(1);closeModal();diary();},'bk-round'));
+ const entry=area('Что сегодня хочется сохранить в памяти?',state.diary[key]||'');entry.rows=8;const hint=document.createElement('small');hint.textContent='Записи сохраняются отдельно для каждой даты.';
+ const saveBtn=button('Сохранить страницу',()=>{state.diary[key]=entry.value;save();toast('Страница сохранена');});
+ const week=document.createElement('div');week.className='bk-week';const d=dateObj(key);const monday=new Date(d);monday.setDate(d.getDate()-(d.getDay()+6)%7);
+ for(let i=0;i<7;i++){const day=new Date(monday);day.setDate(monday.getDate()+i);const k=dayKey(day);const b=button(new Intl.DateTimeFormat('ru-RU',{weekday:'short'}).format(day)+' '+day.getDate(),()=>{state.selectedDate=k;if(!state.days[k])state.days[k]=[];save();renderTasks();closeModal();diary();},'bk-day'+(k===key?' active':''));week.append(b);}
+ box.append(nav,week,entry,hint,saveBtn);modal('Дневник',box,true);
+}
+function ideas(){
+ const box=document.createElement('div'),form=document.createElement('div');form.className='bk-form-row';const input=field('Новая идея…');form.append(input,button('Добавить',()=>{if(input.value.trim()){state.ideas.unshift({id:Date.now(),text:input.value.trim()});save();closeModal();ideas();}}));
+ const list=document.createElement('div');list.className='bk-card-list';state.ideas.forEach((idea,i)=>{const card=document.createElement('article');card.className='bk-mini-card';const p=document.createElement('p');p.textContent=idea.text;card.append(p,button('Удалить',()=>{state.ideas.splice(i,1);save();closeModal();ideas();},'bk-text-button'));list.append(card);});
+ box.append(form,list);if(!state.ideas.length)list.append(empty('Здесь будут храниться идеи, которые не хочется потерять.'));modal('Идеи',box,true);
+}
+function goals(){
+ const box=document.createElement('div'),form=document.createElement('div');form.className='bk-form-row';const input=field('Например: закончить иллюстрацию');form.append(input,button('Добавить цель',()=>{if(input.value.trim()){state.goals.push({id:Date.now(),text:input.value.trim(),done:false});save();closeModal();goals();}}));
+ const list=document.createElement('div');list.className='bk-card-list';state.goals.forEach((g,i)=>{const card=document.createElement('article');card.className='bk-mini-card';const label=document.createElement('label');label.className='bk-goal';const check=document.createElement('input');check.type='checkbox';check.checked=g.done;check.onchange=()=>{g.done=check.checked;save();};const text=document.createElement('span');text.textContent=g.text;if(g.done)text.className='bk-strike';label.append(check,text);card.append(label,button('Удалить',()=>{state.goals.splice(i,1);save();closeModal();goals();},'bk-text-button'));list.append(card);});
+ box.append(form,list);if(!state.goals.length)list.append(empty('Добавь цель, к которой можно возвращаться постепенно.'));modal('Цели',box,true);
+}
+const catalog=[{id:'bow',name:'Бантик',price:120,desc:'Маленький аксессуар'},{id:'hood',name:'Мягкое худи',price:260,desc:'Уютная одежда'},{id:'star',name:'Звёздная заколка',price:180,desc:'Для особенного настроения'}];
+function shop(){
+ const box=document.createElement('div'),balance=document.createElement('p');balance.className='bk-balance';balance.textContent='Твой баланс: '+state.coins.toLocaleString('ru-RU')+' ✦';box.append(balance);
+ const list=document.createElement('div');list.className='bk-shop-grid';catalog.forEach(item=>{const card=document.createElement('article');card.className='bk-shop-item';const icon=document.createElement('div');icon.className='bk-item-icon';icon.textContent=item.id==='bow'?'🎀':item.id==='hood'?'🧥':'⭐';const h=document.createElement('h3');h.textContent=item.name;const p=document.createElement('p');p.textContent=item.desc;const owned=state.inventory.includes(item.id);const b=button(owned?'Уже куплено':item.price+' ✦',()=>{if(owned)return;if(state.coins<item.price){toast('Пока не хватает монет');return;}state.coins-=item.price;state.inventory.push(item.id);save();stats();closeModal();shop();toast('Покупка добавлена в гардероб');});card.append(icon,h,p,b);list.append(card);});box.append(list);modal('Магазин',box,true);
+}
+function wardrobe(){
+ const box=document.createElement('div');const p=document.createElement('p');p.className='bk-balance';p.textContent='Гардероб Луны';box.append(p);
+ const options=[{id:'',name:'Без аксессуара'}].concat(catalog.filter(x=>state.inventory.includes(x.id)));
+ options.forEach(item=>{const b=button((state.equipped===item.id?'✓ ':'')+item.name,()=>{state.equipped=item.id;save();closeModal();wardrobe();toast('Образ обновлён');},'bk-wardrobe-option');box.append(b);});
+ if(!state.inventory.length)box.append(empty('Пока гардероб пуст. Загляни в магазин за первым аксессуаром.'));
+ modal('Гардероб',box);
+}
+function quickNote(){
+ const box=document.createElement('div'),key=state.selectedDate;const note=area('Быстрая мысль, напоминание или набросок идеи…',state.notes[key]||'');note.rows=5;
+ box.append(note,button('Сохранить заметку',()=>{state.notes[key]=note.value;save();toast('Заметка сохранена');closeModal();}),button('Перенести в «Идеи»',()=>{if(note.value.trim()){state.ideas.unshift({id:Date.now(),text:note.value.trim()});state.notes[key]='';save();toast('Заметка перенесена в идеи');closeModal();}}));modal('Путевая заметка',box);
+}
+function development(){const box=document.createElement('div');const p=document.createElement('p');p.textContent='Твой путь складывается из небольших действий. Здесь будут собираться статистика и достижения.';const cards=document.createElement('div');cards.className='bk-stats-grid';[['Уровень',state.level+Math.floor(state.xp/1000)],['Всего XP',state.xp],['Монеты',state.coins],['Квестов выполнено',Object.values(state.days).flat().filter(t=>t.done).length]].forEach(([a,b])=>{const c=document.createElement('div');c.className='bk-stat';c.innerHTML='<small></small><strong></strong>';$('small',c).textContent=a;$('strong',c).textContent=b;cards.append(c);});box.append(p,cards);modal('Развитие',box);}
+function navClick(label){({ 'Квесты':()=>{closeModal();window.scrollTo({top:0,behavior:'smooth'});},'Дневник':diary,'Цели':goals,'Развитие':development,'Магазин':shop,'Гардероб':wardrobe })[label]?.();}
+$$('.v1_746 > div').forEach(el=>{el.setAttribute('role','button');el.tabIndex=0;const label=$('span',el)?.textContent?.trim();el.addEventListener('click',()=>navClick(label));el.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();navClick(label);}});});
+$('.v1_738')?.addEventListener('click',wardrobe);
+$('.v1_741')?.addEventListener('click',quickNote);
+$('.v1_617')?.addEventListener('click',shop);
+$('.v1_642')?.addEventListener('click',shop);
+renderTasks();showDate();stats();
 })();
