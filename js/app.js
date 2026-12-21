@@ -139,11 +139,10 @@ function renderPaperNotes(){
   const colors=[['Кремовый','#fffdf0'],['Розовый','#ffe5ef'],['Лавандовый','#eee6ff'],['Мятный','#e5f5e8'],['Голубой','#e5f2ff'],['Персиковый','#ffeadc']];
   colors.forEach(([label,color])=>{const swatch=document.createElement('button');swatch.type='button';swatch.className='bk-note-swatch';swatch.title=label;swatch.setAttribute('aria-label',label);swatch.style.backgroundColor=color;swatch.addEventListener('click',()=>{item.color=color;card.style.setProperty('--note-paper',color);saveNoteItems(noteItems());palette.querySelectorAll('.bk-note-swatch').forEach(b=>b.classList.toggle('selected',b===swatch));});palette.append(swatch);});
   paletteBtn.addEventListener('click',()=>{palette.hidden=!palette.hidden;});
-  card.append(palette);
   card.style.setProperty('--note-paper',item.color||'#fffdf0');
   if(item.editOnCreate)palette.hidden=false;
   const body=document.createElement('div');body.className='bk-paper-text';body.textContent=item.text||'Нажми на карандаш, чтобы написать заметку';
-  card.append(head,body);holder.append(card);
+  card.append(head,palette,body);holder.append(card);
   pencil.addEventListener('click',()=>{
    if(card.classList.contains('editing'))return;
    card.classList.add('editing');body.replaceChildren();palette.hidden=false;
