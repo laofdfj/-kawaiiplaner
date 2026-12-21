@@ -3280,3 +3280,31 @@ body {
 .v1_663{color:#fff3df!important}
 .v1_727{background:transparent!important;border:0!important;border-radius:0!important;box-shadow:none!important;overflow:visible!important}
 .v1_728{background-image:url("../images/chibi")!important;background-repeat:no-repeat!important;background-position:center bottom!important;background-size:contain!important;border:0!important;border-radius:0!important;box-shadow:none!important;overflow:visible!important}
+
+/* Character floats directly in the page: remove the entire portrait panel. */
+.v1_721{
+ background:transparent!important;
+ border:0!important;
+ border-radius:0!important;
+ box-shadow:none!important;
+ overflow:visible!important;
+}
+.v1_722{display:none!important}
+.v1_727{
+ width:320px!important;height:418px!important;
+ top:120px!important;left:60px!important;
+ background:transparent!important;
+ border:0!important;border-radius:0!important;
+ box-shadow:none!important;overflow:visible!important;
+}
+.v1_728{
+ width:320px!important;height:418px!important;
+ top:0!important;left:0!important;
+ background-image:url("../images/chibi")!important;
+ background-repeat:no-repeat!important;
+ background-position:center bottom!important;
+ background-size:contain!important;
+ border:0!important;border-radius:0!important;
+ box-shadow:none!important;overflow:visible!important;
+}
+.v1_738{z-index:5!important}
