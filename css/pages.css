@@ -75,3 +75,6 @@ body.bk-pages-active>.v1_481{display:none!important}
 .bp-nav button i{display:none!important}
 .bp-nav button.active{background:#f4cfe2;color:#74415f}
 @media(max-width:760px){.bp-nav{position:sticky;bottom:8px;flex-wrap:nowrap;overflow-x:auto;justify-content:flex-start}.bp-nav button{flex:0 0 auto;min-width:94px}}
+
+/* No quests destination in any generated page menu. */
+.bp-nav button[data-route="Квесты"],.bp-nav [data-page="Квесты"]{display:none!important}
