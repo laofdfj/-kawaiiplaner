@@ -3172,3 +3172,30 @@ body {
   opacity: 1;
   text-align: left;
 }
+
+
+/* Decorative four-point sparkles from the original Bookavy layout.
+   The export supplied these as plain colored rectangles; restore their star shape. */
+.v1_587,
+.v1_588,
+.v1_589,
+.v1_590,
+.v1_591,
+.v1_592,
+.v1_593,
+.v1_594,
+.v1_595,
+.v1_596,
+.v1_597 {
+  clip-path: polygon(
+    50% 0%,
+    62% 38%,
+    100% 50%,
+    62% 62%,
+    50% 100%,
+    38% 62%,
+    0% 50%,
+    38% 38%
+  );
+  border-radius: 0;
+}
