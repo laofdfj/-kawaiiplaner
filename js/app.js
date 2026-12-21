@@ -131,10 +131,12 @@ function renderPaperNotes(){
   const card=document.createElement('article');card.className='bk-paper-card';card.dataset.noteId=item.id;
   card.style.left=(Number(item.x)||0)+'px';card.style.top=(Number(item.y)||0)+'px';
   const head=document.createElement('div');head.className='bk-paper-head';
-  const title=document.createElement('span');title.textContent='Путевая заметка';
+  const title=document.createElement('span');title.textContent='Заметка';
   const paletteBtn=document.createElement('button');paletteBtn.type='button';paletteBtn.className='bk-note-palette-toggle';paletteBtn.textContent='🎨';paletteBtn.title='Цвет заметки';
   const pencil=document.createElement('button');pencil.type='button';pencil.className='bk-note-pencil';pencil.textContent='✎';pencil.title='Редактировать заметку';pencil.dataset.noteEdit='1';
-  head.append(title,paletteBtn,pencil);
+  const remove=document.createElement('button');remove.type='button';remove.className='bk-note-remove';remove.textContent='×';remove.title='Отправить заметку в корзину';
+  head.append(title,paletteBtn,pencil,remove);
+  remove.addEventListener('click',e=>{e.stopPropagation();if(!confirm('Отправить заметку в корзину?'))return;state.notesTrash=state.notesTrash||[];state.notesTrash.unshift({...item,date:state.selectedDate,deletedAt:Date.now()});save();renderPaperNotes();});
   const palette=document.createElement('div');palette.className='bk-note-palette';palette.hidden=true;
   const colors=[['Кремовый','#fffdf0'],['Розовый','#ffe5ef'],['Лавандовый','#eee6ff'],['Мятный','#e5f5e8'],['Голубой','#e5f2ff'],['Персиковый','#ffeadc']];
   colors.forEach(([label,color])=>{const swatch=document.createElement('button');swatch.type='button';swatch.className='bk-note-swatch';swatch.title=label;swatch.setAttribute('aria-label',label);swatch.style.backgroundColor=color;swatch.addEventListener('click',()=>{item.color=color;card.style.setProperty('--note-paper',color);saveNoteItems(noteItems());palette.querySelectorAll('.bk-note-swatch').forEach(b=>b.classList.toggle('selected',b===swatch));});palette.append(swatch);});
@@ -164,7 +166,7 @@ function renderPaperNotes(){
 }
 function quickNote(){
  const box=document.createElement('div'),key=state.selectedDate;const note=area('Быстрая мысль, напоминание или набросок идеи…',state.notes[key]||'');note.rows=5;
- box.append(note,button('Сохранить заметку',()=>{state.notes[key]=note.value;save();toast('Заметка сохранена');closeModal();}),button('Перенести в «Идеи»',()=>{if(note.value.trim()){state.ideas.unshift({id:Date.now(),text:note.value.trim()});state.notes[key]='';save();toast('Заметка перенесена в идеи');closeModal();}}));modal('Путевая заметка',box);
+ box.append(note,button('Сохранить заметку',()=>{state.notes[key]=note.value;save();toast('Заметка сохранена');closeModal();}),button('Перенести в «Идеи»',()=>{if(note.value.trim()){state.ideas.unshift({id:Date.now(),text:note.value.trim()});state.notes[key]='';save();toast('Заметка перенесена в идеи');closeModal();}}));modal('Заметка',box);
 }
 function development(){const box=document.createElement('div');const p=document.createElement('p');p.textContent='Твой путь складывается из небольших действий. Здесь будут собираться статистика и достижения.';const cards=document.createElement('div');cards.className='bk-stats-grid';[['Уровень',state.level+Math.floor(state.xp/1000)],['Всего XP',state.xp],['Монеты',state.coins],['Квестов выполнено',Object.values(state.days).flat().filter(t=>t.done).length]].forEach(([a,b])=>{const c=document.createElement('div');c.className='bk-stat';c.innerHTML='<small></small><strong></strong>';$('small',c).textContent=a;$('strong',c).textContent=b;cards.append(c);});box.append(p,cards);modal('Развитие',box);}
 function navClick(label){({ 'Главная':()=>{closeModal();window.scrollTo({top:0,behavior:'smooth'});}, 'Квесты':()=>{closeModal();window.scrollTo({top:0,behavior:'smooth'});},'Дневник':diary,'Цели':goals,'Развитие':development,'Магазин':shop,'Гардероб':wardrobe })[label]?.();}
