@@ -112,8 +112,11 @@ function wardrobe(){
 }
 function noteItems(){
  const value=state.notes?.[state.selectedDate];
- if(Array.isArray(value))return value;
- if(typeof value==='string'&&value.trim())return [{id:'legacy-'+state.selectedDate,text:value,x:0,y:0}];
+ if(Array.isArray(value)){
+  if(!state.noteCanvasV2){value.forEach(n=>{n.x=(Number(n.x)||0)+936;n.y=(Number(n.y)||0)+719;});state.noteCanvasV2=true;save();}
+  return value;
+ }
+ if(typeof value==='string'&&value.trim())return [{id:'legacy-'+state.selectedDate,text:value,x:Math.max(20,($('.v1_481')?.clientWidth||1440)-320),y:540}];
  return [];
 }
 function saveNoteItems(items){state.notes=state.notes||{};state.notes[state.selectedDate]=items;save();}
@@ -121,7 +124,7 @@ function renderPaperNotes(){
  const holder=$('.v1_741');if(!holder)return;
  holder.innerHTML='';holder.classList.add('bk-note-holder');
  const notes=noteItems();
- const create=document.createElement('button');create.className='bk-note-create';create.type='button';create.textContent='＋ Новая заметка';create.addEventListener('click',()=>{const list=noteItems();list.push({id:'note-'+Date.now(),text:'',x:list.length*22,y:list.length*22});saveNoteItems(list);renderPaperNotes();const editors=holder.querySelectorAll('[data-note-edit]');const editor=editors[editors.length-1];if(editor)editor.click();});
+ const create=document.createElement('button');create.className='bk-note-create';create.type='button';create.textContent='＋ Новая заметка';create.addEventListener('click',()=>{const list=noteItems();list.push({id:'note-'+Date.now(),text:'',x:Math.max(20,holder.clientWidth-300),y:140+list.length*24});saveNoteItems(list);renderPaperNotes();const editors=holder.querySelectorAll('[data-note-edit]');const editor=editors[editors.length-1];if(editor)editor.click();});
  holder.append(create);
  const base=holder.getBoundingClientRect();
  notes.forEach((item,index)=>{
@@ -145,7 +148,7 @@ function renderPaperNotes(){
    if(e.target.closest('button,textarea,input'))return;
    e.preventDefault();const rect=card.getBoundingClientRect(),sx=e.clientX,sy=e.clientY,ox=rect.left,oy=rect.top;
    card.setPointerCapture?.(e.pointerId);card.classList.add('dragging');
-   const move=ev=>{card.style.left=Math.max(-260,Math.min(1180,ox+ev.clientX-sx-base.left))+'px';card.style.top=Math.max(-690,Math.min(820,oy+ev.clientY-sy-base.top))+'px';};
+   const scaleX=base.width/(holder.offsetWidth||base.width),scaleY=base.height/(holder.offsetHeight||base.height);const startLeft=parseFloat(card.style.left)||0,startTop=parseFloat(card.style.top)||0;const move=ev=>{card.style.left=Math.max(0,Math.min(holder.offsetWidth-40,startLeft+(ev.clientX-sx)/scaleX))+'px';card.style.top=Math.max(0,Math.min(holder.offsetHeight-40,startTop+(ev.clientY-sy)/scaleY))+'px';};
    const stop=()=>{card.classList.remove('dragging');card.removeEventListener('pointermove',move);card.removeEventListener('pointerup',stop);card.removeEventListener('pointercancel',stop);const list=noteItems(),found=list.find(n=>n.id===item.id);if(found){found.x=parseFloat(card.style.left)||0;found.y=parseFloat(card.style.top)||0;saveNoteItems(list);}};
    card.addEventListener('pointermove',move);card.addEventListener('pointerup',stop);card.addEventListener('pointercancel',stop);
   };
