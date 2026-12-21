@@ -113,7 +113,7 @@ function wardrobe(){
 function noteItems(){
  const value=state.notes?.[state.selectedDate];
  if(Array.isArray(value)){
-  if(!state.noteCanvasV2){value.forEach(n=>{n.x=(Number(n.x)||0)+936;n.y=(Number(n.y)||0)+719;});state.noteCanvasV2=true;save();}
+  state.noteCanvasV2Dates=state.noteCanvasV2Dates||{};if(!state.noteCanvasV2Dates[state.selectedDate]){value.forEach(n=>{n.x=(Number(n.x)||0)+936;n.y=(Number(n.y)||0)+719;});state.noteCanvasV2Dates[state.selectedDate]=true;save();}
   return value;
  }
  if(typeof value==='string'&&value.trim())return [{id:'legacy-'+state.selectedDate,text:value,x:Math.max(20,($('.v1_481')?.clientWidth||1440)-320),y:540}];
