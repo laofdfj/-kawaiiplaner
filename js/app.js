@@ -121,5 +121,11 @@ $('.v1_738')?.addEventListener('click',wardrobe);
 $('.v1_741')?.addEventListener('click',quickNote);
 $('.v1_617')?.addEventListener('click',shop);
 $('.v1_642')?.addEventListener('click',shop);
+function fitCanvas(){
+ const canvas=$('.v1_481');if(!canvas)return;
+ if(window.innerWidth<=900){const scale=window.innerWidth/1440;canvas.style.width='1440px';canvas.style.transform='scale('+scale+')';canvas.style.transformOrigin='top left';document.body.style.height=Math.ceil(924*scale)+'px';}
+ else{canvas.style.transform='none';canvas.style.width='100%';document.body.style.height='auto';}
+}
+window.addEventListener('resize',fitCanvas);fitCanvas();
 renderTasks();showDate();stats();
 })();
