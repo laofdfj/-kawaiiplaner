@@ -17,8 +17,8 @@ const fmt=(k,o={day:'numeric',month:'long',year:'numeric'})=>new Intl.DateTimeFo
 const tasks=()=>state.days[state.selectedDate]||(state.days[state.selectedDate]=[]);
 const catalog=[{id:'bow',name:'Бантик',price:120,icon:'🎀',kind:'Аксессуар'},{id:'hood',name:'Мягкое худи',price:260,icon:'🧥',kind:'Одежда'},{id:'star',name:'Звёздная заколка',price:180,icon:'⭐',kind:'Аксессуар'},{id:'socks',name:'Носочки с облаками',price:90,icon:'🧦',kind:'Одежда'},{id:'bag',name:'Сумочка-котик',price:340,icon:'🐱',kind:'Аксессуар'}];
 let route='home',weekOffset=0,monthOffset=0,diaryFlip=0;
-const nav=['Главная','Квесты','Дневник','Банк дел','Развитие','Магазин','Гардероб'];
-const icons={'Главная':'⌂','Квесты':'✦','Дневник':'▤','Банк дел':'▤','Развитие':'✧','Магазин':'♧','Гардероб':'♡','Идеи':'✎'};
+const nav=['Главная','Дневник','Банк дел','Развитие','Магазин','Гардероб'];
+const icons={'Главная':'⌂','Дневник':'▤','Банк дел':'▤','Развитие':'✧','Магазин':'♧','Гардероб':'♡','Идеи':'✎'};
 const shell=document.createElement('main');shell.className='bk-app-pages';shell.hidden=true;document.body.append(shell);
 function toast(t){let n=$('.bk-page-toast');if(!n){n=document.createElement('div');n.className='bk-page-toast';document.body.append(n)}n.textContent=t;n.classList.add('show');clearTimeout(n._timer);n._timer=setTimeout(()=>n.classList.remove('show'),2100)}
 function go(name){route=name;shell.hidden=name==='home';document.body.classList.toggle('bk-pages-active',name!=='home');if(name==='home')return;render();}
