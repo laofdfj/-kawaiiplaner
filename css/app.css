@@ -170,7 +170,7 @@ body,.v1_481,.v1_481 button,.v1_481 input,.bk-modal,.bp-app-pages{font-family:'N
 
 /* Fixed planner viewport: floating notes never enlarge the page. */
 html,body{width:100%;max-width:100%;overflow-x:hidden!important}
-body{min-height:924px;overflow-y:auto}
+body{min-height:100vh;overflow-y:auto}
 .v1_481{height:924px!important;min-height:924px!important;overflow:hidden!important;position:absolute!important;left:0!important;top:0!important}
 .v1_741.bk-note-holder{inset:0!important;width:100%!important;height:924px!important;max-width:none!important;overflow:hidden!important}
 .bk-paper-card{
