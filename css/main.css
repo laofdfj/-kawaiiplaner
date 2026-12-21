@@ -3308,3 +3308,15 @@ body {
  box-shadow:none!important;overflow:visible!important;
 }
 .v1_738{z-index:5!important}
+
+/* Remove the obsolete cover/moon control entirely. */
+.v1_660,.v1_663{display:none!important}
+/* Make the chibi larger while keeping it free of any panel or frame. */
+.v1_721{overflow:visible!important;background:transparent!important;border:0!important;border-radius:0!important;box-shadow:none!important}
+.v1_727{width:390px!important;height:510px!important;top:82px!important;left:25px!important;background:transparent!important;border:0!important;border-radius:0!important;box-shadow:none!important;overflow:visible!important}
+.v1_728{width:390px!important;height:510px!important;top:0!important;left:0!important;background-image:url("../images/chibi")!important;background-repeat:no-repeat!important;background-position:center bottom!important;background-size:contain!important;border:0!important;border-radius:0!important;box-shadow:none!important;overflow:visible!important}
+/* Wardrobe action becomes a compact pencil button, retaining its click target. */
+.v1_738{width:54px!important;height:54px!important;top:510px!important;left:193px!important;display:grid!important;place-items:center!important;border-radius:50%!important;background:#f7d9e9!important;border:1px solid #e8bfd5!important;box-shadow:0 3px 7px #80516c30!important;overflow:visible!important;cursor:pointer!important}
+.v1_739{position:static!important;width:auto!important;left:auto!important;top:auto!important;font-family:Nunito!important;font-size:0!important;color:#743d5b!important}
+.v1_739:after{content:"✎";font-size:27px!important;font-weight:800!important;line-height:1}
+.v1_740{display:none!important}
