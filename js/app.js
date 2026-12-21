@@ -128,4 +128,19 @@ function fitCanvas(){
 }
 window.addEventListener('resize',fitCanvas);fitCanvas();
 renderTasks();showDate();stats();
+const noteEl=$('.v1_741');
+if(noteEl){
+ noteEl.classList.add('bk-paper-note');
+ const handle=noteEl.querySelector('.v1_744')||noteEl;
+ let drag=false,sx=0,sy=0,l=0,t=0;
+ handle.style.cursor='grab';
+ handle.addEventListener('pointerdown',e=>{drag=true;const r=noteEl.getBoundingClientRect();sx=e.clientX;sy=e.clientY;l=r.left;t=r.top;noteEl.setPointerCapture(e.pointerId);noteEl.classList.add('dragging');e.preventDefault();});
+ noteEl.addEventListener('pointermove',e=>{if(!drag)return;noteEl.style.position='fixed';noteEl.style.left=Math.max(0,Math.min(innerWidth-noteEl.offsetWidth,l+e.clientX-sx))+'px';noteEl.style.top=Math.max(0,Math.min(innerHeight-noteEl.offsetHeight,t+e.clientY-sy))+'px';});
+ const stop=()=>{drag=false;noteEl.classList.remove('dragging')};noteEl.addEventListener('pointerup',stop);noteEl.addEventListener('pointercancel',stop);
+}
+const viewport=document.createElement('div');viewport.className='bk-quest-viewport';board.append(viewport);layer.remove();viewport.append(layer);
+const slider=document.createElement('input');slider.type='range';slider.className='bk-quest-range';slider.min='0';slider.max='0';slider.value='0';slider.setAttribute('aria-label','Прокрутка доски квестов');board.append(slider);
+const syncSlider=()=>{const max=Math.max(0,viewport.scrollHeight-viewport.clientHeight);slider.max=String(max);slider.value=String(viewport.scrollTop);slider.hidden=max===0;};
+slider.addEventListener('input',()=>{viewport.scrollTop=Number(slider.value)});viewport.addEventListener('scroll',()=>{slider.value=String(viewport.scrollTop)});
+if('ResizeObserver'in window)new ResizeObserver(syncSlider).observe(viewport);syncSlider();
 })();
