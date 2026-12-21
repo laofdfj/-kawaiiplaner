@@ -55,3 +55,16 @@ body.bk-pages-active>.v1_481{display:none!important}
 .bp-diary-note-stack:has(.bp-diary-note.expanded){padding-bottom:22px!important}
 .bp-note-trash{flex:0 0 25px}
 @media(max-width:760px){.bp-diary-note{flex-basis:220px;width:220px;margin-right:-145px!important}.bp-diary-note.expanded{flex-basis:min(340px,82vw);width:min(340px,82vw);margin-right:10px!important}}
+
+/* Notes belong to the shared diary workspace, not inside the calendar panel. */
+.bp-diary-note-shelf{
+ grid-column:1/-1!important;width:100%;min-width:0;
+ margin:10px 0 0!important;padding:0!important;
+ border:0!important;border-radius:0!important;background:transparent!important;
+ box-shadow:none!important;
+}
+.bp-diary-note-stack{width:100%;min-height:180px;padding:8px 8px 24px!important}
+.bp-diary-note{flex-basis:260px}
+.bp-diary-note.expanded{flex-basis:min(420px,42vw);width:min(420px,42vw)}
+.bp-trash-panel{width:100%;margin-top:22px}
+@media(max-width:760px){.bp-diary-note-shelf{grid-column:1!important}.bp-diary-note.expanded{flex-basis:min(340px,82vw);width:min(340px,82vw)}}
