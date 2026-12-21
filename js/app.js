@@ -56,8 +56,8 @@ function renderTasks(){
  openList.replaceChildren();doneList.replaceChildren();
  const a=tasks().filter(t=>!t.done),b=tasks().filter(t=>t.done);
  a.forEach(t=>openList.append(makeTask(t)));b.forEach(t=>doneList.append(makeTask(t)));
- doneHead.style.top=(211+a.length*49+16)+'px';doneList.style.top=(211+a.length*49+43)+'px';
- const contentHeight=211+a.length*49+43+b.length*47+18;layer.style.height=Math.max(511,contentHeight)+'px';board.style.height='533px';
+ doneHead.style.top=(27+a.length*49)+'px';doneList.style.top=(54+a.length*49)+'px';
+ const contentHeight=72+a.length*49+b.length*47;layer.style.height=Math.max(311,contentHeight)+'px';board.style.height='533px';
  stats();save();
 }
 function toggle(id){const t=tasks().find(x=>x.id===id);if(!t)return;t.done=!t.done;
@@ -172,7 +172,7 @@ window.addEventListener('resize',fitCanvas);fitCanvas();
 renderTasks();showDate();stats();
 renderPaperNotes();
 window.addEventListener('bookavy-date-change',renderPaperNotes);
-const viewport=document.createElement('div');viewport.className='bk-quest-viewport';board.append(viewport);layer.remove();viewport.append(layer);
+const viewport=document.createElement('div');viewport.className='bk-quest-viewport';board.append(viewport);layer.remove();viewport.append(layer);openHead.style.top='-17px';openList.style.top='11px';
 const slider=document.createElement('input');slider.type='range';slider.className='bk-quest-range';slider.min='0';slider.max='0';slider.value='0';slider.setAttribute('aria-label','Прокрутка доски квестов');board.append(slider);
 const syncSlider=()=>{const max=Math.max(0,viewport.scrollHeight-viewport.clientHeight);slider.max=String(max);slider.value=String(viewport.scrollTop);slider.hidden=max===0;};
 slider.addEventListener('input',()=>{viewport.scrollTop=Number(slider.value)});viewport.addEventListener('scroll',()=>{slider.value=String(viewport.scrollTop)});
