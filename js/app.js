@@ -145,7 +145,7 @@ function renderPaperNotes(){
    if(e.target.closest('button,textarea,input'))return;
    e.preventDefault();const rect=card.getBoundingClientRect(),sx=e.clientX,sy=e.clientY,ox=rect.left,oy=rect.top;
    card.setPointerCapture?.(e.pointerId);card.classList.add('dragging');
-   const move=ev=>{card.style.left=Math.max(0,ox+ev.clientX-sx-base.left)+'px';card.style.top=Math.max(0,oy+ev.clientY-sy-base.top)+'px';};
+   const move=ev=>{card.style.left=Math.max(-260,Math.min(1180,ox+ev.clientX-sx-base.left))+'px';card.style.top=Math.max(-690,Math.min(820,oy+ev.clientY-sy-base.top))+'px';};
    const stop=()=>{card.classList.remove('dragging');card.removeEventListener('pointermove',move);card.removeEventListener('pointerup',stop);card.removeEventListener('pointercancel',stop);const list=noteItems(),found=list.find(n=>n.id===item.id);if(found){found.x=parseFloat(card.style.left)||0;found.y=parseFloat(card.style.top)||0;saveNoteItems(list);}};
    card.addEventListener('pointermove',move);card.addEventListener('pointerup',stop);card.addEventListener('pointercancel',stop);
   };
@@ -157,7 +157,7 @@ function quickNote(){
  box.append(note,button('Сохранить заметку',()=>{state.notes[key]=note.value;save();toast('Заметка сохранена');closeModal();}),button('Перенести в «Идеи»',()=>{if(note.value.trim()){state.ideas.unshift({id:Date.now(),text:note.value.trim()});state.notes[key]='';save();toast('Заметка перенесена в идеи');closeModal();}}));modal('Путевая заметка',box);
 }
 function development(){const box=document.createElement('div');const p=document.createElement('p');p.textContent='Твой путь складывается из небольших действий. Здесь будут собираться статистика и достижения.';const cards=document.createElement('div');cards.className='bk-stats-grid';[['Уровень',state.level+Math.floor(state.xp/1000)],['Всего XP',state.xp],['Монеты',state.coins],['Квестов выполнено',Object.values(state.days).flat().filter(t=>t.done).length]].forEach(([a,b])=>{const c=document.createElement('div');c.className='bk-stat';c.innerHTML='<small></small><strong></strong>';$('small',c).textContent=a;$('strong',c).textContent=b;cards.append(c);});box.append(p,cards);modal('Развитие',box);}
-function navClick(label){({ 'Квесты':()=>{closeModal();window.scrollTo({top:0,behavior:'smooth'});},'Дневник':diary,'Цели':goals,'Развитие':development,'Магазин':shop,'Гардероб':wardrobe })[label]?.();}
+function navClick(label){({ 'Главная':()=>{closeModal();window.scrollTo({top:0,behavior:'smooth'});}, 'Квесты':()=>{closeModal();window.scrollTo({top:0,behavior:'smooth'});},'Дневник':diary,'Цели':goals,'Развитие':development,'Магазин':shop,'Гардероб':wardrobe })[label]?.();}
 $$('.v1_746 > div').forEach(el=>{el.setAttribute('role','button');el.tabIndex=0;const label=$('span',el)?.textContent?.trim();el.addEventListener('click',()=>navClick(label));el.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();navClick(label);}});});
 $('.v1_738')?.addEventListener('click',wardrobe);
 
@@ -176,5 +176,7 @@ const viewport=document.createElement('div');viewport.className='bk-quest-viewpo
 const slider=document.createElement('input');slider.type='range';slider.className='bk-quest-range';slider.min='0';slider.max='0';slider.value='0';slider.setAttribute('aria-label','Прокрутка доски квестов');board.append(slider);
 const syncSlider=()=>{const max=Math.max(0,viewport.scrollHeight-viewport.clientHeight);slider.max=String(max);slider.value=String(viewport.scrollTop);slider.hidden=max===0;};
 slider.addEventListener('input',()=>{viewport.scrollTop=Number(slider.value)});viewport.addEventListener('scroll',()=>{slider.value=String(viewport.scrollTop)});
-if('ResizeObserver'in window)new ResizeObserver(syncSlider).observe(viewport);syncSlider();
+if('ResizeObserver'in window){const ro=new ResizeObserver(syncSlider);ro.observe(viewport);ro.observe(layer);}
+if('MutationObserver'in window)new MutationObserver(syncSlider).observe(layer,{childList:true,subtree:true,attributes:true});
+syncSlider();
 })();
