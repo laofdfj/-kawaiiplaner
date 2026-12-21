@@ -19,7 +19,7 @@ if(!state.days[state.selectedDate]) state.days[state.selectedDate]=seedTasks.map
 let tasks=()=>state.days[state.selectedDate];
 function save(){localStorage.setItem(KEY,JSON.stringify(state));}
 function dateObj(key){const [y,m,d]=key.split('-').map(Number);return new Date(y,m-1,d);}
-function shiftDate(n){const d=dateObj(state.selectedDate);d.setDate(d.getDate()+n);state.selectedDate=dayKey(d);if(!state.days[state.selectedDate])state.days[state.selectedDate]=[];renderTasks();showDate();save();}
+function shiftDate(n){const d=dateObj(state.selectedDate);d.setDate(d.getDate()+n);state.selectedDate=dayKey(d);if(!state.days[state.selectedDate])state.days[state.selectedDate]=[];renderTasks();showDate();if(typeof renderPaperNotes==='function')renderPaperNotes();save();}
 function fmtDate(key,opts={weekday:'short',day:'numeric',month:'long'}){return new Intl.DateTimeFormat('ru-RU',opts).format(dateObj(key)).replace('.','');}
 function toast(msg){const el=document.createElement('div');el.className='bk-toast';el.textContent=msg;document.body.append(el);setTimeout(()=>el.remove(),2300);}
 const style=document.createElement('link');style.rel='stylesheet';style.href='./css/app.css';document.head.append(style);
@@ -121,7 +121,7 @@ function renderPaperNotes(){
  const holder=$('.v1_741');if(!holder)return;
  holder.innerHTML='';holder.classList.add('bk-note-holder');
  const notes=noteItems();
- const create=document.createElement('button');create.className='bk-note-create';create.type='button';create.textContent='＋ Новая заметка';create.addEventListener('click',()=>{const list=noteItems();list.push({id:'note-'+Date.now(),text:'',x:list.length*22,y:list.length*22});saveNoteItems(list);renderPaperNotes();const editor=holder.querySelector('[data-note-edit]');if(editor)editor.click();});
+ const create=document.createElement('button');create.className='bk-note-create';create.type='button';create.textContent='＋ Новая заметка';create.addEventListener('click',()=>{const list=noteItems();list.push({id:'note-'+Date.now(),text:'',x:list.length*22,y:list.length*22});saveNoteItems(list);renderPaperNotes();const editors=holder.querySelectorAll('[data-note-edit]');const editor=editors[editors.length-1];if(editor)editor.click();});
  holder.append(create);
  const base=holder.getBoundingClientRect();
  notes.forEach((item,index)=>{
