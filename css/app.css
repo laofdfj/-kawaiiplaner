@@ -190,3 +190,9 @@ body{min-height:100vh;overflow-y:auto}
 
 .bk-note-remove{flex:0 0 25px;display:grid;place-items:center;padding:0!important;margin-left:2px;font:800 17px/1 Nunito!important}
 .bk-paper-head{gap:5px}
+
+/* Reliable pointer dragging on the scaled planner canvas. */
+.v1_741.bk-note-holder{transform:none!important;transform-origin:top left!important}
+.bk-paper-card{touch-action:none!important;user-select:none;-webkit-user-select:none}
+.bk-paper-card .bk-note-editor{touch-action:auto!important;user-select:text;-webkit-user-select:text}
+.bk-paper-card.dragging{will-change:left,top;z-index:200!important}
