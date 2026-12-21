@@ -17,7 +17,7 @@ const fmt=(k,o={day:'numeric',month:'long',year:'numeric'})=>new Intl.DateTimeFo
 const tasks=()=>state.days[state.selectedDate]||(state.days[state.selectedDate]=[]);
 const catalog=[{id:'bow',name:'Бантик',price:120,icon:'🎀',kind:'Аксессуар'},{id:'hood',name:'Мягкое худи',price:260,icon:'🧥',kind:'Одежда'},{id:'star',name:'Звёздная заколка',price:180,icon:'⭐',kind:'Аксессуар'},{id:'socks',name:'Носочки с облаками',price:90,icon:'🧦',kind:'Одежда'},{id:'bag',name:'Сумочка-котик',price:340,icon:'🐱',kind:'Аксессуар'}];
 let route='home',weekOffset=0,monthOffset=0,diaryFlip=0;
-const nav=['Главная','Квесты','Дневник','Банк дел','Развитие','Магазин','Гардероб','Идеи'];
+const nav=['Главная','Квесты','Дневник','Банк дел','Развитие','Магазин','Гардероб'];
 const icons={'Главная':'⌂','Квесты':'✦','Дневник':'▤','Банк дел':'▤','Развитие':'✧','Магазин':'♧','Гардероб':'♡','Идеи':'✎'};
 const shell=document.createElement('main');shell.className='bk-app-pages';shell.hidden=true;document.body.append(shell);
 function toast(t){let n=$('.bk-page-toast');if(!n){n=document.createElement('div');n.className='bk-page-toast';document.body.append(n)}n.textContent=t;n.classList.add('show');clearTimeout(n._timer);n._timer=setTimeout(()=>n.classList.remove('show'),2100)}
@@ -56,7 +56,7 @@ function wardrobePage(){
 function ideasPage(){
  layout('Идеи','Место для задумок, вдохновения и мыслей, к которым хочется вернуться.', '<section class="bp-panel"><div class="bp-goal-form"><input id="bp-new-idea" placeholder="Записать новую идею…"><button class="bp-primary" data-add-idea>Сохранить</button></div><div class="bp-idea-grid">'+((state.ideas||[]).map((x,i)=>'<article class="bp-idea-card"><span>✧</span><p>'+esc(x.text)+'</p><button data-idea-delete="'+i+'">Удалить</button></article>').join('')||empty('Пока ни одной идеи. Пусть здесь будет безопасное место для любых черновиков.'))+'</div></section>');
 }
-function render(){if(route==='Квесты')questsPage();else if(route==='Дневник')diaryPage();else if(route==='Банк дел')goalsPage();else if(route==='Развитие')developmentPage();else if(route==='Магазин')shopPage();else if(route==='Гардероб')wardrobePage();else if(route==='Идеи')ideasPage();}
+function render(){if(route==='Квесты'){go('home');return}else if(route==='Дневник')diaryPage();else if(route==='Банк дел')goalsPage();else if(route==='Развитие')developmentPage();else if(route==='Магазин')shopPage();else if(route==='Гардероб')wardrobePage();else if(route==='Идеи')ideasPage();}
 shell.addEventListener('click',e=>{
  const diaryNote=e.target.closest('[data-diary-note]');if(diaryNote&&!e.target.closest('button')){const was=diaryNote.classList.contains('expanded');shell.querySelectorAll('.bp-diary-note.expanded').forEach(n=>n.classList.remove('expanded'));if(!was)diaryNote.classList.add('expanded');return}
  const b=e.target.closest('button,a');if(!b)return;
