@@ -83,7 +83,7 @@ body,.v1_481,.v1_481 button,.v1_481 input,.bk-modal,.bp-app-pages{font-family:'N
 /* Notes: each paper belongs to the currently selected calendar day. */
 .v1_741.bk-note-holder{position:relative;overflow:visible;background:transparent!important;border:0!important;box-shadow:none!important;transform:none!important;z-index:65;pointer-events:none}
 .v1_741.bk-note-holder:before{display:none}
-.bk-note-create{position:fixed;left:18px;top:-42px;z-index:80;border:1px solid #e6bfd3;border-radius:999px;padding:8px 13px;background:#fff8fc;color:#925c79;box-shadow:0 3px 10px #87546b20;font:800 12px Nunito;cursor:pointer;pointer-events:auto}
+.bk-note-create{position:absolute;left:0;top:-42px;z-index:80;border:1px solid #e6bfd3;border-radius:999px;padding:8px 13px;background:#fff8fc;color:#925c79;box-shadow:0 3px 10px #87546b20;font:800 12px Nunito;cursor:pointer;pointer-events:auto}
 .bk-paper-card{position:absolute;width:260px;min-height:135px;padding:12px 13px 14px 28px;border:1px solid #e8c9d8;border-radius:4px 8px 8px 4px;background:repeating-linear-gradient(to bottom,#fffdf0 0,#fffdf0 27px,#f2dce8 28px);box-shadow:3px 4px 0 #d9b7c8,7px 10px 24px #75465b30;transform:rotate(-1deg);touch-action:none;pointer-events:auto;cursor:grab}
 .bk-paper-card:before{content:'';position:absolute;left:19px;top:0;bottom:0;border-left:1px solid #e9b9ce;pointer-events:none}
 .bk-paper-card.dragging{cursor:grabbing;z-index:90;transform:rotate(0) scale(1.02);box-shadow:8px 14px 30px #75465b45}
