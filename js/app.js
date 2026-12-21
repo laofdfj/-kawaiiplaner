@@ -219,7 +219,8 @@
     const prev = dateNav.querySelector('.v1_626');
     const next = dateNav.querySelector('.v1_629');
     const formatter = new Intl.DateTimeFormat('ru-RU', { weekday: 'short', day: 'numeric', month: 'long' });
-    const base = new Date(2026, 11, 16);
+    const base = new Date();
+    base.setHours(0, 0, 0, 0);
     function showDate() {
       const date = new Date(base);
       date.setDate(base.getDate() + state.dateOffset);
