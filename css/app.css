@@ -868,3 +868,49 @@ body{background:radial-gradient(ellipse at 12% 8%,#fff0f8 0,transparent 32%),rad
 @media(min-width:960px){
  .v1_481{height:auto!important;min-height:100svh!important;max-height:none!important;overflow:visible!important}
 }
+
+/* Interaction fixes: visible diary pencil, lower character, and expandable reward selector. */
+@media(min-width:701px){
+ .v1_654{overflow:visible!important}
+ .v1_658{
+  display:grid!important;place-items:center!important;
+  width:42px!important;height:42px!important;left:27px!important;top:94px!important;
+  border-radius:12px!important;background:#fff0f8!important;
+  box-shadow:0 3px 0 #e4bfd3!important;cursor:pointer!important;
+  z-index:20!important;pointer-events:auto!important;
+ }
+ .v1_658:before{content:"✎"!important;font-size:25px!important;line-height:1!important;color:#70445f!important}
+ .bk-diary-palette{
+  position:fixed!important;right:auto!important;bottom:auto!important;
+  width:132px!important;grid-template-columns:repeat(3,1fr)!important;
+  z-index:9999!important;
+ }
+ .v1_721{top:190px!important;height:calc(100svh - 270px)!important;max-height:500px!important}
+ .v1_726{top:76px!important;white-space:normal!important;max-width:90%!important;text-align:center!important}
+ .v1_727{top:125px!important;height:min(43vh,360px)!important}
+}
+@media(min-width:1101px) and (max-height:800px){
+ .v1_721{top:160px!important;height:calc(100svh - 220px)!important;max-height:430px!important}
+ .v1_726{top:55px!important}
+ .v1_727{top:100px!important;height:min(40vh,300px)!important}
+}
+.bk-home-reward-panel{
+ position:fixed!important;width:min(340px,calc(100vw - 24px))!important;
+ max-height:min(65vh,440px)!important;overflow:auto!important;
+ padding:13px!important;border:1px solid #efd2e2!important;border-radius:18px!important;
+ background:linear-gradient(180deg,#fffafd,#fff4f8)!important;
+ box-shadow:0 12px 32px rgba(90,49,82,.2)!important;z-index:10000!important;
+}
+.bk-home-reward-panel[hidden]{display:none!important}
+.bk-home-reward-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:2px 3px 10px;color:#75435f}
+.bk-home-reward-head b{font-size:14px}
+.bk-home-reward-head button{width:27px;height:27px;border:0;border-radius:50%;background:#f8e6ef;color:#80536d;font-size:19px;cursor:pointer}
+.bk-home-reward-option{display:flex;align-items:center;gap:10px;width:100%;padding:10px;margin-top:7px;border:1px solid #efd9e5;border-radius:13px;background:#fff!important;color:#704b63!important;text-align:left;cursor:pointer}
+.bk-home-reward-option.selected{border-color:#d58bb4;background:#fff0f7!important;box-shadow:inset 0 0 0 1px #e6b6cf}
+.bk-home-reward-icon{display:grid;place-items:center;width:37px;height:37px;flex:0 0 37px;border-radius:11px;background:#fae8f1;font-size:21px}
+.bk-home-reward-info{display:flex;flex:1;min-width:0;flex-direction:column;gap:3px}
+.bk-home-reward-info b{font-size:12px;white-space:normal}
+.bk-home-reward-info small{font-size:11px;color:#a27c91}
+.bk-home-reward-option i{font-style:normal;color:#a96d91;font-size:18px}
+.bk-home-reward-empty{margin:8px 3px;color:#94758a;font-size:12px;line-height:1.5}
+.bk-home-reward-create{width:100%;margin-top:8px;padding:10px;border:0;border-radius:12px;background:#f2c5dc!important;color:#74435f!important;font-weight:700;cursor:pointer}
