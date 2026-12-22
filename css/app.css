@@ -849,3 +849,6 @@ body{background:radial-gradient(ellipse at 12% 8%,#fff0f8 0,transparent 32%),rad
  box-shadow:0 0 0 1px #cba9bf!important;cursor:pointer!important;padding:0!important;
 }
 .bk-diary-swatch.selected{box-shadow:0 0 0 2px #8f5c80!important;transform:scale(1.12)!important}
+
+/* Keep the book's page and cover clipped to their illustrated silhouette. */
+@media(min-width:1101px){.v1_644{overflow:hidden!important}}
