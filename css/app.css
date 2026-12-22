@@ -1057,3 +1057,19 @@ body{background:radial-gradient(ellipse at 12% 8%,#fff0f8 0,transparent 32%),rad
  .v1_727{top:88px!important;height:min(48vh,370px)!important}
  .v1_738{bottom:52px!important;right:-22px!important}
 }
+
+/* Correct diary recoloring: the selected color belongs to the cover layers, never the outer layout box. */
+@media(min-width:701px){
+ .v1_644{
+  background-color:transparent!important;
+  background-blend-mode:normal!important;
+ }
+ .v1_645,.v1_647,.v1_654{
+  background-color:var(--diary-cover,#64418d)!important;
+  background-image:none!important;
+  transition:background-color .18s ease!important;
+ }
+ /* Keep the paper and its thin decorative inset frame unchanged. */
+ .v1_646{background-color:#e7d6ea!important}
+ .v1_648{background-color:transparent!important}
+}
