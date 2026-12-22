@@ -25,7 +25,7 @@ function toast(msg){const el=document.createElement('div');el.className='bk-toas
 // app.css is loaded once from index.html with a cache-busting version.
 const board=$('.v1_644'),addButton=$('.v1_671');
 if(!board||!addButton)return;
-function applyDiaryCover(color){state.diaryCover=color;board.style.setProperty('--diary-cover',color);const cover=$('.v1_645',board),tab=$('.v1_654',board);if(cover)cover.style.backgroundColor=color;if(tab)tab.style.backgroundColor=color;save();}
+function applyDiaryCover(color){state.diaryCover=color;board.style.setProperty('--diary-cover',color);save();}
 // Remove only the exported sample task rows; preserve the original illustrated board.
 ['.v1_688','.v1_694','.v1_700','.v1_709','.v1_715','.v1_685','.v1_686','.v1_706','.v1_707'].forEach(s=> $$(s).forEach(e=>e.hidden=true));
 const diaryTab=$('.v1_654',board);
@@ -62,7 +62,7 @@ if(rewardCard){
   const title=$('.v1_635'),label=$('.v1_634'),sub=$('.v1_636'),amount=$('.v1_637'),pct=$('.v1_638'),fill=$('.v1_640'),left=$('.v1_641'),art=$('.v1_632');
   const coins=Number(data.coins??state.coins??0);
   if(!chosen){if(label)label.textContent='Моя награда';if(title)title.textContent='Выбери свой приз';if(sub)sub.textContent=list.length?'Нажми, чтобы выбрать награду.':'Создай награду в разделе «Призы».';if(amount)amount.textContent=money(coins)+' монет';if(pct)pct.textContent='—';if(fill)fill.style.width='0%';if(left)left.textContent='Награда ещё не выбрана';if(art)art.textContent='🎁';}
-  else{const price=Math.max(1,Number(chosen.price)||1),progress=Math.min(100,Math.round(coins/price*100));if(label)label.textContent='Коплю на';if(title)title.textContent=chosen.name;if(sub)sub.textContent=chosen.description||'Выполняй квесты, чтобы приблизить награду.';if(amount)amount.textContent=money(coins)+' / '+money(price)+' монет';if(pct)pct.textContent=progress+'%';if(fill)fill.style.width=progress+'%';if(left)left.textContent=coins>=price?'Уже можно забрать приз!':'Осталось '+money(price-coins)+' монет';if(art)art.textContent=chosen.icon||'🎁';}
+  else{const price=Math.max(1,Number(chosen.price)||1),progress=Math.min(100,Math.round(coins/price*100)),remaining=Math.max(0,price-coins);if(label)label.textContent='МОЯ ЦЕЛЬ';if(title)title.textContent=chosen.name;if(sub)sub.textContent=coins>=price?'Можно приобрести прямо сейчас ✨':'Ещё '+money(remaining)+' монет до покупки';if(amount)amount.textContent=money(coins)+' / '+money(price)+' монет';if(pct)pct.textContent=progress+'%';if(fill)fill.style.width=progress+'%';if(left)left.textContent=coins>=price?'Можно приобрести прямо сейчас':'Не хватает '+money(remaining)+' монет';if(art)art.textContent=chosen.icon||'🎁';}
  }
  function showRewardPicker(){
   const data=readPlanner(),list=Array.isArray(data.rewards)?data.rewards:[],selected=data.selectedRewardId;
