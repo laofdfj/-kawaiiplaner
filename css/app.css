@@ -914,3 +914,84 @@ body{background:radial-gradient(ellipse at 12% 8%,#fff0f8 0,transparent 32%),rad
 .bk-home-reward-option i{font-style:normal;color:#a96d91;font-size:18px}
 .bk-home-reward-empty{margin:8px 3px;color:#94758a;font-size:12px;line-height:1.5}
 .bk-home-reward-create{width:100%;margin-top:8px;padding:10px;border:0;border-radius:12px;background:#f2c5dc!important;color:#74435f!important;font-weight:700;cursor:pointer}
+
+/* Bookavy visual polish: unified diary cover, transparent pencil, reward frame and coin. */
+@media(min-width:701px){
+ .v1_645{background:var(--diary-cover,#64418d)!important}
+ .v1_654{background:var(--diary-cover,#64418d)!important}
+ /* Pencil is an unobtrusive floating glyph, not a white tile. */
+ .v1_658{
+  background:transparent!important;border:0!important;box-shadow:none!important;
+  border-radius:0!important;width:34px!important;height:34px!important;
+  left:31px!important;top:93px!important;overflow:visible!important;
+ }
+ .v1_658:before{
+  content:"✎"!important;color:#fff4fb!important;font-size:25px!important;
+  line-height:1!important;text-shadow:0 1px 3px #39204b99!important;
+ }
+ /* Remove the redundant page heading while keeping the date controls. */
+ .v1_622{display:none!important}
+ /* The reward is a framed keepsake card, not a narrow clipped strip. */
+ .v1_631{
+  left:50%!important;right:auto!important;top:10px!important;
+  width:clamp(340px,25vw,410px)!important;height:76px!important;
+  transform:translateX(-50%)!important;overflow:visible!important;
+  border:1px solid #edc5d9!important;border-radius:20px!important;
+  background:linear-gradient(135deg,#fffafc 0%,#ffeaf3 55%,#f7eaff 100%)!important;
+  box-shadow:0 0 0 4px #fff7fb,0 5px 0 #e7bfd3,0 10px 24px #a76b8b25!important;
+ }
+ .v1_631:before{
+  content:"";position:absolute;inset:5px;border:1px solid #f1d5e3;
+  border-radius:15px;pointer-events:none;
+ }
+ .v1_632{
+  left:13px!important;top:13px!important;width:48px!important;height:48px!important;
+  border-radius:14px!important;background:linear-gradient(145deg,#ffe1ee,#f5c5dc)!important;
+  border:1px solid #f0c2d7!important;box-shadow:inset 0 1px 3px #fff!important;
+ }
+ .v1_633{width:42px!important;height:42px!important;left:3px!important;top:3px!important}
+ .v1_634{left:72px!important;top:10px!important;width:calc(100% - 88px)!important;font-size:11px!important;color:#a17690!important}
+ .v1_635{left:72px!important;top:27px!important;width:calc(100% - 88px)!important;max-height:23px!important;font-size:15px!important;font-weight:900!important;color:#75435f!important;white-space:nowrap!important}
+ .v1_636,.v1_637,.v1_638,.v1_639,.v1_640,.v1_641{display:none!important}
+ /* Gold coin: layered embossed medallion. */
+ .v1_612{
+  width:142px!important;height:48px!important;overflow:visible!important;
+  border:1px solid #f0d99c!important;border-radius:18px!important;
+  background:linear-gradient(145deg,#fff8df,#ffedb9)!important;
+  box-shadow:inset 0 1px #fff,0 3px 0 #ecd69e,0 6px 14px #b58b3d20!important;
+ }
+ .v1_613{
+  left:12px!important;top:10px!important;width:28px!important;height:28px!important;
+  background:linear-gradient(145deg,#ffdf79,#d99a2e)!important;
+  border:1px solid #c88d2b!important;box-shadow:0 2px 3px #9e6d263d!important;
+ }
+ .v1_613:after{
+  content:"✦";position:absolute;inset:0;display:grid;place-items:center;
+  color:#fff7d9;font-size:15px;text-shadow:0 1px 1px #a36a20;
+ }
+ .v1_614{left:16px!important;top:14px!important;width:20px!important;height:20px!important;background:linear-gradient(145deg,#fff0b8,#f2c65d)!important;border:1px solid #fff4c9!important}
+ .v1_615{display:none!important}
+ .v1_616{left:48px!important;top:11px!important;width:60px!important;font-size:20px!important;font-weight:900!important;color:#78552d!important}
+ .v1_617{left:111px!important;top:11px!important;width:25px!important;height:25px!important;border-radius:50%!important;background:#fff2c9!important;border:1px solid #f0d99c!important}
+ /* Larger character and a separate wardrobe pencil below the feet. */
+ .v1_721{left:64%!important;width:25%!important}
+ .v1_727{width:min(25vw,380px)!important;height:min(50vh,430px)!important;top:112px!important}
+ .v1_738{
+  left:50%!important;right:auto!important;top:auto!important;bottom:-48px!important;
+  transform:translateX(-50%)!important;width:46px!important;height:46px!important;
+  border-radius:15px!important;background:#fff0f8!important;
+  box-shadow:0 3px 0 #e5bfd4,0 6px 14px #87536f25!important;z-index:25!important;
+ }
+}
+@media(min-width:1101px) and (max-height:800px){
+ .v1_721{top:160px!important}
+ .v1_727{top:96px!important;height:min(44vh,330px)!important}
+ .v1_738{bottom:-42px!important}
+}
+@media(min-width:960px) and (max-width:1100px){
+ .v1_622{display:none!important}
+ .v1_721{width:25%!important;top:158px!important}
+ .v1_727{width:25vw!important;height:46vh!important;top:112px!important}
+ .v1_738{bottom:-40px!important;top:auto!important}
+ .v1_654{background:var(--diary-cover,#64418d)!important}
+}
