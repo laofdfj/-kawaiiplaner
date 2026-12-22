@@ -204,3 +204,11 @@ body{min-height:100vh;overflow-y:auto}
  .bk-quest-range::-webkit-slider-runnable-track{background:#ead4e3!important;border-radius:9px!important}
  .bk-quest-range::-webkit-slider-thumb{background:#c987ad!important;border:2px solid #fff!important;box-shadow:0 1px 4px #79516b40!important}
 }
+
+
+/* Note cards align to the note workspace and stack without clipping. */
+.v1_741.bk-note-holder{box-sizing:border-box!important}
+.bk-note-create{top:-48px!important;left:0!important}
+.bk-paper-card{max-width:100%!important}
+.bk-paper-head{gap:6px!important}
+.bk-note-palette-toggle,.bk-note-remove{width:28px!important;height:28px!important;flex:0 0 28px!important}
