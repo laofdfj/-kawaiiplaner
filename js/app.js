@@ -25,7 +25,7 @@ function toast(msg){const el=document.createElement('div');el.className='bk-toas
 // app.css is loaded once from index.html with a cache-busting version.
 const board=$('.v1_644'),addButton=$('.v1_671');
 if(!board||!addButton)return;
-function applyDiaryCover(color){state.diaryCover=color;board.style.setProperty('--diary-cover',color);save();}
+function applyDiaryCover(color){state.diaryCover=color;board.style.setProperty('--diary-cover',color);['.v1_645','.v1_647','.v1_654'].forEach(sel=>{const layer=$(sel,board);if(layer){layer.style.backgroundColor=color;layer.style.backgroundImage='none';}});save();}
 // Remove only the exported sample task rows; preserve the original illustrated board.
 ['.v1_688','.v1_694','.v1_700','.v1_709','.v1_715','.v1_685','.v1_686','.v1_706','.v1_707'].forEach(s=> $$(s).forEach(e=>e.hidden=true));
 const diaryTab=$('.v1_654',board);
