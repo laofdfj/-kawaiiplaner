@@ -132,6 +132,29 @@ function noteItems(){
  return [];
 }
 function saveNoteItems(items){state.notes=state.notes||{};state.notes[state.selectedDate]=items;save();}
+function editNoteDesign(item){
+ const box=document.createElement('div'),hint=document.createElement('p');
+ hint.className='bk-design-hint';hint.textContent='Выбери бумагу и узор для этой заметки.';
+ const input=area('Твоя маленькая мысль…',item.text||'');input.rows=5;
+ const choices=[
+  {id:'cream',name:'Кремовая',color:'#fffdf0',pattern:'lined',emoji:'📜'},
+  {id:'pink',name:'Розовая',color:'#ffe5ef',pattern:'lined',emoji:'🌸'},
+  {id:'lavender',name:'Лавандовая',color:'#eee6ff',pattern:'dots',emoji:'✧'},
+  {id:'mint',name:'Мятная',color:'#e5f5e8',pattern:'grid',emoji:'🍃'},
+  {id:'blue',name:'Голубая',color:'#e5f2ff',pattern:'grid',emoji:'☁️'},
+  {id:'peach',name:'Персиковая',color:'#ffeadc',pattern:'plain',emoji:'🍑'}
+ ];
+ const grid=document.createElement('div');grid.className='bk-note-design-grid';
+ let selected=choices.find(x=>x.id===(item.design||'cream'))||choices.find(x=>x.color===(item.color||'#fffdf0'))||choices[0];
+ const preview=document.createElement('div');preview.className='bk-note-design-preview';
+ const paint=choice=>{selected=choice;preview.style.setProperty('--note-paper',choice.color);preview.dataset.noteDesign=choice.pattern;preview.textContent=choice.emoji+'  Пример твоей заметки';grid.querySelectorAll('button').forEach(b=>b.classList.toggle('selected',b.dataset.design===choice.id));};
+ choices.forEach(choice=>{const b=document.createElement('button');b.type='button';b.className='bk-note-design-option';b.dataset.design=choice.id;b.style.setProperty('--swatch',choice.color);b.innerHTML='<span class="bk-note-design-swatch">'+choice.emoji+'</span><span>'+choice.name+'</span>';b.addEventListener('click',()=>paint(choice));grid.append(b);});
+ paint(selected);
+ const saveBtn=button('Сохранить оформление',()=>{item.text=input.value;item.color=selected.color;item.design=selected.id;delete item.editOnCreate;saveNoteItems(noteItems());closeModal();renderPaperNotes();toast('Заметка обновлена ✨');});
+ const cancelBtn=button('Отмена',closeModal,'bk-text-button');
+ const actions=document.createElement('div');actions.className='bk-note-design-actions';actions.append(cancelBtn,saveBtn);
+ box.append(hint,input,grid,preview,actions);modal('Оформление заметки',box,true);input.focus();
+}
 function renderPaperNotes(){
  const holder=$('.v1_741');if(!holder)return;
  holder.innerHTML='';holder.classList.add('bk-note-holder');
@@ -150,7 +173,7 @@ function renderPaperNotes(){
  holder.append(create);
  const base=holder.getBoundingClientRect();
  notes.forEach((item,index)=>{
-  const card=document.createElement('article');card.className='bk-paper-card';card.dataset.noteId=item.id;
+  const card=document.createElement('article');card.className='bk-paper-card';card.dataset.noteId=item.id;card.dataset.noteDesign=item.design||'cream';
   card.style.left=(Number(item.x)||0)+'px';card.style.top=(Number(item.y)||0)+'px';
   const head=document.createElement('div');head.className='bk-paper-head';
   const title=document.createElement('span');title.textContent='Заметка';
@@ -163,18 +186,11 @@ function renderPaperNotes(){
   const colors=[['Кремовый','#fffdf0'],['Розовый','#ffe5ef'],['Лавандовый','#eee6ff'],['Мятный','#e5f5e8'],['Голубой','#e5f2ff'],['Персиковый','#ffeadc']];
   colors.forEach(([label,color])=>{const swatch=document.createElement('button');swatch.type='button';swatch.className='bk-note-swatch';swatch.title=label;swatch.setAttribute('aria-label',label);swatch.style.backgroundColor=color;swatch.addEventListener('click',()=>{item.color=color;card.style.setProperty('--note-paper',color);saveNoteItems(noteItems());palette.querySelectorAll('.bk-note-swatch').forEach(b=>b.classList.toggle('selected',b===swatch));});palette.append(swatch);});
   paletteBtn.addEventListener('click',()=>{palette.hidden=!palette.hidden;});
-  card.style.setProperty('--note-paper',item.color||'#fffdf0');
+  card.style.setProperty('--note-paper',item.color||'#fffdf0');card.dataset.noteDesign=item.design||'cream';
   if(item.editOnCreate)palette.hidden=false;
   const body=document.createElement('div');body.className='bk-paper-text';body.textContent=item.text||'Нажми на карандаш, чтобы написать заметку';
   card.append(head,palette,body);holder.append(card);
-  pencil.addEventListener('click',()=>{
-   if(card.classList.contains('editing'))return;
-   card.classList.add('editing');body.replaceChildren();palette.hidden=false;
-   const input=document.createElement('textarea');input.className='bk-note-editor';input.value=item.text||'';input.placeholder='Твоя маленькая мысль…';body.append(input);
-   pencil.textContent='✓';pencil.title='Сохранить заметку';
-   pencil.onclick=()=>{const list=noteItems(),found=list.find(n=>n.id===item.id);if(found){found.text=input.value;delete found.editOnCreate;}saveNoteItems(list);renderPaperNotes();};
-   input.focus();
-  });
+  pencil.addEventListener('click',()=>editNoteDesign(item));
   const startDrag=e=>{
    if(e.button!==undefined&&e.button!==0)return;
    if(e.target.closest('button,textarea,input'))return;
@@ -230,10 +246,12 @@ window.addEventListener('resize',fitCanvas);fitCanvas();
 renderTasks();showDate();stats();
 renderPaperNotes();
 window.addEventListener('bookavy-date-change',renderPaperNotes);
-const viewport=document.createElement('div');viewport.className='bk-quest-viewport';board.append(viewport);layer.remove();viewport.append(layer);openHead.style.top='-17px';openList.style.top='11px';
-const slider=document.createElement('input');slider.type='range';slider.className='bk-quest-range';slider.min='0';slider.max='0';slider.value='0';slider.setAttribute('aria-label','Прокрутка доски квестов');board.append(slider);
-const syncSlider=()=>{const max=Math.max(0,viewport.scrollHeight-viewport.clientHeight);slider.max=String(max);slider.value=String(viewport.scrollTop);slider.hidden=max===0;};
-slider.addEventListener('input',()=>{viewport.scrollTop=Number(slider.value)});viewport.addEventListener('scroll',()=>{slider.value=String(viewport.scrollTop)});
+const viewport=document.createElement('div');viewport.className='bk-quest-viewport';viewport.setAttribute('tabindex','0');board.append(viewport);layer.remove();viewport.append(layer);openHead.style.top='-17px';openList.style.top='11px';
+const slider=document.createElement('input');slider.type='range';slider.className='bk-quest-range';slider.min='0';slider.max='0';slider.step='1';slider.value='0';slider.setAttribute('orient','vertical');slider.setAttribute('aria-label','Прокрутка доски квестов');slider.title='Прокрутить доску квестов';board.append(slider);
+const syncSlider=()=>{const max=Math.max(0,viewport.scrollHeight-viewport.clientHeight);slider.max=String(max);slider.value=String(Math.min(max,viewport.scrollTop));slider.hidden=max===0;};
+slider.addEventListener('input',()=>{viewport.scrollTop=Number(slider.value);});
+slider.addEventListener('change',()=>{viewport.scrollTop=Number(slider.value);});
+viewport.addEventListener('scroll',()=>{slider.value=String(Math.min(Number(slider.max)||0,viewport.scrollTop));});
 if('ResizeObserver'in window){const ro=new ResizeObserver(syncSlider);ro.observe(viewport);ro.observe(layer);}
 if('MutationObserver'in window)new MutationObserver(syncSlider).observe(layer,{childList:true,subtree:true,attributes:true});
 syncSlider();
