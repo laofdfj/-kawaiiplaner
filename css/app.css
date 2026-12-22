@@ -317,3 +317,17 @@ body{min-height:100vh;overflow-y:auto}
 /* Remove only the extra lilac backing behind the quest board.
    Keep the actual diary tab (.v1_654) and the white quest page (.v1_664). */
 .v1_645{display:none!important}
+
+
+/* Fix the diary tab: remove only the full-height lilac side strip, keep the compact clickable diary button. */
+.v1_645{display:none!important}
+.v1_654{
+  left:auto!important;right:8px!important;top:8px!important;
+  width:96px!important;height:131px!important;min-height:0!important;
+  margin:0!important;box-sizing:border-box!important;
+  border-radius:12px!important;background:rgba(66,39,94,.97)!important;
+  box-shadow:0 3px 9px #39204b28!important;overflow:hidden!important;
+}
+.v1_655{top:20px!important;left:36px!important}
+.v1_657{left:0!important;top:58px!important;width:100%!important;text-align:center!important}
+.v1_658{left:0!important;top:94px!important;width:100%!important;text-align:center!important}
