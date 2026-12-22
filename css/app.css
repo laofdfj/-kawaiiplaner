@@ -776,7 +776,7 @@ body{background:radial-gradient(ellipse at 12% 8%,#fff0f8 0,transparent 32%),rad
  }
  .v1_645{z-index:0!important;background:var(--diary-cover,#64418d)!important}
  .v1_664{z-index:2!important}
- .v1_654{z-index:5!important;background:color-mix(in srgb,var(--diary-cover,#64418d) 72%,#24142f)!important;overflow:visible!important}
+ .v1_654{z-index:5!important;background:#946a5c!important;overflow:visible!important}
  .v1_721{left:64%!important;top:126px!important;width:22%!important;height:calc(100svh - 205px)!important;max-height:560px!important;z-index:18!important}
  .v1_741.bk-note-holder{left:79%!important;top:190px!important;width:18%!important;min-width:245px!important;max-width:315px!important;height:calc(100svh - 260px)!important;min-height:330px!important;z-index:35!important}
  .v1_746{z-index:100!important}
@@ -795,7 +795,7 @@ body{background:radial-gradient(ellipse at 12% 8%,#fff0f8 0,transparent 32%),rad
  .v1_612{left:82%!important}
  .v1_644{z-index:12!important}
  .v1_645{background:var(--diary-cover,#64418d)!important}
- .v1_654{background:color-mix(in srgb,var(--diary-cover,#64418d) 72%,#24142f)!important;overflow:visible!important}
+ .v1_654{background:#946a5c!important;overflow:visible!important}
 }
 
 /* Each paper selection changes the stationery itself, not just its tint. */
@@ -830,7 +830,7 @@ body{background:radial-gradient(ellipse at 12% 8%,#fff0f8 0,transparent 32%),rad
 .bk-note-design-preview[data-note-pattern="plain"]{background-image:none!important}
 .bk-note-design-preview{background-color:var(--note-paper,#fffdf0)!important}
 
-/* Diary-cover palette is attached to the visible book tab. */
+/* Diary-cover palette opens from the pencil; the diary tab remains a navigation target. */
 .bk-diary-palette-toggle{
  position:absolute!important;right:7px!important;top:8px!important;width:25px!important;height:25px!important;
  display:grid!important;place-items:center!important;padding:0!important;border:1px solid #ffffff80!important;
@@ -838,7 +838,7 @@ body{background:radial-gradient(ellipse at 12% 8%,#fff0f8 0,transparent 32%),rad
  cursor:pointer!important;z-index:12!important;box-shadow:0 2px 5px #25152d30!important;
 }
 .bk-diary-palette{
- position:absolute!important;right:72px!important;top:9px!important;width:126px!important;
+ position:absolute!important;right:72px!important;top:136px!important;width:126px!important;
  display:grid!important;grid-template-columns:repeat(3,1fr)!important;gap:7px!important;
  padding:10px!important;border:1px solid #e8c9da!important;border-radius:13px!important;
  background:#fffafd!important;box-shadow:0 7px 20px #39204b35!important;z-index:30!important;
@@ -852,3 +852,6 @@ body{background:radial-gradient(ellipse at 12% 8%,#fff0f8 0,transparent 32%),rad
 
 /* Keep the book's page and cover clipped to their illustrated silhouette. */
 @media(min-width:1101px){.v1_644{overflow:hidden!important}}
+
+/* The pencil edits the cover; clicking the diary tab opens the diary section. */
+@media(min-width:701px){.v1_658{cursor:pointer!important;z-index:9!important}.v1_654{cursor:pointer!important}.bk-diary-palette{z-index:30!important}.v1_644{background-color:var(--diary-cover,#64418d)!important;background-blend-mode:multiply!important}.v1_645{background:var(--diary-cover,#64418d)!important}}
