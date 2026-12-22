@@ -20,11 +20,11 @@ const tasks=()=>state.days[state.selectedDate]||(state.days[state.selectedDate]=
 const catalog=[{id:'bow',name:'Бантик',price:120,icon:'🎀',kind:'Аксессуар'},{id:'hood',name:'Мягкое худи',price:260,icon:'🧥',kind:'Одежда'},{id:'star',name:'Звёздная заколка',price:180,icon:'⭐',kind:'Аксессуар'},{id:'socks',name:'Носочки с облаками',price:90,icon:'🧦',kind:'Одежда'},{id:'bag',name:'Сумочка-котик',price:340,icon:'🐱',kind:'Аксессуар'}];
 let route='home',weekOffset=0,monthOffset=0,diaryFlip=0;
 const nav=['Главная','Дневник','Банк дел','Достижения','Призы','Гардероб'];
-const icons={'Главная':'⌂','Дневник':'▤','Банк дел':'▤','Достижения':'✧','Призы':'🎁','Гардероб':'♡','Идеи':'✎'};
+const icons={'Главная':'🏠','Дневник':'📔','Банк дел':'🗂️','Достижения':'🌟','Призы':'🎁','Гардероб':'👗','Идеи':'💡'};
 const shell=document.createElement('main');shell.className='bk-app-pages';shell.hidden=true;document.body.append(shell);
 function toast(t){let n=$('.bk-page-toast');if(!n){n=document.createElement('div');n.className='bk-page-toast';document.body.append(n)}n.textContent=t;n.classList.add('show');clearTimeout(n._timer);n._timer=setTimeout(()=>n.classList.remove('show'),2100)}
 function go(name){route=name;shell.hidden=name==='home';document.body.classList.toggle('bk-pages-active',name!=='home');if(name==='home')return;render();}
-function header(){return '<header class="bp-top"><a class="bp-brand" href="#" data-home><span class="bp-brand-mark">♧</span><span><b>Bookavy</b><small>ЛУННАЯ ГЛАВА</small></span></a><div class="bp-top-right"><span class="bp-level">Уровень '+(state.level+Math.floor(state.xp/1000))+' · '+(state.xp%1000)+' XP</span><span class="bp-coins">✦ '+Number(state.coins).toLocaleString('ru-RU')+'</span></div></header>'}
+function header(){return '<header class="bp-top"><a class="bp-brand" href="#" data-home><span class="bp-brand-mark">🌙</span><span><b>Bookavy</b><small>ЛУННАЯ ГЛАВА</small></span></a><div class="bp-top-right"><span class="bp-level">Уровень '+(state.level+Math.floor(state.xp/1000))+' · '+(state.xp%1000)+' XP</span><span class="bp-coins">✦ '+Number(state.coins).toLocaleString('ru-RU')+'</span></div></header>'}
 function navBar(){return '<nav class="bp-nav">'+nav.map(n=>'<button data-route="'+n+'" class="'+(route===n?'active':'')+'"><i>'+icons[n]+'</i>'+n+'</button>').join('')+'</nav>'}
 function layout(title,sub,content){shell.innerHTML=header()+'<section class="bp-heading"><div><p class="bp-eyebrow">ТВОЁ ПРОСТРАНСТВО</p><h1>'+title+'</h1><p>'+sub+'</p></div><span class="bp-sparkle">✧</span></section>'+content+navBar()}
 
