@@ -850,8 +850,21 @@ body{background:radial-gradient(ellipse at 12% 8%,#fff0f8 0,transparent 32%),rad
 }
 .bk-diary-swatch.selected{box-shadow:0 0 0 2px #8f5c80!important;transform:scale(1.12)!important}
 
-/* Keep the book's page and cover clipped to their illustrated silhouette. */
-@media(min-width:1101px){.v1_644{overflow:hidden!important}}
-
-/* The pencil edits the cover; clicking the diary tab opens the diary section. */
-@media(min-width:701px){.v1_658{cursor:pointer!important;z-index:9!important}.v1_654{cursor:pointer!important}.bk-diary-palette{z-index:30!important}.v1_644{background-color:var(--diary-cover,#64418d)!important;background-blend-mode:multiply!important}.v1_645{background:var(--diary-cover,#64418d)!important}}
+/* Bookavy correction: preserve the complete Figma book artwork and tint only its cover layer. */
+@media(min-width:701px){
+ .v1_644{overflow:visible!important;background-color:transparent!important;background-blend-mode:normal!important}
+ .v1_645{background:var(--diary-cover,#64418d)!important}
+ .v1_658{cursor:pointer!important;z-index:9!important}
+ .v1_654{cursor:pointer!important}
+ .bk-diary-palette{
+  position:absolute!important;right:108px!important;top:138px!important;
+  width:126px!important;display:grid!important;grid-template-columns:repeat(3,1fr)!important;
+  gap:7px!important;padding:10px!important;border:1px solid #e8c9da!important;
+  border-radius:13px!important;background:#fffafd!important;
+  box-shadow:0 7px 20px #39204b35!important;z-index:120!important;
+ }
+ .bk-diary-palette[hidden]{display:none!important}
+}
+@media(min-width:960px){
+ .v1_481{height:auto!important;min-height:100svh!important;max-height:none!important;overflow:visible!important}
+}
