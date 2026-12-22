@@ -750,3 +750,102 @@ body{background:radial-gradient(ellipse at 12% 8%,#fff0f8 0,transparent 32%),rad
 .bk-paper-card[data-note-design="grid"]{background-image:linear-gradient(#d9cce9 1px,transparent 1px),linear-gradient(90deg,#d9cce9 1px,transparent 1px)!important;background-color:var(--note-paper,#fffdf0)!important}
 .bk-paper-card[data-note-design="plain"]{background-image:linear-gradient(transparent,transparent)!important;background-color:var(--note-paper,#fffdf0)!important}
 .bk-note-design-actions{display:flex;justify-content:flex-end;align-items:center;gap:10px;flex-wrap:wrap}
+
+
+/* === Bookavy laptop composition: centered reward, layered diary and readable notes === */
+@media (min-width:1101px){
+ .v1_598{left:3%!important;width:94%!important;top:18px!important;height:70px!important;overflow:visible!important;z-index:80!important}
+ .v1_602{left:22px!important}
+ .v1_607{left:66%!important;right:auto!important;top:7px!important}
+ .v1_612{left:82%!important;right:auto!important;top:7px!important}
+ .v1_631{
+  left:50%!important;right:auto!important;top:25px!important;
+  width:clamp(290px,20vw,360px)!important;height:58px!important;
+  transform:translateX(-50%)!important;z-index:90!important;
+  overflow:hidden!important;
+ }
+ .v1_632{left:10px!important;top:8px!important;width:42px!important;height:42px!important}
+ .v1_634{left:62px!important;top:8px!important;width:calc(100% - 74px)!important;font-size:11px!important}
+ .v1_635{left:62px!important;top:25px!important;width:calc(100% - 74px)!important;font-size:15px!important;white-space:nowrap!important}
+ .v1_621{left:3.2%!important;top:104px!important;width:93.6%!important;z-index:25!important}
+ .v1_625{left:47%!important;top:6px!important;width:320px!important;transform:none!important}
+ .v1_644{
+  left:3.6%!important;top:238px!important;width:828px!important;
+  height:calc(100svh - 310px)!important;min-height:350px!important;max-height:510px!important;
+  z-index:12!important;overflow:visible!important;
+ }
+ .v1_645{z-index:0!important;background:var(--diary-cover,#64418d)!important}
+ .v1_664{z-index:2!important}
+ .v1_654{z-index:5!important;background:color-mix(in srgb,var(--diary-cover,#64418d) 72%,#24142f)!important;overflow:visible!important}
+ .v1_721{left:64%!important;top:126px!important;width:22%!important;height:calc(100svh - 205px)!important;max-height:560px!important;z-index:18!important}
+ .v1_741.bk-note-holder{left:79%!important;top:190px!important;width:18%!important;min-width:245px!important;max-width:315px!important;height:calc(100svh - 260px)!important;min-height:330px!important;z-index:35!important}
+ .v1_746{z-index:100!important}
+ .bk-quest-viewport{z-index:10!important}
+}
+@media (min-width:1101px) and (max-height:800px){
+ .v1_621{top:92px!important}
+ .v1_644{top:218px!important;height:calc(100svh - 278px)!important;min-height:300px!important}
+ .v1_721{top:112px!important;height:calc(100svh - 176px)!important}
+ .v1_741.bk-note-holder{top:172px!important;height:calc(100svh - 230px)!important;min-height:280px!important}
+ .bk-quest-viewport,.bk-quest-range{top:184px!important;bottom:15px!important}
+}
+@media (min-width:960px) and (max-width:1100px){
+ .v1_631{left:50%!important;right:auto!important;transform:translateX(-50%)!important;width:300px!important}
+ .v1_607{left:65%!important}
+ .v1_612{left:82%!important}
+ .v1_644{z-index:12!important}
+ .v1_645{background:var(--diary-cover,#64418d)!important}
+ .v1_654{background:color-mix(in srgb,var(--diary-cover,#64418d) 72%,#24142f)!important;overflow:visible!important}
+}
+
+/* Each paper selection changes the stationery itself, not just its tint. */
+.bk-paper-card{
+ background-color:var(--note-paper,#fffdf0)!important;
+ border:1px solid color-mix(in srgb,var(--note-paper,#fffdf0) 58%,#b987a7)!important;
+}
+.bk-paper-card[data-note-pattern="lined"]{
+ background-image:repeating-linear-gradient(to bottom,transparent 0,transparent 26px,rgba(184,139,171,.32) 27px,transparent 28px)!important;
+}
+.bk-paper-card[data-note-pattern="dots"]{
+ background-image:radial-gradient(rgba(177,133,180,.48) 1.15px,transparent 1.4px)!important;
+ background-size:13px 13px!important;
+}
+.bk-paper-card[data-note-pattern="grid"]{
+ background-image:linear-gradient(rgba(151,174,190,.28) 1px,transparent 1px),linear-gradient(90deg,rgba(151,174,190,.28) 1px,transparent 1px)!important;
+ background-size:18px 18px!important;
+}
+.bk-paper-card[data-note-pattern="plain"]{background-image:none!important}
+.bk-paper-card[data-note-design="pink"]{border:2px solid #e8a9c5!important;border-radius:20px 9px 20px 9px!important;box-shadow:3px 4px 0 #e7bfd1,7px 10px 24px #75465b24!important}
+.bk-paper-card[data-note-design="lavender"]{border:2px dashed #b9a2d9!important;border-radius:15px!important;box-shadow:0 0 0 4px #f4efff,4px 7px 18px #74558b25!important}
+.bk-paper-card[data-note-design="mint"]{border-left:7px solid #9bc9ad!important;border-radius:7px 14px 14px 7px!important;box-shadow:3px 4px 0 #c6dfce,7px 10px 24px #587b6520!important}
+.bk-paper-card[data-note-design="blue"]{border:2px solid #b6d2e7!important;border-radius:12px!important;box-shadow:inset 0 0 0 4px #f5fbff,4px 6px 0 #c6d9e8,7px 10px 24px #587b6520!important}
+.bk-paper-card[data-note-design="peach"]{border:2px solid #e8c1a8!important;border-radius:5px!important;box-shadow:4px 5px 0 #e9c9b5,7px 10px 24px #75465b24!important}
+.bk-paper-card[data-note-design="lavender"] .bk-paper-head{color:#80659d!important}
+.bk-paper-card[data-note-design="mint"] .bk-paper-head{color:#638e73!important}
+.bk-paper-card[data-note-design="blue"] .bk-paper-head{color:#5d829e!important}
+.bk-paper-card[data-note-design="peach"] .bk-paper-head{color:#a46f55!important}
+.bk-note-design-preview[data-note-pattern="lined"]{background-image:repeating-linear-gradient(to bottom,transparent 0,transparent 26px,rgba(184,139,171,.32) 27px,transparent 28px)!important}
+.bk-note-design-preview[data-note-pattern="dots"]{background-image:radial-gradient(rgba(177,133,180,.48) 1.15px,transparent 1.4px)!important;background-size:13px 13px!important}
+.bk-note-design-preview[data-note-pattern="grid"]{background-image:linear-gradient(rgba(151,174,190,.28) 1px,transparent 1px),linear-gradient(90deg,rgba(151,174,190,.28) 1px,transparent 1px)!important;background-size:18px 18px!important}
+.bk-note-design-preview[data-note-pattern="plain"]{background-image:none!important}
+.bk-note-design-preview{background-color:var(--note-paper,#fffdf0)!important}
+
+/* Diary-cover palette is attached to the visible book tab. */
+.bk-diary-palette-toggle{
+ position:absolute!important;right:7px!important;top:8px!important;width:25px!important;height:25px!important;
+ display:grid!important;place-items:center!important;padding:0!important;border:1px solid #ffffff80!important;
+ border-radius:50%!important;background:#fff7fb!important;color:#70445f!important;font-size:13px!important;
+ cursor:pointer!important;z-index:12!important;box-shadow:0 2px 5px #25152d30!important;
+}
+.bk-diary-palette{
+ position:absolute!important;right:72px!important;top:9px!important;width:126px!important;
+ display:grid!important;grid-template-columns:repeat(3,1fr)!important;gap:7px!important;
+ padding:10px!important;border:1px solid #e8c9da!important;border-radius:13px!important;
+ background:#fffafd!important;box-shadow:0 7px 20px #39204b35!important;z-index:30!important;
+}
+.bk-diary-palette[hidden]{display:none!important}
+.bk-diary-swatch{
+ width:25px!important;height:25px!important;border:2px solid white!important;border-radius:50%!important;
+ box-shadow:0 0 0 1px #cba9bf!important;cursor:pointer!important;padding:0!important;
+}
+.bk-diary-swatch.selected{box-shadow:0 0 0 2px #8f5c80!important;transform:scale(1.12)!important}
