@@ -3341,3 +3341,24 @@ body {
 .v1_728{top:24px!important}
 /* Pencil action below the character, not overlapping its feet. */
 .v1_738{top:548px!important;left:193px!important}
+
+/* Correct source of the moon + sparkle: exported nodes v1_650..v1_653.
+   Replace them with a pencil in the same position on the purple sidebar. */
+.v1_650,.v1_651,.v1_652,.v1_653{display:none!important;background:none!important}
+.v1_644::after{
+ content:"✎"!important;
+ position:absolute!important;
+ top:358px!important;
+ left:744px!important;
+ width:52px!important;
+ height:50px!important;
+ display:grid!important;
+ place-items:center!important;
+ border-radius:11px!important;
+ background:#fce2f0!important;
+ color:#7b315b!important;
+ font:800 29px/1 "Nunito",sans-serif!important;
+ box-shadow:0 2px 6px #38204b25!important;
+ z-index:100!important;
+ pointer-events:none!important;
+}
