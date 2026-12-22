@@ -59,7 +59,7 @@ if(rewardCard){
  const money=n=>Number(n||0).toLocaleString('ru-RU');
  function refreshRewardCard(){
   const data=readPlanner(),list=Array.isArray(data.rewards)?data.rewards:[],chosen=list.find(x=>x.id===data.selectedRewardId);
-  const title=$('.v1_635'),label=$('.v1_634'),sub=$('.v1_636'),amount=$('.v1_637'),pct=$('.v1_638'),fill=$('.v1_640'),left=$('.v1_641'),art=$('.v1_633');
+  const title=$('.v1_635'),label=$('.v1_634'),sub=$('.v1_636'),amount=$('.v1_637'),pct=$('.v1_638'),fill=$('.v1_640'),left=$('.v1_641'),art=$('.v1_632');
   const coins=Number(data.coins??state.coins??0);
   if(!chosen){if(label)label.textContent='Моя награда';if(title)title.textContent='Выбери свой приз';if(sub)sub.textContent=list.length?'Нажми, чтобы выбрать награду.':'Создай награду в разделе «Призы».';if(amount)amount.textContent=money(coins)+' монет';if(pct)pct.textContent='—';if(fill)fill.style.width='0%';if(left)left.textContent='Награда ещё не выбрана';if(art)art.textContent='🎁';}
   else{const price=Math.max(1,Number(chosen.price)||1),progress=Math.min(100,Math.round(coins/price*100));if(label)label.textContent='Коплю на';if(title)title.textContent=chosen.name;if(sub)sub.textContent=chosen.description||'Выполняй квесты, чтобы приблизить награду.';if(amount)amount.textContent=money(coins)+' / '+money(price)+' монет';if(pct)pct.textContent=progress+'%';if(fill)fill.style.width=progress+'%';if(left)left.textContent=coins>=price?'Уже можно забрать приз!':'Осталось '+money(price-coins)+' монет';if(art)art.textContent=chosen.icon||'🎁';}
