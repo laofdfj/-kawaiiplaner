@@ -134,7 +134,7 @@ function renderPaperNotes(){
   }
  });
  if(changed)saveNoteItems(notes);
- const create=document.createElement('button');create.className='bk-note-create';create.type='button';create.textContent='＋ Новая заметка';create.addEventListener('click',()=>{const list=noteItems();list.push({id:'note-'+Date.now(),text:'',color:'#fffdf0',x:0,y:Math.min(Math.max(0,holder.clientHeight-150),list.length*164),editOnCreate:true});saveNoteItems(list);renderPaperNotes();const editors=holder.querySelectorAll('[data-note-edit]');const editor=editors[editors.length-1];if(editor)editor.click();});
+ const create=document.createElement('button');create.className='bk-note-create';create.type='button';create.innerHTML='<span class="bk-note-create-icon" aria-hidden="true">📒</span><span class="bk-note-create-plus" aria-hidden="true">＋</span>';create.setAttribute('aria-label','Создать новую заметку');create.title='Создать новую заметку';create.addEventListener('click',()=>{const list=noteItems();list.push({id:'note-'+Date.now(),text:'',color:'#fffdf0',x:0,y:Math.min(Math.max(0,holder.clientHeight-150),list.length*164),editOnCreate:true});saveNoteItems(list);renderPaperNotes();const editors=holder.querySelectorAll('[data-note-edit]');const editor=editors[editors.length-1];if(editor)editor.click();});
  holder.append(create);
  const base=holder.getBoundingClientRect();
  notes.forEach((item,index)=>{
