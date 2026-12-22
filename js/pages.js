@@ -140,5 +140,6 @@ shell.addEventListener('input',e=>{
 document.addEventListener('click',e=>{if(e.target.closest('.v1_617')){e.preventDefault();e.stopImmediatePropagation();go('Призы');return}const item=e.target.closest('.v1_746 > div');if(!item)return;const label=item.querySelector('span')?.textContent?.trim();if(!label)return;e.preventDefault();e.stopImmediatePropagation();go(label) },true);
 document.addEventListener('keydown',e=>{const item=e.target.closest?.('.v1_746 > div');if(item&&(e.key==='Enter'||e.key===' ')){e.preventDefault();e.stopImmediatePropagation();const label=item.querySelector('span')?.textContent?.trim();if(label)go(label==='Главная'?'home':label)}},true);
 document.addEventListener('click',e=>{if(e.target.closest('.v1_738')){e.preventDefault();e.stopImmediatePropagation();go('Гардероб')}},true);
+window.addEventListener('bookavy-reward-selected',e=>{state.selectedRewardId=e.detail?.id||null;save();});
 syncHomeReward();
 })();
