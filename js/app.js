@@ -42,7 +42,7 @@ if(diaryTab){
   pencil.addEventListener('click',togglePalette);
   pencil.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();togglePalette(e);}});
  }
- diaryTab.addEventListener('click',e=>{if(e.target.closest('.v1_658')||e.target.closest('.bk-diary-palette'))return;diary();});
+ diaryTab.addEventListener('click',e=>{if(e.target.closest('.v1_658')||e.target.closest('.bk-diary-palette'))return;e.preventDefault();e.stopPropagation();if(window.bookavyGo)window.bookavyGo('Дневник');});
  applyDiaryCover(state.diaryCover||'#64418d');
 }
 const layer=document.createElement('div');layer.className='bk-task-layer';board.append(layer);
