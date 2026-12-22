@@ -298,10 +298,8 @@ body{min-height:100vh;overflow-y:auto}
 
 /* Final layout tweaks requested on the annotated screenshot. */
 @media (min-width:1101px){
-  /* Remove the extra purple backing behind the diary tab. */
-  .v1_645{display:none!important}
-
-  /* Move the day switcher into the open space to the right of the page title. */
+  /* Preserve the original purple book backing; it is part of the diary structure. */
+/* Move the day switcher into the open space to the right of the page title. */
   .v1_625{
     left:96%!important;top:7px!important;
     width:260px!important;height:38px!important;
