@@ -227,37 +227,7 @@ body{min-height:100vh;overflow-y:auto}
 .v1_599,.v1_600,.v1_601{display:none!important}
 .v1_602{left:18px!important}
 
-/* Restore the quest board as one complete purple book with a clear paper inset. */
-.v1_644{
- left:3%!important;top:276px!important;width:46%!important;
- height:calc(100vh - 365px)!important;min-height:410px!important;max-height:560px!important;
- overflow:visible!important;
-}
-.v1_645{
- position:absolute!important;inset:0!important;width:100%!important;height:100%!important;
- background:linear-gradient(145deg,#704b91 0%,#563579 100%)!important;
- border:1px solid rgba(255,255,255,.55)!important;
- border-radius:24px!important;
- box-shadow:0 9px 18px rgba(67,39,88,.24),inset 0 0 0 2px rgba(255,255,255,.18)!important;
- overflow:hidden!important;
-}
-.v1_646,.v1_647,.v1_648,.v1_649{
- border-color:rgba(255,255,255,.48)!important;
-}
-.v1_664{
- left:0!important;top:0!important;width:calc(100% - 104px)!important;height:100%!important;
- border-radius:22px!important;overflow:hidden!important;
- box-shadow:0 4px 14px rgba(104,67,91,.12)!important;
-}
-.v1_654{
- left:auto!important;right:0!important;top:0!important;
- width:100px!important;height:100%!important;margin:0!important;
- border-radius:0 22px 22px 0!important;
- background:linear-gradient(180deg,#654188 0%,#573779 100%)!important;
- box-shadow:inset 1px 0 rgba(255,255,255,.2)!important;
-}
-.v1_657{left:0!important;top:52px!important;width:100%!important;text-align:center!important}
-.v1_658{display:none!important}
+/* Keep the original book geometry from main.css; only style the slider separately. */
 
 /* Move the entire character panel well clear of the book spine. */
 .v1_721{
