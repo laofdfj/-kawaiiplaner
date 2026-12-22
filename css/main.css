@@ -3362,3 +3362,6 @@ body {
  z-index:100!important;
  pointer-events:none!important;
 }
+
+/* Lower the pencil action below the chibi's shoes. */
+.v1_738{top:596px!important;left:193px!important}
