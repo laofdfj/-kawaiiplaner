@@ -312,3 +312,8 @@ body{min-height:100vh;overflow-y:auto}
   /* Lower the character pencil control below the character's feet. */
   .v1_738{bottom:-72px!important;top:auto!important}
 }
+
+
+/* Remove only the extra lilac backing behind the quest board.
+   Keep the actual diary tab (.v1_654) and the white quest page (.v1_664). */
+.v1_645{display:none!important}
