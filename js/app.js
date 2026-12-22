@@ -124,7 +124,17 @@ function renderPaperNotes(){
  const holder=$('.v1_741');if(!holder)return;
  holder.innerHTML='';holder.classList.add('bk-note-holder');
  const notes=noteItems();
- const create=document.createElement('button');create.className='bk-note-create';create.type='button';create.textContent='＋ Новая заметка';create.addEventListener('click',()=>{const list=noteItems();list.push({id:'note-'+Date.now(),text:'',color:'#fffdf0',x:Math.max(20,holder.clientWidth-300),y:140+list.length*24,editOnCreate:true});saveNoteItems(list);renderPaperNotes();const editors=holder.querySelectorAll('[data-note-edit]');const editor=editors[editors.length-1];if(editor)editor.click();});
+ // Keep saved notes inside the visible note column after layout/resolution changes.
+ const cardW=260,cardH=150,gap=14,maxX=Math.max(0,holder.clientWidth-cardW),maxY=Math.max(0,holder.clientHeight-cardH);
+ let changed=false;
+ notes.forEach((note,index)=>{
+  const x=Number(note.x),y=Number(note.y);
+  if(!Number.isFinite(x)||x<0||x>maxX||!Number.isFinite(y)||y<0||y>maxY){
+   note.x=0;note.y=Math.min(maxY,index*(cardH+gap));changed=true;
+  }
+ });
+ if(changed)saveNoteItems(notes);
+ const create=document.createElement('button');create.className='bk-note-create';create.type='button';create.textContent='＋ Новая заметка';create.addEventListener('click',()=>{const list=noteItems();list.push({id:'note-'+Date.now(),text:'',color:'#fffdf0',x:0,y:Math.min(Math.max(0,holder.clientHeight-150),list.length*164),editOnCreate:true});saveNoteItems(list);renderPaperNotes();const editors=holder.querySelectorAll('[data-note-edit]');const editor=editors[editors.length-1];if(editor)editor.click();});
  holder.append(create);
  const base=holder.getBoundingClientRect();
  notes.forEach((item,index)=>{
