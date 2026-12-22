@@ -34,13 +34,25 @@ const doneHead=document.createElement('div');doneHead.className='bk-list-title';
 const doneList=document.createElement('div');doneList.className='bk-task-list bk-done-list';
 layer.append(openHead,openList,doneHead,doneList);
 const xpEl=$('.v1_609'),levelEl=$('.v1_608'),coinEl=$('.v1_616'),dateEl=$('.v1_628');
-const progressText=$('.v1_676'),progressPercent=$('.v1_677'),openCount=$('.v1_687'),doneCount=$('.v1_708');
+const progressText=$('.v1_676'),progressPercent=$('.v1_677'),openCount=$('.v1_687'),doneCount=$('.v1_708'),taskCountLabel=$('.v1_670'),progressPanel=$('.v1_674');
+let progressSegments=null;
+if(progressPanel){
+ // Replace the exported static sample bars with live segments driven by the selected day.
+ ['.v1_675','.v1_678','.v1_679','.v1_680','.v1_681','.v1_682','.v1_683','.v1_684'].forEach(s=>$(s,progressPanel)?.remove());
+ progressSegments=document.createElement('div');progressSegments.className='bk-progress-segments';progressSegments.setAttribute('aria-label','Прогресс выполнения квестов');
+ for(let i=0;i<5;i++){const track=document.createElement('div');track.className='bk-progress-segment';const fill=document.createElement('div');fill.className='bk-progress-segment-fill';track.append(fill);progressSegments.append(track);}
+ progressPanel.append(progressSegments);
+}
+function taskWord(n){const n10=n%10,n100=n%100;return n100>=11&&n100<=14?'заданий':n10===1?'задание':n10>=2&&n10<=4?'задания':'заданий';}
 function stats(){
  const xpInto=state.xp%1000,level=state.level+Math.floor(state.xp/1000);
  if(xpEl)xpEl.textContent=xpInto+' / 1000 XP';if(levelEl)levelEl.textContent='Уровень '+level;if(coinEl)coinEl.textContent=state.coins.toLocaleString('ru-RU');
  const done=tasks().filter(t=>t.done).length,total=tasks().length,pct=total?Math.round(done/total*100):0;
- if(progressText)progressText.textContent='Пройдено '+done+' из '+total+' квестов';if(progressPercent)progressPercent.textContent=pct+'%';
- const fill=$('.v1_679');if(fill)fill.style.width=pct+'%';if(openCount)openCount.textContent=total-done;if(doneCount)doneCount.textContent=done;
+ if(progressText)progressText.textContent='Пройдено '+done+' из '+total+' квестов';
+ if(progressPercent)progressPercent.textContent=pct+'%';
+ if(taskCountLabel)taskCountLabel.textContent=total+' '+taskWord(total)+' на сегодня';
+ if(progressSegments)Array.from(progressSegments.children).forEach((segment,index)=>{const amount=Math.max(0,Math.min(100,pct*5-index*100));segment.firstElementChild.style.width=amount+'%';});
+ if(openCount)openCount.textContent=total-done;if(doneCount)doneCount.textContent=done;
 }
 function makeTask(t){
  const row=document.createElement('div');row.className='bk-task'+(t.done?' is-done':'');
