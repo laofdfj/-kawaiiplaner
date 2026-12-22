@@ -104,7 +104,7 @@ function shop(){
  const list=document.createElement('div');list.className='bk-shop-grid';catalog.forEach(item=>{const card=document.createElement('article');card.className='bk-shop-item';const icon=document.createElement('div');icon.className='bk-item-icon';icon.textContent=item.id==='bow'?'🎀':item.id==='hood'?'🧥':'⭐';const h=document.createElement('h3');h.textContent=item.name;const p=document.createElement('p');p.textContent=item.desc;const owned=state.inventory.includes(item.id);const b=button(owned?'Уже куплено':item.price+' ✦',()=>{if(owned)return;if(state.coins<item.price){toast('Пока не хватает монет');return;}state.coins-=item.price;state.inventory.push(item.id);save();stats();closeModal();shop();toast('Покупка добавлена в гардероб');});card.append(icon,h,p,b);list.append(card);});box.append(list);modal('Магазин',box,true);
 }
 function wardrobe(){
- const box=document.createElement('div');const p=document.createElement('p');p.className='bk-balance';p.textContent='Гардероб Луны';box.append(p);
+ const box=document.createElement('div');const p=document.createElement('p');p.className='bk-balance';p.textContent='Мой гардероб';box.append(p);
  const options=[{id:'',name:'Без аксессуара'}].concat(catalog.filter(x=>state.inventory.includes(x.id)));
  options.forEach(item=>{const b=button((state.equipped===item.id?'✓ ':'')+item.name,()=>{state.equipped=item.id;save();closeModal();wardrobe();toast('Образ обновлён');},'bk-wardrobe-option');box.append(b);});
  if(!state.inventory.length)box.append(empty('Пока гардероб пуст. Загляни в магазин за первым аксессуаром.'));
