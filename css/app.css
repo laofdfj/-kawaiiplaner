@@ -463,3 +463,56 @@ body{min-height:100vh;overflow-y:auto}
   .bk-quest-viewport{left:30px!important;right:58px!important;top:200px!important;bottom:22px!important}
   .bk-quest-range{left:9px!important;right:auto!important;top:200px!important;bottom:22px!important;height:311px!important}
 }
+
+
+/* === Kawaii polish + restored note creation control (Dec 2026) === */
+:root{
+ --bk-pink:#f3bfd8;--bk-pink-deep:#c979a6;--bk-lilac:#d9c8f3;
+ --bk-ink:#68435d;--bk-paper:#fffafd;--bk-shadow:0 10px 24px rgba(153,91,129,.14);
+}
+body{background:radial-gradient(ellipse at 12% 8%,#fff0f8 0,transparent 32%),radial-gradient(ellipse at 90% 20%,#f0e9ff 0,transparent 30%),#fff8fc;color:var(--bk-ink)}
+.v1_598,.v1_621,.v1_631,.v1_644,.v1_721,.v1_741{filter:drop-shadow(0 5px 12px rgba(143,91,128,.08))}
+.v1_671,.v1_617,.v1_642,.v1_738,.v1_746>div,.bk-button,.bk-task-tools button,.bk-note-create{
+ transition:transform .18s ease,filter .18s ease,box-shadow .18s ease;
+}
+.v1_671:hover,.v1_617:hover,.v1_642:hover,.v1_738:hover,.v1_746>div:hover,
+.bk-button:hover,.bk-note-create:hover{transform:translateY(-2px);filter:saturate(1.08);box-shadow:0 7px 16px rgba(190,112,157,.22)}
+.v1_671,.v1_617,.v1_642,.bk-button{
+ border-radius:16px!important;
+}
+.v1_671{box-shadow:0 4px 0 rgba(168,101,146,.22),0 7px 15px rgba(168,101,146,.12)}
+.bk-button{border:1px solid #e8b8d2;background:linear-gradient(180deg,#ffe6f2,#efc4dc);box-shadow:0 3px 0 #d9a3c1;color:#693b58}
+.bk-task{border-radius:16px;background:linear-gradient(135deg,#fff,#fff8fc);border-color:#f0d7e6;box-shadow:0 3px 9px rgba(136,82,117,.08)}
+.bk-check{border-radius:9px;box-shadow:0 2px 0 rgba(196,135,169,.16)}
+.bk-modal{border:2px solid #f1cfe0;box-shadow:0 22px 70px rgba(92,49,76,.24);background:linear-gradient(145deg,#fffafd,#fff2f8)}
+.bk-modal h2{letter-spacing:.01em}
+.bk-close,.bk-round{border:1px solid #edc9dc;background:#fff0f7;box-shadow:0 2px 0 #e7c2d5}
+.bk-input{border:1.5px solid #ecd0df;background:#fffefe}
+.bk-mini-card,.bk-shop-item,.bk-stat{border-radius:17px;box-shadow:0 3px 10px rgba(143,91,128,.06)}
+.v1_598,.v1_621,.v1_631,.v1_644,.v1_721,.v1_741{box-sizing:border-box}
+.v1_746>div{border-radius:16px}
+.bk-note-create{
+ position:absolute!important;left:8px!important;right:auto!important;top:8px!important;
+ z-index:2000!important;display:inline-flex!important;align-items:center;justify-content:center;
+ min-height:40px;padding:9px 16px!important;border:1px solid #e6b5d0!important;
+ border-radius:999px!important;background:linear-gradient(180deg,#fffafd,#ffe8f3)!important;
+ color:#874e70!important;box-shadow:0 4px 0 #e2bad0,0 8px 18px rgba(153,91,129,.13)!important;
+ font:900 13px Nunito,sans-serif!important;white-space:nowrap;pointer-events:auto!important;
+}
+.v1_741.bk-note-holder{overflow:visible!important;pointer-events:none!important}
+.bk-paper-card{border-radius:9px 13px 13px 9px;box-shadow:3px 4px 0 #d9b7c8,7px 10px 24px #75465b24}
+.bk-paper-head{align-items:center}
+.bk-note-pencil,.bk-note-palette-toggle,.bk-note-remove{
+ display:inline-grid!important;place-items:center!important;border:1px solid #e8c5d6!important;
+ border-radius:50%!important;background:#fff7fb!important;color:#95617b!important;
+ box-shadow:0 2px 0 #ecd0de!important;cursor:pointer!important;
+}
+.bk-note-pencil:hover,.bk-note-palette-toggle:hover,.bk-note-remove:hover{transform:translateY(-1px);filter:brightness(.98)}
+.bk-empty{background:#fff9fc}
+@media(max-width:900px){
+ .bk-modal-shade{backdrop-filter:blur(5px)}
+ .bk-note-create{left:8px!important;top:8px!important}
+}
+@media(prefers-reduced-motion:reduce){
+ *,*::before,*::after{transition:none!important;scroll-behavior:auto!important}
+}
