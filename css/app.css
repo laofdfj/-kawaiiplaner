@@ -294,3 +294,23 @@ body{min-height:100vh;overflow-y:auto}
  .v1_654{width:66px!important}
  .bk-quest-range{left:7px!important}
 }
+
+
+/* Final layout tweaks requested on the annotated screenshot. */
+@media (min-width:1101px){
+  /* Remove the extra purple backing behind the diary tab. */
+  .v1_645{display:none!important}
+
+  /* Move the day switcher into the open space to the right of the page title. */
+  .v1_625{
+    left:96%!important;top:7px!important;
+    width:260px!important;height:38px!important;
+    transform:none!important;
+  }
+  .v1_626{left:0!important;top:2px!important}
+  .v1_628{left:42px!important;right:42px!important;top:9px!important;width:auto!important;text-align:center!important}
+  .v1_629{left:auto!important;right:0!important;top:2px!important}
+
+  /* Lower the character pencil control below the character's feet. */
+  .v1_738{bottom:-72px!important;top:auto!important}
+}
