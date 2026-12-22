@@ -25,7 +25,7 @@ function toast(msg){const el=document.createElement('div');el.className='bk-toas
 // app.css is loaded once from index.html with a cache-busting version.
 const board=$('.v1_644'),addButton=$('.v1_671');
 if(!board||!addButton)return;
-function applyDiaryCover(color){state.diaryCover=color;board.style.setProperty('--diary-cover',color);board.style.backgroundColor=color;board.style.backgroundBlendMode='multiply';const cover=$('.v1_645',board);if(cover)cover.style.backgroundColor=color;save();}
+function applyDiaryCover(color){state.diaryCover=color;board.style.setProperty('--diary-cover',color);const cover=$('.v1_645',board);if(cover)cover.style.backgroundColor=color;save();}
 // Remove only the exported sample task rows; preserve the original illustrated board.
 ['.v1_688','.v1_694','.v1_700','.v1_709','.v1_715','.v1_685','.v1_686','.v1_706','.v1_707'].forEach(s=> $$(s).forEach(e=>e.hidden=true));
 const diaryTab=$('.v1_654',board);
@@ -35,7 +35,7 @@ if(diaryTab){
  const shades=[['Сиреневый','#64418d'],['Розовый','#c879a4'],['Голубой','#6f9fc0'],['Мятный','#78a991'],['Персиковый','#c98e75'],['Тёмно-лиловый','#49345f']];
  shades.forEach(([label,color])=>{const sw=document.createElement('button');sw.type='button';sw.className='bk-diary-swatch';sw.style.backgroundColor=color;sw.title=label;sw.setAttribute('aria-label',label);sw.addEventListener('click',e=>{e.stopPropagation();applyDiaryCover(color);palette.querySelectorAll('button').forEach(b=>b.classList.toggle('selected',b===sw));});palette.append(sw);});
  palette.addEventListener('click',e=>e.stopPropagation());
- diaryTab.append(palette);
+ board.append(palette);
  if(pencil){
   pencil.setAttribute('role','button');pencil.tabIndex=0;pencil.title='Изменить цвет обложки дневника';pencil.setAttribute('aria-label','Изменить цвет обложки дневника');
   const togglePalette=e=>{e.stopPropagation();palette.hidden=!palette.hidden;};
