@@ -3365,3 +3365,70 @@ body {
 
 /* Lower the pencil action below the chibi's shoes. */
 .v1_738{top:596px!important;left:193px!important}
+
+
+/* === Home screen visual alignment pass === */
+@media (min-width: 1000px){
+  .v1_481{height:100vh!important;min-height:760px!important;overflow:hidden!important}
+  /* Header: consistent inset and compact vertical rhythm. */
+  .v1_598{left:30px!important;top:12px!important;width:calc(100% - 60px)!important;height:60px!important;border-radius:24px!important}
+  .v1_599{left:10px!important;top:7px!important}
+  .v1_602{left:54px!important;top:8px!important;font-size:25px!important}
+  .v1_603{left:56px!important;top:38px!important}
+  .v1_604{left:32%!important;top:12px!important}
+  .v1_607{left:51%!important;top:7px!important}
+  .v1_612{left:71%!important;top:7px!important}
+  .v1_619{left:82%!important;top:7px!important}
+  /* Heading and date controls share one baseline. */
+  .v1_621{left:30px!important;top:96px!important;width:calc(47vw - 30px)!important;height:64px!important;background:none!important;overflow:visible!important}
+  .v1_622{font-size:clamp(42px,3.6vw,58px)!important;line-height:1.05!important;width:auto!important;white-space:nowrap!important}
+  .v1_625{left:calc(50vw - 135px)!important;top:0!important;width:270px!important;height:40px!important;background:transparent!important;overflow:visible!important}
+  .v1_626{left:0!important;top:4px!important}
+  .v1_629{left:auto!important;right:0!important;top:4px!important}
+  .v1_628{left:42px!important;right:42px!important;width:auto!important;top:10px!important;text-align:center!important;white-space:nowrap!important}
+  /* Reward: one balanced card, with the progress section kept inside its bounds. */
+  .v1_631{left:30px!important;top:168px!important;width:min(46vw,830px)!important;height:92px!important;overflow:hidden!important}
+  .v1_632{left:10px!important;top:10px!important;width:72px!important;height:72px!important}
+  .v1_634{left:94px!important;top:10px!important;width:calc(42% - 100px)!important}
+  .v1_635{left:94px!important;top:27px!important;width:calc(42% - 100px)!important;font-size:clamp(16px,1.3vw,21px)!important;line-height:1.15!important}
+  .v1_636{left:94px!important;top:57px!important;width:calc(42% - 100px)!important;font-size:12px!important;line-height:1.25!important}
+  .v1_637{left:55%!important;top:13px!important;width:35%!important;white-space:nowrap!important;font-size:14px!important}
+  .v1_638{left:auto!important;right:8%!important;top:13px!important;width:auto!important}
+  .v1_639{left:55%!important;top:38px!important;width:37%!important;height:11px!important}
+  .v1_640{left:55%!important;top:38px!important;max-width:37%!important;height:11px!important}
+  .v1_641{left:55%!important;top:58px!important;width:37%!important;font-size:12px!important}
+  .v1_642{left:auto!important;right:10px!important;top:30px!important;width:30px!important;height:30px!important}
+  /* Quest board: preserve breathing room and keep all labels inside the board. */
+  .v1_644{left:30px!important;top:258px!important;width:min(46vw,830px)!important;height:calc(100vh - 340px)!important;min-height:430px!important;max-height:560px!important;overflow:visible!important}
+  .v1_664{width:calc(100% - 118px)!important;height:100%!important;border-radius:22px!important}
+  .v1_669{left:34px!important;top:22px!important;width:auto!important;max-width:calc(100% - 70px)!important;font-size:clamp(25px,2.1vw,33px)!important;line-height:1.15!important;white-space:nowrap!important}
+  .v1_670{left:36px!important;top:62px!important;width:auto!important;max-width:calc(100% - 72px)!important;font-size:13px!important;line-height:1.25!important}
+  .v1_671{left:auto!important;right:24px!important;top:22px!important}
+  .v1_674{left:28px!important;top:96px!important;width:calc(100% - 58px)!important}
+  .v1_654{left:auto!important;right:8px!important;top:38px!important;width:100px!important;height:132px!important;margin:0!important}
+  .v1_657{left:0!important;top:48px!important;width:100%!important;text-align:center!important}
+  .v1_658{left:0!important;top:86px!important;width:100%!important;text-align:center!important}
+  .bk-quest-viewport{left:30px!important;right:118px!important;top:184px!important;bottom:20px!important}
+  .bk-quest-range{left:8px!important;right:auto!important;top:184px!important;bottom:20px!important;width:18px!important;height:auto!important;appearance:none!important;-webkit-appearance:none!important;background:transparent!important;writing-mode:vertical-lr!important;direction:ltr!important;accent-color:transparent!important}
+  .bk-quest-range::-webkit-slider-runnable-track{width:7px;background:#ead4e3;border-radius:8px}
+  .bk-quest-range::-webkit-slider-thumb{-webkit-appearance:none;width:17px;height:17px;border-radius:50%;background:#c987ad;border:2px solid #fff;box-shadow:0 1px 4px #79516b40}
+  .bk-quest-range::-moz-range-track{width:7px;background:#ead4e3;border-radius:8px}
+  .bk-quest-range::-moz-range-thumb{width:14px;height:14px;border-radius:50%;background:#c987ad;border:2px solid #fff}
+  /* Chibi stays in its own visual column; pencil sits beneath, not on the shoes. */
+  .v1_721{left:51%!important;top:125px!important;width:25vw!important;height:calc(100vh - 230px)!important;max-height:620px!important}
+  .v1_723{left:50%!important;transform:translateX(-50%)!important;top:5px!important}
+  .v1_725{left:50%!important;transform:translateX(-50%)!important;top:48px!important;width:auto!important;white-space:nowrap!important}
+  .v1_726{left:50%!important;transform:translateX(-50%)!important;top:105px!important;width:90%!important;text-align:center!important;white-space:nowrap!important}
+  .v1_727{left:50%!important;transform:translateX(-50%)!important;top:140px!important;width:min(22vw,350px)!important;height:min(48vh,450px)!important}
+  .v1_728{width:100%!important;height:100%!important}
+  .v1_738{left:50%!important;transform:translateX(-50%)!important;top:auto!important;bottom:8px!important;width:48px!important;height:48px!important}
+  /* Main bottom navigation stays visible inside the viewport. */
+  .v1_746{top:calc(100vh - 70px)!important;left:50%!important;transform:translateX(-50%)!important;width:min(850px,calc(100% - 60px))!important;height:54px!important}
+}
+@media (min-width: 1000px) and (max-width: 1250px){
+  .v1_631,.v1_644{width:48vw!important}
+  .v1_721{left:53%!important;width:25vw!important}
+  .v1_637,.v1_639,.v1_640,.v1_641{left:54%!important}
+  .v1_642{right:7px!important}
+  .v1_674{width:calc(100% - 48px)!important}
+}
