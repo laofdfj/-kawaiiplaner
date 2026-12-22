@@ -12,7 +12,7 @@ const seedTasks=[
 {id:'a4',title:'Занятие в академии',xp:30,done:true},
 {id:'a5',title:'Нарисовать скетч',xp:20,done:true}
 ];
-const defaults={xp:560,coins:2840,level:12,selectedDate:dayKey(today),days:{},diary:{},ideas:[],goals:[],notes:{},inventory:[],equipped:'',purchases:[]};
+const defaults={xp:560,coins:2840,level:12,selectedDate:dayKey(today),days:{},diary:{},ideas:[],goals:[],notes:{},diaryCover:'#64418d',inventory:[],equipped:'',purchases:[]};
 let state;
 try{state={...defaults,...JSON.parse(localStorage.getItem(KEY)||'{}')};}catch(e){state={...defaults};}
 if(!state.days[state.selectedDate]) state.days[state.selectedDate]=seedTasks.map(t=>({...t}));
@@ -25,8 +25,19 @@ function toast(msg){const el=document.createElement('div');el.className='bk-toas
 // app.css is loaded once from index.html with a cache-busting version.
 const board=$('.v1_644'),addButton=$('.v1_671');
 if(!board||!addButton)return;
+function applyDiaryCover(color){state.diaryCover=color;board.style.setProperty('--diary-cover',color);const cover=$('.v1_645',board);if(cover)cover.style.backgroundColor=color;const tab=$('.v1_654',board);if(tab)tab.style.setProperty('--diary-cover',color);save();}
 // Remove only the exported sample task rows; preserve the original illustrated board.
 ['.v1_688','.v1_694','.v1_700','.v1_709','.v1_715','.v1_685','.v1_686','.v1_706','.v1_707'].forEach(s=> $$(s).forEach(e=>e.hidden=true));
+const diaryTab=$('.v1_654',board);
+if(diaryTab){
+ const palette=document.createElement('div');palette.className='bk-diary-palette';palette.hidden=true;
+ const toggle=document.createElement('button');toggle.type='button';toggle.className='bk-diary-palette-toggle';toggle.textContent='🎨';toggle.title='Цвет обложки дневника';toggle.setAttribute('aria-label','Выбрать цвет обложки дневника');
+ const shades=[['Сиреневый','#64418d'],['Розовый','#c879a4'],['Голубой','#6f9fc0'],['Мятный','#78a991'],['Персиковый','#c98e75'],['Тёмно-лиловый','#49345f']];
+ shades.forEach(([label,color])=>{const sw=document.createElement('button');sw.type='button';sw.className='bk-diary-swatch';sw.style.backgroundColor=color;sw.title=label;sw.setAttribute('aria-label',label);sw.addEventListener('click',e=>{e.stopPropagation();applyDiaryCover(color);palette.querySelectorAll('button').forEach(b=>b.classList.toggle('selected',b===sw));});palette.append(sw);});
+ toggle.addEventListener('click',e=>{e.stopPropagation();palette.hidden=!palette.hidden;});
+ palette.addEventListener('click',e=>e.stopPropagation());diaryTab.append(toggle,palette);
+ applyDiaryCover(state.diaryCover||'#64418d');
+}
 const layer=document.createElement('div');layer.className='bk-task-layer';board.append(layer);
 const openHead=document.createElement('div');openHead.className='bk-list-title';openHead.textContent='Открытые квесты';
 const openList=document.createElement('div');openList.className='bk-task-list';
@@ -138,7 +149,7 @@ function editNoteDesign(item){
  const input=area('Твоя маленькая мысль…',item.text||'');input.rows=5;
  const choices=[
   {id:'cream',name:'Кремовая',color:'#fffdf0',pattern:'lined',emoji:'📜'},
-  {id:'pink',name:'Розовая',color:'#ffe5ef',pattern:'lined',emoji:'🌸'},
+  {id:'pink',name:'Розовая',color:'#ffe5ef',pattern:'dots',emoji:'🌸'},
   {id:'lavender',name:'Лавандовая',color:'#eee6ff',pattern:'dots',emoji:'✧'},
   {id:'mint',name:'Мятная',color:'#e5f5e8',pattern:'grid',emoji:'🍃'},
   {id:'blue',name:'Голубая',color:'#e5f2ff',pattern:'grid',emoji:'☁️'},
@@ -147,10 +158,10 @@ function editNoteDesign(item){
  const grid=document.createElement('div');grid.className='bk-note-design-grid';
  let selected=choices.find(x=>x.id===(item.design||'cream'))||choices.find(x=>x.color===(item.color||'#fffdf0'))||choices[0];
  const preview=document.createElement('div');preview.className='bk-note-design-preview';
- const paint=choice=>{selected=choice;preview.style.setProperty('--note-paper',choice.color);preview.dataset.noteDesign=choice.pattern;preview.textContent=choice.emoji+'  Пример твоей заметки';grid.querySelectorAll('button').forEach(b=>b.classList.toggle('selected',b.dataset.design===choice.id));};
+ const paint=choice=>{selected=choice;preview.style.setProperty('--note-paper',choice.color);preview.dataset.notePattern=choice.pattern;preview.textContent=choice.emoji+'  Пример твоей заметки';grid.querySelectorAll('button').forEach(b=>b.classList.toggle('selected',b.dataset.design===choice.id));};
  choices.forEach(choice=>{const b=document.createElement('button');b.type='button';b.className='bk-note-design-option';b.dataset.design=choice.id;b.style.setProperty('--swatch',choice.color);b.innerHTML='<span class="bk-note-design-swatch">'+choice.emoji+'</span><span>'+choice.name+'</span>';b.addEventListener('click',()=>paint(choice));grid.append(b);});
  paint(selected);
- const saveBtn=button('Сохранить оформление',()=>{item.text=input.value;item.color=selected.color;item.design=selected.id;delete item.editOnCreate;saveNoteItems(noteItems());closeModal();renderPaperNotes();toast('Заметка обновлена ✨');});
+ const saveBtn=button('Сохранить оформление',()=>{item.text=input.value;item.color=selected.color;item.design=selected.id;item.pattern=selected.pattern;delete item.editOnCreate;saveNoteItems(noteItems());closeModal();renderPaperNotes();toast('Заметка обновлена ✨');});
  const cancelBtn=button('Отмена',closeModal,'bk-text-button');
  const actions=document.createElement('div');actions.className='bk-note-design-actions';actions.append(cancelBtn,saveBtn);
  box.append(hint,input,grid,preview,actions);modal('Оформление заметки',box,true);input.focus();
@@ -173,7 +184,7 @@ function renderPaperNotes(){
  holder.append(create);
  const base=holder.getBoundingClientRect();
  notes.forEach((item,index)=>{
-  const card=document.createElement('article');card.className='bk-paper-card';card.dataset.noteId=item.id;card.dataset.noteDesign=item.design||'cream';
+  const card=document.createElement('article');card.className='bk-paper-card';card.dataset.noteId=item.id;card.dataset.noteDesign=item.design||'cream';card.dataset.notePattern=item.pattern||({cream:'lined',pink:'dots',lavender:'dots',mint:'grid',blue:'grid',peach:'plain'}[item.design||'cream']||'lined');
   card.style.left=(Number(item.x)||0)+'px';card.style.top=(Number(item.y)||0)+'px';
   const head=document.createElement('div');head.className='bk-paper-head';
   const title=document.createElement('span');title.textContent='Заметка';
@@ -186,7 +197,7 @@ function renderPaperNotes(){
   const colors=[['Кремовый','#fffdf0'],['Розовый','#ffe5ef'],['Лавандовый','#eee6ff'],['Мятный','#e5f5e8'],['Голубой','#e5f2ff'],['Персиковый','#ffeadc']];
   colors.forEach(([label,color])=>{const swatch=document.createElement('button');swatch.type='button';swatch.className='bk-note-swatch';swatch.title=label;swatch.setAttribute('aria-label',label);swatch.style.backgroundColor=color;swatch.addEventListener('click',()=>{item.color=color;card.style.setProperty('--note-paper',color);saveNoteItems(noteItems());palette.querySelectorAll('.bk-note-swatch').forEach(b=>b.classList.toggle('selected',b===swatch));});palette.append(swatch);});
   paletteBtn.addEventListener('click',()=>{palette.hidden=!palette.hidden;});
-  card.style.setProperty('--note-paper',item.color||'#fffdf0');card.dataset.noteDesign=item.design||'cream';
+  card.style.setProperty('--note-paper',item.color||'#fffdf0');card.dataset.noteDesign=item.design||'cream';card.dataset.notePattern=item.pattern||({cream:'lined',pink:'dots',lavender:'dots',mint:'grid',blue:'grid',peach:'plain'}[item.design||'cream']||'lined');
   if(item.editOnCreate)palette.hidden=false;
   const body=document.createElement('div');body.className='bk-paper-text';body.textContent=item.text||'Нажми на карандаш, чтобы написать заметку';
   card.append(head,palette,body);holder.append(card);
