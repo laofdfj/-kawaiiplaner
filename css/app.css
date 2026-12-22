@@ -533,3 +533,28 @@ body{background:radial-gradient(ellipse at 12% 8%,#fff0f8 0,transparent 32%),rad
 @media(prefers-reduced-motion:reduce){
  *,*::before,*::after{transition:none!important;scroll-behavior:auto!important}
 }
+
+
+/* Final placement: a stationary stationery shortcut in the free workspace.
+   It stays fixed while sticky notes remain independently draggable. */
+.bk-note-create{
+ position:fixed!important;left:auto!important;right:30px!important;top:auto!important;bottom:118px!important;
+ z-index:2200!important;width:62px!important;height:62px!important;min-height:62px!important;
+ padding:0!important;display:grid!important;place-items:center!important;
+ border:2px solid #f0c5dc!important;border-radius:22px!important;
+ background:linear-gradient(145deg,#fffafd 0%,#ffe8f3 100%)!important;
+ color:#874e70!important;box-shadow:0 5px 0 #e2bad0,0 10px 22px rgba(153,91,129,.2)!important;
+ cursor:pointer!important;pointer-events:auto!important;
+}
+.bk-note-create-icon{font-size:29px;line-height:1;filter:drop-shadow(0 2px 1px rgba(120,70,100,.12))}
+.bk-note-create-plus{
+ position:absolute;right:-5px;top:-6px;width:24px;height:24px;display:grid;place-items:center;
+ border:2px solid #fffafd;border-radius:50%;background:#d98db7;color:white;
+ font:900 15px/1 Nunito,sans-serif;box-shadow:0 2px 5px rgba(120,70,100,.18)
+}
+.bk-note-create:hover{transform:translateY(-3px) rotate(-4deg)!important;filter:saturate(1.08);box-shadow:0 8px 0 #e2bad0,0 13px 25px rgba(153,91,129,.24)!important}
+.bk-note-create:active{transform:translateY(1px) scale(.97)!important;box-shadow:0 2px 0 #e2bad0,0 5px 12px rgba(153,91,129,.16)!important}
+@media(max-width:900px){
+ .bk-note-create{right:18px!important;bottom:88px!important;width:56px!important;height:56px!important;min-height:56px!important}
+ .bk-note-create-icon{font-size:26px}
+}
