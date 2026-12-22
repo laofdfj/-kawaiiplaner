@@ -196,3 +196,11 @@ body{min-height:100vh;overflow-y:auto}
 .bk-paper-card{touch-action:none!important;user-select:none;-webkit-user-select:none}
 .bk-paper-card .bk-note-editor{touch-action:auto!important;user-select:text;-webkit-user-select:text}
 .bk-paper-card.dragging{will-change:left,top;z-index:200!important}
+
+
+/* Home quest scrollbar: soft pink track and thumb, no dark default rail. */
+@media (min-width:1000px){
+ .bk-quest-range{background:transparent!important;accent-color:#c987ad!important}
+ .bk-quest-range::-webkit-slider-runnable-track{background:#ead4e3!important;border-radius:9px!important}
+ .bk-quest-range::-webkit-slider-thumb{background:#c987ad!important;border:2px solid #fff!important;box-shadow:0 1px 4px #79516b40!important}
+}
