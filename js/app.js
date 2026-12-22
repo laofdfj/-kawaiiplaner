@@ -33,15 +33,14 @@ if(diaryTab){
  const pencil=$('.v1_658',diaryTab);
  const palette=document.createElement('div');palette.className='bk-diary-palette';palette.hidden=true;
  const shades=[['Сиреневый','#64418d'],['Розовый','#c879a4'],['Голубой','#6f9fc0'],['Мятный','#78a991'],['Персиковый','#c98e75'],['Тёмно-лиловый','#49345f']];
- shades.forEach(([label,color])=>{const sw=document.createElement('button');sw.type='button';sw.className='bk-diary-swatch';sw.style.backgroundColor=color;sw.title=label;sw.setAttribute('aria-label',label);sw.addEventListener('click',e=>{e.stopPropagation();applyDiaryCover(color);palette.querySelectorAll('button').forEach(b=>b.classList.toggle('selected',b===sw));});palette.append(sw);});
- palette.addEventListener('click',e=>e.stopPropagation());
- board.append(palette);
+ shades.forEach(([label,color])=>{const sw=document.createElement('button');sw.type='button';sw.className='bk-diary-swatch';sw.style.backgroundColor=color;sw.title=label;sw.setAttribute('aria-label',label);sw.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();applyDiaryCover(color);palette.querySelectorAll('button').forEach(b=>b.classList.toggle('selected',b===sw));palette.hidden=true;});palette.append(sw);});
+ palette.addEventListener('click',e=>e.stopPropagation());document.body.append(palette);
  if(pencil){
   pencil.setAttribute('role','button');pencil.tabIndex=0;pencil.title='Изменить цвет обложки дневника';pencil.setAttribute('aria-label','Изменить цвет обложки дневника');
-  const togglePalette=e=>{e.stopPropagation();palette.hidden=!palette.hidden;};
-  pencil.addEventListener('click',togglePalette);
-  pencil.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();togglePalette(e);}});
+  const togglePalette=e=>{e.preventDefault();e.stopPropagation();if(palette.hidden){const r=pencil.getBoundingClientRect();palette.style.left=Math.max(8,Math.min(window.innerWidth-150,r.left-18))+'px';palette.style.top=Math.min(window.innerHeight-110,r.bottom+8)+'px';palette.hidden=false;}else palette.hidden=true;};
+  pencil.addEventListener('click',togglePalette);pencil.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();togglePalette(e);}});
  }
+ document.addEventListener('click',e=>{if(!e.target.closest('.v1_658')&&!e.target.closest('.bk-diary-palette'))palette.hidden=true;});
  diaryTab.addEventListener('click',e=>{if(e.target.closest('.v1_658')||e.target.closest('.bk-diary-palette'))return;e.preventDefault();e.stopPropagation();if(window.bookavyGo)window.bookavyGo('Дневник');});
  applyDiaryCover(state.diaryCover||'#64418d');
 }
@@ -51,6 +50,35 @@ const openList=document.createElement('div');openList.className='bk-task-list';
 const doneHead=document.createElement('div');doneHead.className='bk-list-title';
 const doneList=document.createElement('div');doneList.className='bk-task-list bk-done-list';
 layer.append(openHead,openList,doneHead,doneList);
+
+/* Home-screen reward picker: expand the reward card in place. */
+const rewardCard=$('.v1_631');
+if(rewardCard){
+ const rewardPanel=document.createElement('div');rewardPanel.className='bk-home-reward-panel';rewardPanel.hidden=true;document.body.append(rewardPanel);
+ const readPlanner=()=>{try{return JSON.parse(localStorage.getItem(KEY)||'{}')}catch{return {}}};
+ const money=n=>Number(n||0).toLocaleString('ru-RU');
+ function refreshRewardCard(){
+  const data=readPlanner(),list=Array.isArray(data.rewards)?data.rewards:[],chosen=list.find(x=>x.id===data.selectedRewardId);
+  const title=$('.v1_635'),label=$('.v1_634'),sub=$('.v1_636'),amount=$('.v1_637'),pct=$('.v1_638'),fill=$('.v1_640'),left=$('.v1_641'),art=$('.v1_633');
+  const coins=Number(data.coins??state.coins??0);
+  if(!chosen){if(label)label.textContent='Моя награда';if(title)title.textContent='Выбери свой приз';if(sub)sub.textContent=list.length?'Нажми, чтобы выбрать награду.':'Создай награду в разделе «Призы».';if(amount)amount.textContent=money(coins)+' монет';if(pct)pct.textContent='—';if(fill)fill.style.width='0%';if(left)left.textContent='Награда ещё не выбрана';if(art)art.textContent='🎁';}
+  else{const price=Math.max(1,Number(chosen.price)||1),progress=Math.min(100,Math.round(coins/price*100));if(label)label.textContent='Коплю на';if(title)title.textContent=chosen.name;if(sub)sub.textContent=chosen.description||'Выполняй квесты, чтобы приблизить награду.';if(amount)amount.textContent=money(coins)+' / '+money(price)+' монет';if(pct)pct.textContent=progress+'%';if(fill)fill.style.width=progress+'%';if(left)left.textContent=coins>=price?'Уже можно забрать приз!':'Осталось '+money(price-coins)+' монет';if(art)art.textContent=chosen.icon||'🎁';}
+ }
+ function showRewardPicker(){
+  const data=readPlanner(),list=Array.isArray(data.rewards)?data.rewards:[],selected=data.selectedRewardId;
+  rewardPanel.innerHTML='<div class="bk-home-reward-head"><b>Выбери награду</b><button type="button" aria-label="Закрыть">×</button></div>';
+  const close=rewardPanel.querySelector('button');close.addEventListener('click',e=>{e.stopPropagation();rewardPanel.hidden=true;});
+  if(!list.length){const empty=document.createElement('p');empty.className='bk-home-reward-empty';empty.textContent='Пока нет наград. Создай свою первую награду!';rewardPanel.append(empty);const add=document.createElement('button');add.type='button';add.className='bk-home-reward-create';add.textContent='＋ Создать награду';add.addEventListener('click',e=>{e.stopPropagation();rewardPanel.hidden=true;if(window.bookavyGo)window.bookavyGo('Призы');});rewardPanel.append(add);}
+  else list.forEach(item=>{const b=document.createElement('button');b.type='button';b.className='bk-home-reward-option'+(item.id===selected?' selected':'');const icon=document.createElement('span');icon.className='bk-home-reward-icon';icon.textContent=item.icon||'🎁';const info=document.createElement('span');info.className='bk-home-reward-info';const name=document.createElement('b');name.textContent=item.name||'Моя награда';const price=document.createElement('small');price.textContent='✦ '+money(item.price)+' монет';info.append(name,price);const mark=document.createElement('i');mark.textContent=item.id===selected?'✓':'›';b.append(icon,info,mark);b.addEventListener('click',e=>{e.stopPropagation();const fresh=readPlanner();fresh.selectedRewardId=item.id;localStorage.setItem(KEY,JSON.stringify({...fresh}));state.selectedRewardId=item.id;refreshRewardCard();rewardPanel.hidden=true;});rewardPanel.append(b);});
+  const r=rewardCard.getBoundingClientRect();rewardPanel.style.left=Math.max(12,Math.min(window.innerWidth-340,r.left+r.width/2-160))+'px';rewardPanel.style.top=Math.min(window.innerHeight-80,r.bottom+10)+'px';rewardPanel.hidden=false;
+ }
+ rewardCard.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();if(rewardPanel.hidden)showRewardPicker();else rewardPanel.hidden=true;});
+ rewardPanel.addEventListener('click',e=>e.stopPropagation());
+ document.addEventListener('click',e=>{if(!e.target.closest('.v1_631')&&!e.target.closest('.bk-home-reward-panel'))rewardPanel.hidden=true;});
+ window.addEventListener('resize',()=>{rewardPanel.hidden=true;});
+ refreshRewardCard();
+}
+
 const xpEl=$('.v1_609'),levelEl=$('.v1_608'),coinEl=$('.v1_616'),dateEl=$('.v1_628');
 const progressText=$('.v1_676'),progressPercent=$('.v1_677'),openCount=$('.v1_687'),doneCount=$('.v1_708'),taskCountLabel=$('.v1_670'),progressPanel=$('.v1_674');
 let progressSegments=null;
