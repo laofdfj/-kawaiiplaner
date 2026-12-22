@@ -331,3 +331,38 @@ body{min-height:100vh;overflow-y:auto}
 .v1_655{top:20px!important;left:36px!important}
 .v1_657{left:0!important;top:58px!important;width:100%!important;text-align:center!important}
 .v1_658{left:0!important;top:94px!important;width:100%!important;text-align:center!important}
+
+
+/* Actual correction: the tall purple strip is baked into the v1_644 book artwork. Keep the white quest board and the compact diary tab, remove only that artwork. */
+.v1_644{
+  background:none!important;
+  background-image:none!important;
+  border:0!important;
+  box-shadow:none!important;
+}
+.v1_645{display:none!important}
+.v1_664{
+  position:absolute!important;
+  left:0!important;
+  top:0!important;
+  width:calc(100% - 104px)!important;
+  height:100%!important;
+  z-index:2!important;
+}
+.v1_654{
+  position:absolute!important;
+  left:auto!important;
+  right:8px!important;
+  top:8px!important;
+  width:96px!important;
+  height:131px!important;
+  min-height:131px!important;
+  margin:0!important;
+  border-radius:12px!important;
+  background:#482b69!important;
+  box-shadow:0 4px 12px #39204b28!important;
+  z-index:5!important;
+}
+.v1_655{top:20px!important;left:36px!important}
+.v1_657{left:0!important;top:58px!important;width:100%!important;text-align:center!important}
+.v1_658{left:0!important;top:94px!important;width:100%!important;text-align:center!important}
