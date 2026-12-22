@@ -5,10 +5,12 @@ const $=(s,r=document)=>r.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let state={};
 try{state=JSON.parse(localStorage.getItem(KEY)||'{}')}catch{}
-const defaults={xp:560,coins:2840,level:12,selectedDate:new Date().toISOString().slice(0,10),days:{},diary:{},ideas:[],goals:[],notes:{},inventory:[],equipped:'',purchases:[]};
+const defaults={xp:560,coins:2840,level:12,selectedDate:new Date().toISOString().slice(0,10),days:{},diary:{},ideas:[],goals:[],notes:{},inventory:[],equipped:'',purchases:[],rewards:[],selectedRewardId:null,rewardHistory:[]};
 state={...defaults,...state};
 const save=()=>localStorage.setItem(KEY,JSON.stringify(state));
 state.bank=Array.isArray(state.bank)?state.bank:[];
+state.rewards=Array.isArray(state.rewards)?state.rewards:[];
+state.rewardHistory=Array.isArray(state.rewardHistory)?state.rewardHistory:[];
 state.bankCategories=Array.isArray(state.bankCategories)?state.bankCategories:['Повседневное','Учёба','Здоровье','Творчество','Отдых'];
 if(state.goals?.length){state.goals.forEach(g=>state.bank.push({id:'migrated-'+Date.now()+'-'+Math.random(),text:g.text,category:'Повседневное',xp:10}));state.goals=[];save();}
 const dateObj=k=>{const [y,m,d]=k.split('-').map(Number);return new Date(y,m-1,d)};
@@ -17,14 +19,27 @@ const fmt=(k,o={day:'numeric',month:'long',year:'numeric'})=>new Intl.DateTimeFo
 const tasks=()=>state.days[state.selectedDate]||(state.days[state.selectedDate]=[]);
 const catalog=[{id:'bow',name:'Бантик',price:120,icon:'🎀',kind:'Аксессуар'},{id:'hood',name:'Мягкое худи',price:260,icon:'🧥',kind:'Одежда'},{id:'star',name:'Звёздная заколка',price:180,icon:'⭐',kind:'Аксессуар'},{id:'socks',name:'Носочки с облаками',price:90,icon:'🧦',kind:'Одежда'},{id:'bag',name:'Сумочка-котик',price:340,icon:'🐱',kind:'Аксессуар'}];
 let route='home',weekOffset=0,monthOffset=0,diaryFlip=0;
-const nav=['Главная','Дневник','Банк дел','Развитие','Магазин','Гардероб'];
-const icons={'Главная':'⌂','Дневник':'▤','Банк дел':'▤','Развитие':'✧','Магазин':'♧','Гардероб':'♡','Идеи':'✎'};
+const nav=['Главная','Дневник','Банк дел','Достижения','Призы','Гардероб'];
+const icons={'Главная':'⌂','Дневник':'▤','Банк дел':'▤','Достижения':'✧','Призы':'🎁','Гардероб':'♡','Идеи':'✎'};
 const shell=document.createElement('main');shell.className='bk-app-pages';shell.hidden=true;document.body.append(shell);
 function toast(t){let n=$('.bk-page-toast');if(!n){n=document.createElement('div');n.className='bk-page-toast';document.body.append(n)}n.textContent=t;n.classList.add('show');clearTimeout(n._timer);n._timer=setTimeout(()=>n.classList.remove('show'),2100)}
 function go(name){route=name;shell.hidden=name==='home';document.body.classList.toggle('bk-pages-active',name!=='home');if(name==='home')return;render();}
 function header(){return '<header class="bp-top"><a class="bp-brand" href="#" data-home><span class="bp-brand-mark">♧</span><span><b>Bookavy</b><small>ЛУННАЯ ГЛАВА</small></span></a><div class="bp-top-right"><span class="bp-level">Уровень '+(state.level+Math.floor(state.xp/1000))+' · '+(state.xp%1000)+' XP</span><span class="bp-coins">✦ '+Number(state.coins).toLocaleString('ru-RU')+'</span></div></header>'}
 function navBar(){return '<nav class="bp-nav">'+nav.map(n=>'<button data-route="'+n+'" class="'+(route===n?'active':'')+'"><i>'+icons[n]+'</i>'+n+'</button>').join('')+'</nav>'}
 function layout(title,sub,content){shell.innerHTML=header()+'<section class="bp-heading"><div><p class="bp-eyebrow">ТВОЁ ПРОСТРАНСТВО</p><h1>'+title+'</h1><p>'+sub+'</p></div><span class="bp-sparkle">✧</span></section>'+content+navBar()}
+
+function syncHomeReward(){
+ const reward=(state.rewards||[]).find(x=>x.id===state.selectedRewardId);
+ const title=$('.v1_635'),sub=$('.v1_636'),amount=$('.v1_637'),pct=$('.v1_638'),fill=$('.v1_640'),left=$('.v1_641'),art=$('.v1_632'),label=$('.v1_634');
+ if(!title||!sub||!amount||!pct||!fill||!left||!art)return;
+ const balance=Math.max(0,Number(state.coins)||0);
+ if(!reward){if(label)label.textContent='Моя награда';title.textContent='Выбери свой приз';sub.textContent='Добавь желанную награду в разделе «Призы» и копи монеты.';amount.textContent=balance.toLocaleString('ru-RU')+' монет';pct.textContent='—';fill.style.width='0%';left.textContent='Приз ещё не выбран';art.textContent='🎁';art.style.display='grid';art.style.placeItems='center';art.style.fontSize='38px';return}
+ const price=Math.max(1,Number(reward.price)||1),progress=Math.min(100,Math.round(balance/price*100)),remaining=Math.max(0,price-balance);
+ if(label)label.textContent='Коплю на';title.textContent=reward.name;sub.textContent=reward.description||'Выполняй квесты, чтобы приблизить свою награду.';
+ amount.textContent=balance.toLocaleString('ru-RU')+' / '+price.toLocaleString('ru-RU')+' монет';pct.textContent=progress+'%';fill.style.width=progress+'%';left.textContent=remaining?'Осталось '+remaining.toLocaleString('ru-RU')+' монет':'Уже можно забрать приз!';
+ art.textContent=reward.icon||'🎁';art.style.display='grid';art.style.placeItems='center';art.style.fontSize='38px';
+}
+
 function empty(text){return '<div class="bp-empty"><span>✧</span><p>'+text+'</p></div>'}
 function questsPage(){
  const list=tasks(),open=list.filter(t=>!t.done),done=list.filter(t=>t.done),pct=list.length?Math.round(done.length/list.length*100):0;
@@ -44,10 +59,24 @@ function goalsPage(){
 function developmentPage(){
  const all=Object.values(state.days||{}).flat(),completed=all.filter(t=>t.done).length,days=Object.keys(state.days||{}).length;
  const achievements=[['Первый шаг','Выполнить первый квест',completed>=1],['Пять маленьких побед','Завершить 5 квестов',completed>=5],['Коллекционер идей','Сохранить 3 идеи',(state.ideas||[]).length>=3],['Первая запись','Заполнить страницу дневника',Object.values(state.diary||{}).some(x=>x.trim())]];
- layout('Развитие','Твой путь складывается из действий, которые ты уже совершила.', '<section class="bp-panel bp-level-card"><div><span class="bp-eyebrow">ТЕКУЩИЙ УРОВЕНЬ</span><strong class="bp-big-number">'+(state.level+Math.floor(state.xp/1000))+'</strong><p>'+(state.xp%1000)+' / 1000 XP до следующего уровня</p><div class="bp-progress"><span style="width:'+(state.xp%1000)/10+'%"></span></div></div><div class="bp-level-star">✧</div></section><section class="bp-stats-grid">'+[['Всего опыта',state.xp+' XP'],['Монеты',Number(state.coins).toLocaleString('ru-RU')+' ✦'],['Квестов выполнено',completed],['Дней с активностью',days]].map(x=>'<article class="bp-stat-card"><small>'+x[0]+'</small><b>'+x[1]+'</b></article>').join('')+'</section><section class="bp-panel"><h2>Коллекция достижений</h2><div class="bp-achievements">'+achievements.map(a=>'<article class="bp-achievement '+(a[2]?'unlocked':'')+'"><span>'+(a[2]?'✦':'◇')+'</span><div><b>'+a[0]+'</b><small>'+a[1]+'</small></div><i>'+(a[2]?'Получено':'Ещё впереди')+'</i></article>').join('')+'</div></section>');
+ layout('Достижения','Твой путь складывается из действий, которые ты уже совершила.', '<section class="bp-panel bp-level-card"><div><span class="bp-eyebrow">ТЕКУЩИЙ УРОВЕНЬ</span><strong class="bp-big-number">'+(state.level+Math.floor(state.xp/1000))+'</strong><p>'+(state.xp%1000)+' / 1000 XP до следующего уровня</p><div class="bp-progress"><span style="width:'+(state.xp%1000)/10+'%"></span></div></div><div class="bp-level-star">✧</div></section><section class="bp-stats-grid">'+[['Всего опыта',state.xp+' XP'],['Монеты',Number(state.coins).toLocaleString('ru-RU')+' ✦'],['Квестов выполнено',completed],['Дней с активностью',days]].map(x=>'<article class="bp-stat-card"><small>'+x[0]+'</small><b>'+x[1]+'</b></article>').join('')+'</section><section class="bp-panel"><h2>Коллекция достижений</h2><div class="bp-achievements">'+achievements.map(a=>'<article class="bp-achievement '+(a[2]?'unlocked':'')+'"><span>'+(a[2]?'✦':'◇')+'</span><div><b>'+a[0]+'</b><small>'+a[1]+'</small></div><i>'+(a[2]?'Получено':'Ещё впереди')+'</i></article>').join('')+'</div></section>');
 }
+
 function shopPage(){
- layout('Магазин','Небольшие приятности для Луны. Покупки сохраняются в твоём гардеробе.', '<section class="bp-shop-balance">ТВОИ МОНЕТЫ <b>✦ '+Number(state.coins).toLocaleString('ru-RU')+'</b></section><section class="bp-shop-grid">'+catalog.map(item=>{const owned=(state.inventory||[]).includes(item.id);return '<article class="bp-product"><div class="bp-product-art">'+item.icon+'</div><small>'+item.kind+'</small><h2>'+item.name+'</h2><p>Маленькая деталь для нового образа.</p><button class="'+(owned?'bp-owned':'bp-primary')+'" data-buy="'+item.id+'">'+(owned?'✓ Уже в гардеробе':item.price+' ✦ · Купить')+'</button></article>'}).join('')+'</section>');
+ const rewards=state.rewards||[],selected=state.selectedRewardId;
+ layout('Призы','Создавай собственные награды за свои маленькие и большие победы. Выбирай, на что копить монеты.',
+ '<section class="bp-shop-balance"><span>ТВОИ МОНЕТЫ</span><b>✦ '+Number(state.coins).toLocaleString('ru-RU')+'</b></section>'+
+ '<section class="bp-panel bp-reward-create"><div class="bp-section-head"><h2>Добавить свой приз</h2><span class="bp-count">Твоя награда</span></div>'+
+ '<div class="bp-reward-form"><input id="bp-reward-name" maxlength="70" placeholder="Например: поход в кино, новая книга...">'+
+ '<input id="bp-reward-price" type="number" min="1" max="1000000" placeholder="Сколько монет?" inputmode="numeric">'+
+ '<input id="bp-reward-icon" maxlength="4" placeholder="🎁" aria-label="Эмодзи для приза">'+
+ '<input id="bp-reward-description" maxlength="120" placeholder="Небольшое описание (необязательно)">'+
+ '<button class="bp-primary" data-reward-add>＋ Создать приз</button></div></section>'+
+ '<section class="bp-panel"><div class="bp-section-head"><h2>Мои призы</h2><span class="bp-count">'+rewards.length+'</span></div>'+
+ '<div class="bp-reward-grid">'+(rewards.map(r=>'<article class="bp-reward-card '+(selected===r.id?'is-selected':'')+'"><div class="bp-reward-icon">'+esc(r.icon||'🎁')+'</div><div class="bp-reward-info"><h3>'+esc(r.name)+'</h3><p>'+esc(r.description||'Твоя личная награда')+'</p><b>✦ '+Number(r.price).toLocaleString('ru-RU')+' монет</b></div>'+
+ (selected===r.id?'<span class="bp-reward-selected">Выбрано для накопления</span>':'<button class="bp-primary" data-reward-select="'+esc(r.id)+'">Копить на этот приз</button>')+
+ '<button class="bp-reward-delete" data-reward-delete="'+esc(r.id)+'" aria-label="Удалить приз">×</button></article>').join('')||empty('Пока нет призов. Добавь то, чем захочется себя порадовать!'))+'</div></section>'+
+ (state.rewardHistory.length?'<section class="bp-panel"><h2>Полученные призы</h2><div class="bp-reward-history">'+state.rewardHistory.slice(0,8).map(r=>'<p>🎀 '+esc(r.name)+' <small>· '+fmt(r.date,{day:"numeric",month:"short"})+'</small></p>').join('')+'</div></section>':''));
 }
 function wardrobePage(){
  const owned=catalog.filter(x=>(state.inventory||[]).includes(x.id));
@@ -56,7 +85,7 @@ function wardrobePage(){
 function ideasPage(){
  layout('Идеи','Место для задумок, вдохновения и мыслей, к которым хочется вернуться.', '<section class="bp-panel"><div class="bp-goal-form"><input id="bp-new-idea" placeholder="Записать новую идею…"><button class="bp-primary" data-add-idea>Сохранить</button></div><div class="bp-idea-grid">'+((state.ideas||[]).map((x,i)=>'<article class="bp-idea-card"><span>✧</span><p>'+esc(x.text)+'</p><button data-idea-delete="'+i+'">Удалить</button></article>').join('')||empty('Пока ни одной идеи. Пусть здесь будет безопасное место для любых черновиков.'))+'</div></section>');
 }
-function render(){if(route==='Квесты'){go('home');return}else if(route==='Дневник')diaryPage();else if(route==='Банк дел')goalsPage();else if(route==='Развитие')developmentPage();else if(route==='Магазин')shopPage();else if(route==='Гардероб')wardrobePage();else if(route==='Идеи')ideasPage();}
+function render(){if(route==='Квесты'){go('home');return}else if(route==='Дневник')diaryPage();else if(route==='Банк дел')goalsPage();else if(route==='Достижения')developmentPage();else if(route==='Призы')shopPage();else if(route==='Гардероб')wardrobePage();else if(route==='Идеи')ideasPage();}
 shell.addEventListener('click',e=>{
  const diaryNote=e.target.closest('[data-diary-note]');if(diaryNote&&!e.target.closest('button')){const was=diaryNote.classList.contains('expanded');shell.querySelectorAll('.bp-diary-note.expanded').forEach(n=>n.classList.remove('expanded'));if(!was)diaryNote.classList.add('expanded');return}
  const b=e.target.closest('button,a');if(!b)return;
@@ -83,7 +112,16 @@ shell.addEventListener('click',e=>{
  if(b.dataset.bankToDay){const item=state.bank.find(x=>x.id===b.dataset.bankToDay);if(item){tasks().push({id:'quest-'+Date.now(),title:item.text,xp:item.xp||10,done:false});state.bank=state.bank.filter(x=>x.id!==item.id);save();render();toast('Дело добавлено в квесты дня')}return}
  if(b.dataset.bankDelete){state.bank=state.bank.filter(x=>x.id!==b.dataset.bankDelete);save();render();return}
  
- if(b.dataset.buy){const item=catalog.find(x=>x.id===b.dataset.buy);if(item&&!state.inventory.includes(item.id)){if(state.coins<item.price){toast('Пока не хватает монет');return}state.coins-=item.price;state.inventory.push(item.id);save();render();toast('Предмет добавлен в гардероб')}return}
+ 
+ if(b.hasAttribute('data-reward-add')){
+  const name=$('#bp-reward-name'),price=$('#bp-reward-price'),icon=$('#bp-reward-icon'),desc=$('#bp-reward-description'),cost=Math.round(Number(price.value));
+  if(!name.value.trim()||!Number.isFinite(cost)||cost<1){toast('Укажи название приза и стоимость от 1 монеты');return}
+  state.rewards.unshift({id:'reward-'+Date.now(),name:name.value.trim(),price:cost,icon:icon.value.trim()||'🎁',description:desc.value.trim()});
+  save();render();toast('Твой приз добавлен!');return
+ }
+ if(b.dataset.rewardSelect){state.selectedRewardId=b.dataset.rewardSelect;save();render();syncHomeReward();toast('Теперь копим на этот приз!');return}
+ if(b.dataset.rewardDelete){if(confirm('Удалить этот приз?')){state.rewards=state.rewards.filter(x=>x.id!==b.dataset.rewardDelete);if(state.selectedRewardId===b.dataset.rewardDelete)state.selectedRewardId=null;save();render();syncHomeReward()}return}
+ if(b.dataset.buy){return}
  if(b.dataset.equip){state.equipped=b.dataset.equip;save();render();toast('Образ обновлён');return}
  if(b.hasAttribute('data-add-idea')){const i=$('#bp-new-idea');if(i.value.trim()){state.ideas.unshift({id:Date.now(),text:i.value.trim()});save();render()}return}
  if(b.dataset.ideaDelete!==undefined){state.ideas.splice(Number(b.dataset.ideaDelete),1);save();render();return}
@@ -98,7 +136,8 @@ shell.addEventListener('input',e=>{
  const host=$('.bp-bank-list');
  if(host)host.innerHTML=list.map(t=>'<article class="bp-bank-item"><div><b>'+esc(t.text)+'</b><small>'+esc(t.category||'Без категории')+' · '+Number(t.xp||0)+' XP</small></div><button class="bp-primary" data-bank-to-day="'+esc(t.id)+'">＋ В квесты</button><button class="bp-icon-btn" data-bank-delete="'+esc(t.id)+'">×</button></article>').join('')||empty('Ничего не найдено.');
 });
-document.addEventListener('click',e=>{const item=e.target.closest('.v1_746 > div');if(!item)return;const label=item.querySelector('span')?.textContent?.trim();if(!label)return;e.preventDefault();e.stopImmediatePropagation();go(label) },true);
+document.addEventListener('click',e=>{if(e.target.closest('.v1_642,.v1_617')){e.preventDefault();e.stopImmediatePropagation();go('Призы');return}const item=e.target.closest('.v1_746 > div');if(!item)return;const label=item.querySelector('span')?.textContent?.trim();if(!label)return;e.preventDefault();e.stopImmediatePropagation();go(label) },true);
 document.addEventListener('keydown',e=>{const item=e.target.closest?.('.v1_746 > div');if(item&&(e.key==='Enter'||e.key===' ')){e.preventDefault();e.stopImmediatePropagation();const label=item.querySelector('span')?.textContent?.trim();if(label)go(label==='Главная'?'home':label)}},true);
 document.addEventListener('click',e=>{if(e.target.closest('.v1_738')){e.preventDefault();e.stopImmediatePropagation();go('Гардероб')}},true);
+syncHomeReward();
 })();
