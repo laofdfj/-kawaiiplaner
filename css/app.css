@@ -1001,7 +1001,8 @@ body{background:radial-gradient(ellipse at 12% 8%,#fff0f8 0,transparent 32%),rad
  /* The purple book frame is the v1_644 background artwork; tint that layer as well as its inner cover and tab. */
  .v1_644{
   background-color:var(--diary-cover,#64418d)!important;
-  background-blend-mode:multiply!important;
+  background-blend-mode:color!important;
+  overflow:visible!important;
  }
  .v1_645{background:var(--diary-cover,#64418d)!important}
  .v1_654{background:var(--diary-cover,#64418d)!important}
@@ -1021,7 +1022,7 @@ body{background:radial-gradient(ellipse at 12% 8%,#fff0f8 0,transparent 32%),rad
   color:#a16b88!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important;
  }
  /* Increase the character while keeping the full illustration in frame. */
- .v1_721{left:63.5%!important;width:27%!important}
+ .v1_721{left:63.5%!important;width:27%!important;overflow:visible!important}
  .v1_727{width:min(27vw,420px)!important;height:min(54vh,470px)!important;top:100px!important}
  /* Wardrobe pencil moves to the character's outer side, away from the feet and silhouette. */
  .v1_738{
