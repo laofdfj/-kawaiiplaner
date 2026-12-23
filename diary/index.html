@@ -143,20 +143,29 @@
   return null;
  }
  function apply(){
-  // Move the diary heading and the open-book composition up together.
-  const heading=findText('Дневник Луны');
-  if(heading)lift(heading,.72,38,190);
+  // Remove only the two crossed-out footer captions, preserving the navigation.
+  const footerLeft=findText('BOOKAVY / ЛИЧНОЕ ПРОСТРАНСТВО');
+  if(footerLeft){
+   footerLeft.style.setProperty('display','none','important');
+   footerLeft.setAttribute('data-bookavy-removed-footer-brand','true');
+  }
+  const footerRight=findText('Одна запись за раз');
+  if(footerRight){
+   footerRight.style.setProperty('display','none','important');
+   footerRight.setAttribute('data-bookavy-removed-footer-note','true');
+  }
+  // Raise the full open-book composition while keeping its internal layout intact.
   const writingPage=document.querySelector('.v31_48');
   if(writingPage){
    for(let p=writingPage;p&&p!==document.body;p=p.parentElement){
     const r=p.getBoundingClientRect();
     if(r.width>=innerWidth*.55&&r.height>=420&&r.height<=innerHeight*1.15){
-     p.style.setProperty('transform','translateY(-78px)','important');
+     p.style.setProperty('transform','translateY(-112px)','important');
      break;
     }
    }
   }
-  // The bottom navigation is deliberately untouched.
+  // The bottom navigation and constructor remain in place.
  }
  let count=0;
  const timer=setInterval(()=>{apply();if(++count>30)clearInterval(timer)},250);
