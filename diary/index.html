@@ -18,6 +18,9 @@
   const decode=s=>Uint8Array.from(atob(s.trim()),c=>c.charCodeAt(0));
   const unzip=async s=>new Response(new Blob([decode(s)]).stream().pipeThrough(new DecompressionStream('gzip'))).text();
   let [page,css]=await Promise.all([unzip(html64),unzip(css64)]);
+  // Force the cleaned diary script to bypass a previously cached copy.
+  page=page.replace(/(src=["'][^"']*diary\\.js)(["'])/gi,'$1?v=20261223-empty-diary-spread1$2');
+
 
   page=page.replace(/<link\\b[^>]*href=["'][^"']*main\\.css[^"']*["'][^>]*>/gi,'');
 
