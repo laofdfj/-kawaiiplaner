@@ -1139,10 +1139,23 @@ body{background:radial-gradient(ellipse at 12% 8%,#fff0f8 0,transparent 32%),rad
 
 
 /* Remove the pencil control on the diary spine (keep the separate note-edit pencils). */
-.v1_661,
-.v1_661:before,
-.v1_661:after {
-  display: none !important;
-  visibility: hidden !important;
-  pointer-events: none !important;
+/* Removed incorrect hide rule: restore the upper pencil control. */
+
+
+/* Correct pencil selection on the diary spine:
+   restore the upper pencil control and remove only the lower pencil tile. */
+@media (min-width: 1101px) {
+  .v1_654 .v1_658,
+  .v1_654 .v1_658:before,
+  .v1_654 .v1_658:after {
+    display: none !important;
+    visibility: hidden !important;
+    pointer-events: none !important;
+  }
+  .v1_661,
+  .v1_661:before,
+  .v1_661:after {
+    visibility: visible !important;
+    pointer-events: auto !important;
+  }
 }
