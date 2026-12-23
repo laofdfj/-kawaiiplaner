@@ -18,15 +18,8 @@
   const decode=s=>Uint8Array.from(atob(s.trim()),c=>c.charCodeAt(0));
   const unzip=async s=>new Response(new Blob([decode(s)]).stream().pipeThrough(new DecompressionStream('gzip'))).text();
   let [page,css]=await Promise.all([unzip(html64),unzip(css64)]);
-
   page=page.replace(/<link\\b[^>]*href=["'][^"']*main\\.css[^"']*["'][^>]*>/gi,'');
-
-
-
-  page=page.replace(/<head([^>]*)>/i,'<head$1><base href="./"><style id="bookavy-figma-css">'+css.replace(/<\/style/gi,'<\\/style')+'</style>');
-
-
-
+  page=page.replace(/<head([^>]*)>/i,'<head$1><base href="./"><style id="bookavy-figma-css">'+css.replace(/<\\/style/gi,'<\\\\/style')+'</style>');
   document.open();document.write(page);document.close();
  }catch(e){
   document.body.innerHTML='<div style="font:16px Arial;padding:24px;color:#62334e">Не удалось открыть дневник. '+String(e.message||e)+'</div>';
@@ -34,7 +27,6 @@
  }
 })();
 </script>
-
 <script id="bookavy-constructor-position">
 (function(){
  function placeConstructor(){
@@ -70,55 +62,40 @@
 </script>
 <script id="bookavy-remove-extra-panels">
 (function(){
-  function findByText(test){
-    const walker=document.createTreeWalker(document.body,NodeFilter.SHOW_ELEMENT);
-    let node;
-    while(node=walker.nextNode()){
-      if(node.children.length>2)continue;
-      const t=(node.textContent||'').replace(/\\s+/g,' ').trim();
-      if(test(t,node))return node;
-    }
-    return null;
+ function apply(){
+  // Remove only the diary page heading panel that duplicates the app/page identity.
+  const heading=[...document.querySelectorAll('h1,h2,h3,h4,div,span,p')]
+   .find(el=>el.children.length<3 && el.textContent.trim()==='Дневник Луны');
+  if(heading){
+   let panel=heading;
+   while(panel&&panel!==document.body){
+    const r=panel.getBoundingClientRect();
+    if(r.width>=innerWidth*.72&&r.height>=35&&r.height<=190)break;
+    panel=panel.parentElement;
+   }
+   if(panel&&panel!==document.body)panel.style.setProperty('display','none','important');
   }
-  function nearestWide(node,minH,maxH){
-    for(let el=node;el&&el!==document.body;el=el.parentElement){
-      const r=el.getBoundingClientRect();
-      if(r.width>=innerWidth*.72&&r.height>=minH&&r.height<=maxH)return el;
-    }
-    return null;
+  // Remove the full-width pager tray below the book, including its counter/arrows.
+  const counter=[...document.querySelectorAll('h1,h2,h3,h4,div,span,p')]
+   .find(el=>el.children.length<3 && /^Запись\\s+\\d+\\s+из\\s+\\d+/.test(el.textContent.replace(/\\s+/g,' ').trim()));
+  if(counter){
+   let tray=counter;
+   while(tray&&tray!==document.body){
+    const r=tray.getBoundingClientRect();
+    if(r.width>=innerWidth*.72&&r.height>=25&&r.height<=150)break;
+    tray=tray.parentElement;
+   }
+   if(tray&&tray!==document.body)tray.style.setProperty('display','none','important');
   }
-  function apply(){
-    // Remove the original Figma top status bar (Bookavy logo, XP and coins).
-    const brand=findByText(t=>t==='Bookavy');
-    const top=brand&&nearestWide(brand,35,125);
-    if(top){
-      top.style.setProperty('display','none','important');
-      top.setAttribute('data-bookavy-removed-topbar','true');
-    }
-    // Keep the page counter and arrows, but remove their full-width tray
-    // and lift the controls clear of the fixed bottom navigation.
-    const counter=findByText(t=>/^Запись\\s+\\d+\\s+из\\s+\\d+/.test(t));
-    const pager=counter&&nearestWide(counter,25,130);
-    if(pager){
-      pager.style.setProperty('background','transparent','important');
-      pager.style.setProperty('background-color','transparent','important');
-      pager.style.setProperty('border','0','important');
-      pager.style.setProperty('box-shadow','none','important');
-      pager.style.setProperty('backdrop-filter','none','important');
-      pager.style.setProperty('transform','translateY(-78px)','important');
-      pager.style.setProperty('z-index','3','important');
-      pager.setAttribute('data-bookavy-clean-pager','true');
-    }
-  }
-  let tries=0;
-  const timer=setInterval(()=>{apply();if(++tries>=36)clearInterval(timer)},250);
-  window.addEventListener('resize',apply);
-  const observer=new MutationObserver(apply);
-  observer.observe(document.documentElement,{childList:true,subtree:true});
-  setTimeout(()=>observer.disconnect(),10000);
+ }
+ let tries=0;
+ const timer=setInterval(()=>{apply();if(++tries>=36)clearInterval(timer)},250);
+ window.addEventListener('resize',apply);
+ const observer=new MutationObserver(apply);
+ observer.observe(document.documentElement,{childList:true,subtree:true});
+ setTimeout(()=>observer.disconnect(),10000);
 })();
 </script>
-
 <script id="bookavy-raise-diary-content">
 (function(){
  function findText(value){
@@ -141,9 +118,7 @@
   return null;
  }
  function apply(){
-  // Move the diary heading and the open-book composition up together.
-  const heading=findText('Дневник Луны');
-  if(heading)lift(heading,.72,38,190);
+  // The removed heading no longer needs a vertical offset.
   const writingPage=document.querySelector('.v31_48');
   if(writingPage){
    for(let p=writingPage;p&&p!==document.body;p=p.parentElement){
