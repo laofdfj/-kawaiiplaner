@@ -25,32 +25,7 @@
 
   page=page.replace(/<head([^>]*)>/i,'<head$1><base href="./"><style id="bookavy-figma-css">'+css.replace(/<\/style/gi,'<\\/style')+'</style>');
 
-  page=page.replace(/<\\/body>/i,`
-  <script id="bookavy-remove-extra-bars">
-  (function(){
-    function hideTarget(selector, test){
-      const target=document.querySelector(selector); if(!target)return false;
-      let node=target, candidates=[];
-      for(let i=0;i<7 && node && node!==document.body;i++,node=node.parentElement){
-        const r=node.getBoundingClientRect();
-        if(test(node,r)) candidates.push(node);
-      }
-      if(!candidates.length)return false;
-      candidates.sort((a,b)=>a.getBoundingClientRect().width*a.getBoundingClientRect().height-b.getBoundingClientRect().width*b.getBoundingClientRect().height);
-      candidates[0].style.setProperty('display','none','important');
-      return true;
-    }
-    function clean(){
-      // Remove only the wide title/action banner at the top.
-      hideTarget('.v31_18',(el,r)=>r.width>innerWidth*.7 && r.height>=55 && r.height<=190 && el.innerText.includes('Дневник Луны') && el.querySelector('.v31_18'));
-      // Remove only the narrow record/page counter strip below the book.
-      hideTarget('.v31_246',(el,r)=>r.width>innerWidth*.7 && r.height>=28 && r.height<=100 && /Запись\\s+\\d+\\s+из/.test(el.innerText));
-    }
-    let n=0;const t=setInterval(()=>{clean();if(++n>40)clearInterval(t)},250);
-    new MutationObserver(clean).observe(document.documentElement,{childList:true,subtree:true});
-    addEventListener('resize',clean);
-  })();
-  <\\/script></body>`);
+
 
   document.open();document.write(page);document.close();
  }catch(e){
