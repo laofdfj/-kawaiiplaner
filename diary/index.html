@@ -75,7 +75,7 @@
     let node;
     while(node=walker.nextNode()){
       if(node.children.length>2)continue;
-      const t=(node.textContent||'').replace(/\\s+/g,' ').trim();
+      const t=(node.textContent||'').replace(/\s+/g,' ').trim();
       if(test(t,node))return node;
     }
     return null;
