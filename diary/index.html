@@ -42,7 +42,7 @@
   let el;
   while((el=walker.nextNode())){
    if(el.children.length>2)continue;
-   if((el.textContent||'').replace(/\\s+/g,' ').trim()!=='Bookavy')continue;
+   if((el.textContent||'').replace(/\s+/g,' ').trim()!=='Bookavy')continue;
    for(let p=el;p&&p!==document.body;p=p.parentElement){
     const r=p.getBoundingClientRect();
     if(r.top<180&&r.width>=innerWidth*.65&&r.height>=35&&r.height<=150){
