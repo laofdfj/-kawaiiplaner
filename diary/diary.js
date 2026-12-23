@@ -53,6 +53,75 @@ const constructorObserver=new MutationObserver(removeTextBlockOption);
 constructorObserver.observe(document.documentElement,{childList:true,subtree:true});
 setTimeout(()=>constructorObserver.disconnect(),15000);
 
+/* Remove the empty default writing block; the user builds the spread from the constructor. */
+const emptyTextBlockStyle=document.createElement('style');
+emptyTextBlockStyle.id='bookavy-remove-empty-text-area';
+emptyTextBlockStyle.textContent=[
+ '.v31_48{display:none!important}',
+ '.v31_48[contenteditable="true"]{display:none!important}'
+].join('');
+(document.head||document.documentElement).append(emptyTextBlockStyle);
+if(body){body.contentEditable='false';body.setAttribute('aria-hidden','true');}
+
+/* The exported page uses custom square SVG/div controls, not native checkbox inputs.
+   Turn those controls into emoji while preserving their original click targets. */
+function findPanelByHeading(label){
+ const all=[...document.querySelectorAll('h1,h2,h3,h4,div,section,aside')];
+ const heading=all.find(el=>el.children.length<3&&(el.textContent||'').trim()===label);
+ if(!heading)return null;
+ let node=heading;
+ while(node&&node!==document.body){
+  const r=node.getBoundingClientRect();
+  if(r.width>240&&r.height>260)return node;
+  node=node.parentElement;
+ }
+ return heading.parentElement;
+}
+function emojiSquareControls(){
+ const roots=[findPanelByHeading('Конструктор'),findPanelByHeading('Записи')].filter(Boolean);
+ roots.forEach(root=>{
+  root.querySelectorAll('svg,div,span,i,label,button').forEach(el=>{
+   if(el.dataset.bookavyEmojiSquare==='1')return;
+   const r=el.getBoundingClientRect();
+   if(r.width<8||r.width>25||r.height<8||r.height>25||Math.abs(r.width-r.height)>4)return;
+   if(el.children.length&&el.tagName!=='SVG')return;
+   const style=getComputedStyle(el);
+   const pseudo=getComputedStyle(el,'::before');
+   const hasSquare=pseudo.content!=='none'&&pseudo.content!=='normal' ||
+    (style.borderStyle!=='none'&&parseFloat(style.borderWidth)>0) ||
+    (el.tagName==='SVG');
+   if(!hasSquare)return;
+   let target=el;
+   if(el.tagName==='SVG'){
+    target=el.parentElement;
+    if(!target||target.dataset.bookavyEmojiSquare==='1')return;
+    el.style.setProperty('display','none','important');
+   }
+   if(target.children.length&&target.tagName!=='BUTTON'&&target.tagName!=='LABEL')return;
+   target.dataset.bookavyEmojiSquare='1';
+   target.style.setProperty('display','inline-flex','important');
+   target.style.setProperty('align-items','center','important');
+   target.style.setProperty('justify-content','center','important');
+   target.style.setProperty('border','0','important');
+   target.style.setProperty('background','transparent','important');
+   target.style.setProperty('font-size','17px','important');
+   target.style.setProperty('line-height','1','important');
+   target.style.setProperty('min-width','20px','important');
+   target.style.setProperty('min-height','20px','important');
+   const marker=document.createElement('span');
+   marker.className='bookavy-emoji-checkbox';
+   marker.textContent=(target.getAttribute('aria-checked')==='true'||/checked|active|selected/i.test(target.className+' '+target.getAttribute('data-state')))?'😄':'😊';
+   marker.style.cssText='display:inline-block;font-size:17px;line-height:1;pointer-events:none';
+   target.append(marker);
+  });
+ });
+}
+emojiSquareControls();
+const emojiObserver=new MutationObserver(()=>emojiSquareControls());
+emojiObserver.observe(document.documentElement,{childList:true,subtree:true,attributes:true,attributeFilter:['class','aria-checked','data-state']});
+setTimeout(()=>emojiObserver.disconnect(),30000);
+
+
 function persist(){state.selectedDate=selected;localStorage.setItem(KEY,JSON.stringify(state));}
 function saveFields(){if(!body)return;state.diary[selected]=body.innerText.trim();state.diaryTitles[selected]=title?.innerText.trim()||'';state.diaryThoughts[selected]=thought?.innerText.trim()||'';state.diaryTomorrow[selected]=tomorrow?.innerText.trim()||'';state.diaryMood[selected]=mood?.innerText.trim()||'';persist();}
 function refresh(){
