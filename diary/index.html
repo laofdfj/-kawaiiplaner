@@ -67,4 +67,53 @@
  const timer=setInterval(()=>{attempts++;if(placeConstructor()||attempts>30)clearInterval(timer)},250);
  window.addEventListener('resize',placeConstructor);
 })();
-</script></body></html>
+</script>
+<script id="bookavy-remove-extra-panels">
+(function(){
+  function findTextNode(text){
+    return [...document.querySelectorAll('h1,h2,h3,h4,div,span,p,button')].find(el=>
+      el.children.length<3 && el.textContent.replace(/\\s+/g,' ').trim().startsWith(text)
+    );
+  }
+  function widePanel(node,minH,maxH){
+    let el=node;
+    while(el && el!==document.body){
+      const r=el.getBoundingClientRect();
+      if(r.width>window.innerWidth*.72 && r.height>=minH && r.height<=maxH) return el;
+      el=el.parentElement;
+    }
+    return null;
+  }
+  function clean(){
+    const heading=findTextNode('Дневник Луны');
+    const header=heading && widePanel(heading,45,155);
+    if(header){
+      header.classList.add('bk-clean-title-strip');
+      header.style.setProperty('background','transparent','important');
+      header.style.setProperty('background-color','transparent','important');
+      header.style.setProperty('border-color','transparent','important');
+      header.style.setProperty('box-shadow','none','important');
+      header.style.setProperty('backdrop-filter','none','important');
+    }
+    const counter=findTextNode('Запись 1 из');
+    const pager=counter && widePanel(counter,28,105);
+    if(pager){
+      pager.classList.add('bk-clean-page-strip');
+      pager.style.setProperty('background','transparent','important');
+      pager.style.setProperty('background-color','transparent','important');
+      pager.style.setProperty('border-color','transparent','important');
+      pager.style.setProperty('box-shadow','none','important');
+      pager.style.setProperty('backdrop-filter','none','important');
+      pager.style.setProperty('transform','translateY(-42px)','important');
+      pager.style.setProperty('z-index','2','important');
+    }
+  }
+  let tries=0;
+  const timer=setInterval(()=>{clean();if(++tries>=24)clearInterval(timer)},250);
+  window.addEventListener('resize',clean);
+  const observer=new MutationObserver(clean);
+  observer.observe(document.documentElement,{childList:true,subtree:true});
+  setTimeout(()=>observer.disconnect(),8000);
+})();
+</script>
+</body></html>
