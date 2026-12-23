@@ -95,24 +95,7 @@
       diaryHeader.style.setProperty('display','none','important');
       diaryHeader.setAttribute('data-bookavy-removed-diary-header','true');
     }
-    // Remove the diary page's original top status bar only (logo, level and coins).
-    // Find the visible Bookavy wordmark, then hide its compact, full-width header ancestor.
-    const brand=[...document.querySelectorAll('body *')].find(el=>
-      el.children.length===0 && /bookavy/i.test((el.textContent||'').trim())
-    );
-    let top=null;
-    for(let el=brand;el&&el!==document.body;el=el.parentElement){
-      const r=el.getBoundingClientRect();
-      const text=(el.textContent||'').replace(/\\s+/g,' ').toLowerCase();
-      if(r.width>=innerWidth*.70 && r.height>=30 && r.height<=180 &&
-         r.top<180 && text.includes('bookavy')){
-        top=el;break;
-      }
-    }
-    if(top){
-      top.style.setProperty('display','none','important');
-      top.setAttribute('data-bookavy-removed-topbar','true');
-    }
+    // Keep the original top area on the diary page (reward tile and date navigation).
     // Keep the page counter and arrows, but remove their full-width tray
     // and lift the controls clear of the fixed bottom navigation.
     const counter=findByText(t=>/^Запись\s+\d+\s+из\s+\d+/.test(t));
