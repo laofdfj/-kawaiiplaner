@@ -1935,52 +1935,6 @@ body {
   left: 6px;
   border: 1.100000023841858px solid rgba(255,243,223,1);
 }
-.v1_660 {
-  width: 52px;
-  height: 50px;
-  background: rgba(252,226,240,1);
-  opacity: 1;
-  position: absolute;
-  top: 211px;
-  left: 740px;
-  border-top-left-radius: 11px;
-  border-top-right-radius: 11px;
-  border-bottom-left-radius: 11px;
-  border-bottom-right-radius: 11px;
-  overflow: hidden;
-}
-.v1_661 {
-  width: 21px;
-  height: 21px;
-  background: rgba(255,255,255,1);
-  opacity: 1;
-  position: absolute;
-  top: 14px;
-  left: 15px;
-  overflow: hidden;
-}
-.v1_662 {
-  width: 12px;
-  height: 12px;
-  background: url("../images/v1_662.png");
-  opacity: 1;
-  position: absolute;
-  top: 3px;
-  left: 3px;
-  border: 1.443750023841858px solid rgba(123,49,91,1);
-}
-.v1_663 {
-  width: 102px;
-  color: rgba(255,243,223,1);
-  position: absolute;
-  top: 270px;
-  left: 715px;
-  font-family: Inter;
-  font-weight: Semi Bold;
-  font-size: 12px;
-  opacity: 1;
-  text-align: center;
-}
 .v1_664 {
   width: 710px;
   height: 523px;
@@ -3269,15 +3223,6 @@ body {
 .v1_746>div{position:relative!important;top:auto!important;left:auto!important;flex:1 1 0!important;width:auto!important;height:44px!important;min-width:0!important;border-radius:24px!important;background:transparent!important;display:flex!important;align-items:center!important;justify-content:center!important}
 .v1_746>div span{position:static!important;width:auto!important;text-align:center!important;font:700 13px Nunito!important;color:#79536a!important;white-space:nowrap}
 .v1_746>.v1_home{background:#f4cfe2!important}
-.v1_660 .v1_661,.v1_660 .v1_662{display:none!important}
-.v1_660{background:transparent!important;box-shadow:none!important;border:0!important}
-.v1_660:after{content:"✎";display:grid;place-items:center;width:52px;height:50px;border-radius:11px;background:#fce2f0;color:#7b315b;font:800 25px Nunito}
-
-/* Definitive sidebar cleanup: no moon/star tile, just the pencil action. */
-.v1_660{display:grid!important;place-items:center!important;background:transparent!important;border:0!important;box-shadow:none!important;overflow:visible!important}
-.v1_660:after{content:"✎"!important;display:grid!important;place-items:center!important;width:52px!important;height:50px!important;border-radius:11px!important;background:#fce2f0!important;color:#7b315b!important;font:800 27px/1 "Nunito",sans-serif!important}
-.v1_660 .v1_661,.v1_660 .v1_662{display:none!important}
-.v1_663{color:#fff3df!important}
 .v1_727{background:transparent!important;border:0!important;border-radius:0!important;box-shadow:none!important;overflow:visible!important}
 .v1_728{background-image:url("../images/chibi")!important;background-repeat:no-repeat!important;background-position:center bottom!important;background-size:contain!important;border:0!important;border-radius:0!important;box-shadow:none!important;overflow:visible!important}
 
