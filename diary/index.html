@@ -46,7 +46,7 @@
    'const observer=new MutationObserver(apply);observer.observe(document.documentElement,{childList:true,subtree:true});'+
    'setTimeout(()=>observer.disconnect(),12000);window.addEventListener("resize",apply);'+
    '})();</scr'+'ipt></body>';
-  page=page.replace(/<\\/body>/i,footerCleanup);
+  page=page.replace("</body>",footerCleanup);
   document.open();document.write(page);document.close();
  }catch(e){
   document.body.innerHTML='<div style="font:16px Arial;padding:24px;color:#62334e">Не удалось открыть дневник. '+String(e.message||e)+'</div>';
