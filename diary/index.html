@@ -27,25 +27,25 @@
 
 
 
-  const footerCleanup = '<script id="bookavy-remove-diary-footer">(function(){\n'+
-   'const norm=s=>String(s||"").replace(/\\s+/g," ").trim();\n'+
-   'function hideExact(test){\n'+
-   ' const els=[...document.querySelectorAll("body *")].filter(el=>test(norm(el.textContent)));\n'+
-   ' if(!els.length)return false;\n'+
-   ' els.sort((a,b)=>a.querySelectorAll("*").length-b.querySelectorAll("*").length);\n'+
-   ' const el=els[0];let target=el.closest("label");\n'+
-   ' if(!target){const p=el.parentElement;if(p&&p.querySelector(\'input[type="checkbox"],input[type="radio"]\'))target=p;}\n'+
-   ' (target||el).style.setProperty("display","none","important");\n'+
-   ' (target||el).setAttribute("data-bookavy-footer-removed","true");return true;\n'+
-   '}\n'+
-   'function apply(){\n'+
-   ' hideExact(t=>/^BOOKAVY\\\\s*\\\\/\\\\s*ЛИЧНОЕ\\\\s+ПРОСТРАНСТВО$/i.test(t));\n'+
-   ' hideExact(t=>/^Одна запись за раз$/i.test(t));\n'+
-   '}\n'+
-   'let n=0;const timer=setInterval(()=>{apply();if(++n>80)clearInterval(timer)},150);\n'+
-   'const observer=new MutationObserver(apply);observer.observe(document.documentElement,{childList:true,subtree:true});\n'+
-   'setTimeout(()=>observer.disconnect(),12000);window.addEventListener("resize",apply);\n'+
-   '})();<\\/script></body>';
+  const footerCleanup = '<script id="bookavy-remove-diary-footer">(function(){'+
+   'const norm=s=>String(s||"").replaceAll("\\n"," ").replaceAll("\\t"," ").trim().replaceAll("  "," ");'+
+   'function hideExact(test){'+
+   ' const els=[...document.querySelectorAll("body *")].filter(el=>test(norm(el.textContent)));'+
+   ' if(!els.length)return false;'+
+   ' els.sort((a,b)=>a.querySelectorAll("*").length-b.querySelectorAll("*").length);'+
+   ' const el=els[0];let target=el.closest("label");'+
+   ' if(!target){const p=el.parentElement;if(p&&p.querySelector(\'input[type="checkbox"],input[type="radio"]\'))target=p;}'+
+   ' (target||el).style.setProperty("display","none","important");'+
+   ' (target||el).setAttribute("data-bookavy-footer-removed","true");return true;'+
+   '}'+
+   'function apply(){'+
+   ' hideExact(t=>t.toLocaleUpperCase("ru-RU").replaceAll(" ","")==="BOOKAVY/ЛИЧНОЕПРОСТРАНСТВО");'+
+   ' hideExact(t=>t==="Одна запись за раз");'+
+   '}'+
+   'let n=0;const timer=setInterval(()=>{apply();if(++n>80)clearInterval(timer)},150);'+
+   'const observer=new MutationObserver(apply);observer.observe(document.documentElement,{childList:true,subtree:true});'+
+   'setTimeout(()=>observer.disconnect(),12000);window.addEventListener("resize",apply);'+
+   '})();</scr'+'ipt></body>';
   page=page.replace(/<\\/body>/i,footerCleanup);
   document.open();document.write(page);document.close();
  }catch(e){
