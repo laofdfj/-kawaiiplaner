@@ -1136,3 +1136,13 @@ body{background:radial-gradient(ellipse at 12% 8%,#fff0f8 0,transparent 32%),rad
     pointer-events: none !important;
   }
 }
+
+
+/* Remove the pencil control on the diary spine (keep the separate note-edit pencils). */
+.v1_661,
+.v1_661:before,
+.v1_661:after {
+  display: none !important;
+  visibility: hidden !important;
+  pointer-events: none !important;
+}
