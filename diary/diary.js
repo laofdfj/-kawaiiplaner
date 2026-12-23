@@ -1,0 +1,50 @@
+(()=>{
+'use strict';
+const KEY='bookavy-planner-v2';
+const $=s=>document.querySelector(s);
+const today=()=>{const d=new Date();return [d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-')};
+const parse=k=>{const [y,m,d]=k.split('-').map(Number);return new Date(y,m-1,d)};
+const key=d=>[d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-');
+const fmt=k=>new Intl.DateTimeFormat('ru-RU',{weekday:'long',day:'numeric',month:'long',year:'numeric'}).format(parse(k));
+let state={};try{state=JSON.parse(localStorage.getItem(KEY)||'{}')}catch{}
+state.diary=state.diary&&typeof state.diary==='object'?state.diary:{};
+state.diaryTitles=state.diaryTitles||{};
+state.diaryThoughts=state.diaryThoughts||{};
+state.diaryTomorrow=state.diaryTomorrow||{};
+state.diaryMood=state.diaryMood||{};
+state.diaryChecks=state.diaryChecks||{};
+let selected=state.selectedDate||today(),timer;
+const body=$('.v31_48'),title=$('.v31_38'),thought=$('.v31_53'),tomorrow=$('.v31_115'),mood=$('.v31_121');
+const safe=(v)=>String(v||'').replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+function persist(){state.selectedDate=selected;localStorage.setItem(KEY,JSON.stringify(state));}
+function saveFields(){if(!body)return;state.diary[selected]=body.innerText.trim();state.diaryTitles[selected]=title?.innerText.trim()||'';state.diaryThoughts[selected]=thought?.innerText.trim()||'';state.diaryTomorrow[selected]=tomorrow?.innerText.trim()||'';state.diaryMood[selected]=mood?.innerText.trim()||'';persist();}
+function refresh(){
+ const date=$('.v31_36');if(date)date.textContent=fmt(selected);
+ const value=state.diary[selected]||'';
+ if(body){body.textContent=value;body.contentEditable='true';body.setAttribute('role','textbox');body.setAttribute('aria-label','Текст записи');}
+ if(title){title.textContent=state.diaryTitles[selected]||'Маленькие радости';title.contentEditable='true';title.setAttribute('aria-label','Название записи');}
+ if(thought){thought.textContent=state.diaryThoughts[selected]||'Хороший день не обязательно должен быть особенным.';thought.contentEditable='true';}
+ if(tomorrow){tomorrow.textContent=state.diaryTomorrow[selected]||'Прогуляться до кофе и взять фотоаппарат.';tomorrow.contentEditable='true';}
+ if(mood){mood.textContent=state.diaryMood[selected]||'Спокойно';mood.contentEditable='true';}
+ const dates=Object.keys(state.diary).filter(k=>String(state.diary[k]||'').trim()).sort();
+ const n=Math.max(1,dates.indexOf(selected)+1);
+ const count=$('.v31_246');if(count)count.textContent='Запись '+n+' из '+Math.max(1,dates.length);
+ const p1=$('.v31_55');if(p1)p1.textContent=String(n*2-1).padStart(2,'0');
+ const p2=$('.v31_122');if(p2)p2.textContent=String(n*2).padStart(2,'0');
+ document.querySelectorAll('.v31_100,.v31_105').forEach((el,i)=>{const done=!!(state.diaryChecks[selected]||[])[i];el.classList.toggle('diary-checked',done);el.setAttribute('aria-label',done?'Выполнено':'Не выполнено')});
+}
+function changeDay(delta){saveFields();const d=parse(selected);d.setDate(d.getDate()+delta);selected=key(d);refresh();persist();}
+function route(label){const map={'Квесты':'home','Дневник':'Дневник','Цели':'Банк дел','Развитие':'Достижения','Магазин':'Призы','Гардероб':'Гардероб'};parent.postMessage({type:'bookavy-route',route:map[label]||'home'},location.origin);}
+document.addEventListener('input',e=>{if(e.target.matches('.v31_38,.v31_48,.v31_53,.v31_115,.v31_121')){clearTimeout(timer);timer=setTimeout(saveFields,250)}});
+document.addEventListener('click',e=>{
+ const nav=e.target.closest('.v29_11>div');if(nav){const label=nav.querySelector('span')?.textContent?.trim();if(label){e.preventDefault();route(label)}return}
+ const create=e.target.closest('.v31_18');if(create){saveFields();const t=today();if((state.diary[t]||'').trim()&&!confirm('На сегодня уже есть запись. Начать её заново?'))return;selected=t;state.diary[selected]='';state.diaryTitles[selected]='';state.diaryThoughts[selected]='';state.diaryTomorrow[selected]='';refresh();persist();body?.focus();return}
+ if(e.target.closest('.v31_240')){changeDay(-1);return}
+ if(e.target.closest('.v31_243')){changeDay(1);return}
+ const task=e.target.closest('.v31_100,.v31_105');if(task){const i=task.classList.contains('v31_100')?0:1;state.diaryChecks[selected]=state.diaryChecks[selected]||[];state.diaryChecks[selected][i]=!state.diaryChecks[selected][i];refresh();persist();return}
+ const addText=e.target.closest('.v31_156,.v31_164,.v31_172');if(addText){const label=addText.querySelector('span')?.textContent?.trim()||'Текст';const value=prompt(label==='Список'?'Добавить пункт списка':label==='Картинка'?'Подпись к картинке':'Добавить текст на страницу',label==='Список'?'Новое дело':'');if(value?.trim()&&body){body.focus();document.execCommand('insertText',false,(label==='Список'?'\n☐ ':'\n')+value.trim());saveFields()}return}
+ const entry=e.target.closest('.v31_217,.v31_224,.v31_229,.v31_234');if(entry){const map={v31_217:'2026-12-16',v31_224:'2026-12-15',v31_229:'2026-12-14',v31_234:'2026-12-12'};const cls=[...entry.classList].find(x=>map[x]);if(cls){saveFields();selected=map[cls];refresh();persist()}return}
+});
+window.addEventListener('storage',e=>{if(e.key===KEY){try{state=JSON.parse(e.newValue||'{}');state.diary=state.diary||{};state.diaryTitles=state.diaryTitles||{};refresh()}catch{}}});
+refresh();
+})();
