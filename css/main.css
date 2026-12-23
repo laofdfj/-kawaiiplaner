@@ -3568,34 +3568,30 @@ body {
 }
 
 
-/* Restore the interactive diary-cover pencil; remove the misplaced decorative and avatar pencils. */
+/* Restore the original small cover-colour pencil in the diary spine.
+   The app.js click handler is bound to .v1_658; keep its original hit target. */
 .v1_658{
   position:absolute!important;
-  top:145px!important;left:50%!important;
-  transform:translateX(-50%)!important;
-  width:52px!important;height:50px!important;
-  display:grid!important;place-items:center!important;
+  top:86px!important;left:40px!important;
+  width:16px!important;height:16px!important;
+  display:block!important;
+  transform:none!important;
   box-sizing:border-box!important;
-  border:1px solid #e8bfd5!important;border-radius:11px!important;
-  background:#fce2f0!important;
-  box-shadow:0 2px 6px #38204b25!important;
+  border:0!important;border-radius:0!important;
+  background:#fff!important;
+  overflow:hidden!important;
   z-index:120!important;cursor:pointer!important;
   pointer-events:auto!important;
 }
 .v1_659{
-  position:static!important;
-  width:auto!important;height:auto!important;
-  top:auto!important;left:auto!important;
-  border:0!important;background:none!important;
-  color:#7b315b!important;
-}
-.v1_659::after{
-  content:"✎"!important;
+  position:absolute!important;
+  top:4px!important;left:6px!important;
+  width:4px!important;height:8px!important;
   display:block!important;
-  color:#7b315b!important;
-  font:800 28px/1 "Nunito",sans-serif!important;
-}
-.v1_644::before,.v1_644::after,.v1_644:before,.v1_644:after{
-  content:none!important;display:none!important;
+  border:1.1px solid rgba(255,243,223,1)!important;
+  background-image:url("../images/v1_659.png")!important;
+  background-position:center!important;
+  background-size:contain!important;
+  background-repeat:no-repeat!important;
 }
 .v1_738,.v1_739,.v1_740{display:none!important}
