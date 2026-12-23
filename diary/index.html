@@ -50,7 +50,7 @@
   if(!panel)return false;
   const set=(name,value)=>panel.style.setProperty(name,value,'important');
   if(window.matchMedia('(min-width: 1000px)').matches){
-   set('position','fixed');set('top','22vh');set('right','6.3vw');set('left','auto');
+   set('position','fixed');set('top','19vh');set('right','6.3vw');set('left','auto');
    set('bottom','auto');set('width','min(365px, 25vw)');set('height','70vh');
    set('max-height','70vh');set('max-width','calc(100vw - 32px)');
    set('overflow-y','auto');set('overflow-x','hidden');set('z-index','10000');
@@ -116,6 +116,49 @@
   const observer=new MutationObserver(apply);
   observer.observe(document.documentElement,{childList:true,subtree:true});
   setTimeout(()=>observer.disconnect(),10000);
+})();
+</script>
+
+<script id="bookavy-raise-diary-content">
+(function(){
+ function findText(value){
+  const walker=document.createTreeWalker(document.body,NodeFilter.SHOW_ELEMENT);
+  let el;
+  while(el=walker.nextNode()){
+   if(el.children.length>2)continue;
+   if((el.textContent||'').replace(/\\s+/g,' ').trim()===value)return el;
+  }
+  return null;
+ }
+ function lift(el,minWidth,minHeight,maxHeight){
+  for(let p=el;p&&p!==document.body;p=p.parentElement){
+   const r=p.getBoundingClientRect();
+   if(r.width>=innerWidth*minWidth&&r.height>=minHeight&&r.height<=maxHeight){
+    p.style.setProperty('transform','translateY(-26px)','important');
+    return p;
+   }
+  }
+  return null;
+ }
+ function apply(){
+  // Move the diary heading and the open-book composition up together.
+  const heading=findText('Дневник Луны');
+  if(heading)lift(heading,.72,38,190);
+  const writingPage=document.querySelector('.v31_48');
+  if(writingPage){
+   for(let p=writingPage;p&&p!==document.body;p=p.parentElement){
+    const r=p.getBoundingClientRect();
+    if(r.width>=innerWidth*.55&&r.height>=420&&r.height<=innerHeight*1.15){
+     p.style.setProperty('transform','translateY(-26px)','important');
+     break;
+    }
+   }
+  }
+  // The bottom navigation is deliberately untouched.
+ }
+ let count=0;
+ const timer=setInterval(()=>{apply();if(++count>30)clearInterval(timer)},250);
+ window.addEventListener('resize',apply);
 })();
 </script>
 </body></html>
