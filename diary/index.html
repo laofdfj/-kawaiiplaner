@@ -23,7 +23,7 @@
 
 
 
-  page=page.replace(/<head([^>]*)>/i,'<head$1><base href="./"><style id="bookavy-figma-css">'+css.replace(/<\/style/gi,'<\\/style')+'</style><style id="bookavy-diary-only-layout">.v1_598{display:none!important}.v1_644{transform:translateY(-42px)!important;transform-origin:top left}</style>');
+  page=page.replace(/<head([^>]*)>/i,'<head$1><base href="./"><style id="bookavy-figma-css">'+css.replace(/<\/style/gi,'<\\/style')+'</style><style id="bookavy-diary-only-layout">/* Diary-only status bar is removed by the targeted script below. */</style>');
 
 
 
@@ -35,6 +35,33 @@
 })();
 </script>
 
+<script id="bookavy-hide-diary-status-bar">
+(function(){
+ function hideStatusBar(){
+  const walker=document.createTreeWalker(document.body,NodeFilter.SHOW_ELEMENT);
+  let el;
+  while((el=walker.nextNode())){
+   if(el.children.length>2)continue;
+   if((el.textContent||'').replace(/\\s+/g,' ').trim()!=='Bookavy')continue;
+   for(let p=el;p&&p!==document.body;p=p.parentElement){
+    const r=p.getBoundingClientRect();
+    if(r.top<180&&r.width>=innerWidth*.65&&r.height>=35&&r.height<=150){
+     p.style.setProperty('display','none','important');
+     p.setAttribute('data-bookavy-diary-status-hidden','true');
+     return true;
+    }
+   }
+  }
+  return false;
+ }
+ let n=0;
+ const timer=setInterval(()=>{if(hideStatusBar()||++n>40)clearInterval(timer)},200);
+ window.addEventListener('resize',hideStatusBar);
+ const observer=new MutationObserver(hideStatusBar);
+ observer.observe(document.documentElement,{childList:true,subtree:true});
+ setTimeout(()=>observer.disconnect(),10000);
+})();
+</script>
 <script id="bookavy-constructor-position">
 (function(){
  function placeConstructor(){
@@ -115,52 +142,5 @@
 })();
 </script>
 
-<script id="bookavy-raise-diary-content">
-(function(){
- function norm(el){return (el&&el.textContent||'').replace(/\\s+/g,' ').trim().toLowerCase();}
- function findText(match){
-  return [...document.querySelectorAll('body *')].find(el=>el.children.length<3&&match(norm(el)))||null;
- }
- function hide(el,attr){
-  if(!el)return;
-  el.style.setProperty('display','none','important');
-  el.style.setProperty('visibility','hidden','important');
-  el.setAttribute(attr,'true');
- }
- function apply(){
-  // Remove the crossed-out footer branding.
-  const brand=findText(t=>t.includes('bookavy')&&t.includes('личное пространство'));
-  hide(brand,'data-bookavy-removed-footer-brand');
-  // Remove the checkbox in the lower-right footer (the adjacent label may be visually empty).
-  const candidates=[...document.querySelectorAll('input[type="checkbox"],[role="checkbox"],label')];
-  for(const el of candidates){
-   const r=el.getBoundingClientRect();
-   if(r.width>=7&&r.width<=30&&r.height>=7&&r.height<=30&&r.top>innerHeight*.80&&r.left>innerWidth*.76){
-    hide(el,'data-bookavy-removed-footer-checkbox');
-    if(el.parentElement&&el.parentElement.getBoundingClientRect().width<220){
-     const p=el.parentElement;
-     if(p.getBoundingClientRect().top>innerHeight*.80)hide(p,'data-bookavy-removed-footer-checkbox-wrap');
-    }
-   }
-  }
-  // Lower the paper/page layers onto the cover; do not move the cover or constructor.
-  const writingPage=document.querySelector('.v31_48');
-  if(writingPage){
-   for(let p=writingPage;p&&p!==document.body;p=p.parentElement){
-    const r=p.getBoundingClientRect();
-    if(r.width>=innerWidth*.55&&r.height>=420&&r.height<=innerHeight*1.15){
-     p.style.setProperty('transform','translateY(70px)','important');
-     break;
-    }
-   }
-  }
- }
- let count=0;
- const timer=setInterval(()=>{apply();if(++count>40)clearInterval(timer)},250);
- window.addEventListener('resize',apply);
- const observer=new MutationObserver(apply);
- observer.observe(document.documentElement,{childList:true,subtree:true});
- setTimeout(()=>observer.disconnect(),12000);
-})();
-</script>
+
 </body></html>
