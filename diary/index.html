@@ -27,4 +27,37 @@
  }
 })();
 </script>
-</body></html>
+
+<script id="bookavy-constructor-position">
+(function(){
+ function placeConstructor(){
+  const nodes=[...document.querySelectorAll('h1,h2,h3,h4,div,span,p')];
+  const heading=nodes.find(el=>el.children.length<3 && el.textContent.trim()==='Конструктор');
+  if(!heading)return false;
+  let panel=null,el=heading;
+  while(el&&el!==document.body){
+   const b=el.getBoundingClientRect();
+   if(b.width>=270&&b.width<=430&&b.height>=500){panel=el;break}
+   el=el.parentElement;
+  }
+  if(!panel)return false;
+  const set=(name,value)=>panel.style.setProperty(name,value,'important');
+  if(window.matchMedia('(min-width: 1000px)').matches){
+   set('position','fixed');set('top','22vh');set('right','6.3vw');set('left','auto');
+   set('bottom','auto');set('width','min(365px, 25vw)');set('height','70vh');
+   set('max-height','70vh');set('max-width','calc(100vw - 32px)');
+   set('overflow-y','auto');set('overflow-x','hidden');set('z-index','10000');
+   set('transform','none');set('margin','0');set('box-sizing','border-box');
+  }else{
+   set('position','relative');set('top','auto');set('right','auto');set('left','auto');
+   set('bottom','auto');set('width','min(365px, calc(100vw - 28px))');
+   set('height','auto');set('max-height','62vh');set('overflow-y','auto');
+   set('z-index','10000');set('transform','none');set('margin','18px auto');
+  }
+  return true;
+ }
+ let attempts=0;
+ const timer=setInterval(()=>{attempts++;if(placeConstructor()||attempts>30)clearInterval(timer)},250);
+ window.addEventListener('resize',placeConstructor);
+})();
+</script></body></html>
