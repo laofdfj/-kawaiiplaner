@@ -1211,3 +1211,26 @@ body{background:radial-gradient(ellipse at 12% 8%,#fff0f8 0,transparent 32%),rad
     pointer-events:none!important;
   }
 }
+
+
+/* FINAL OVERRIDE: hide only the lower pencil tile on the HOME diary spine.
+   The colour-picker control is .v1_658 and must remain visible/clickable. */
+@media (min-width:1101px) {
+  .v1_654 > .v1_660,
+  .v1_654 > .v1_660:before,
+  .v1_654 > .v1_660:after,
+  .v1_654 > .v1_660 *,
+  .v1_654 > .v1_660 *:before,
+  .v1_654 > .v1_660 *:after {
+    display:none!important;
+    visibility:hidden!important;
+    opacity:0!important;
+    pointer-events:none!important;
+  }
+  .v1_654 > .v1_658 {
+    display:grid!important;
+    visibility:visible!important;
+    opacity:1!important;
+    pointer-events:auto!important;
+  }
+}
