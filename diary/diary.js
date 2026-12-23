@@ -53,15 +53,53 @@ const constructorObserver=new MutationObserver(removeTextBlockOption);
 constructorObserver.observe(document.documentElement,{childList:true,subtree:true});
 setTimeout(()=>constructorObserver.disconnect(),15000);
 
-/* Remove the empty default writing block; the user builds the spread from the constructor. */
+/* Compact the constructor after removing the Text option: eliminate its reserved blank row. */
+function compactConstructor(){
+ const root=findPanelByHeading('Конструктор');
+ if(!root)return;
+ const findCard=(label,minHeight,maxHeight)=>{
+  const candidates=[...root.querySelectorAll('*')].filter(el=>{
+   if(el.children.length>5)return false;
+   const t=(el.textContent||'').replace(/\\s+/g,' ').trim();
+   if(!t.includes(label))return false;
+   const r=el.getBoundingClientRect();
+   return r.width>180&&r.height>=minHeight&&r.height<=maxHeight;
+  }).sort((x,y)=>x.getBoundingClientRect().height-y.getBoundingClientRect().height);
+  return candidates[0]||null;
+ };
+ const list=findCard('Список',34,130);
+ const image=findCard('Картинка',34,130);
+ const records=findCard('Записи',120,280);
+ [list,image,records].forEach(el=>{
+  if(!el||el.dataset.bookavyCompacted==='1')return;
+  el.dataset.bookavyCompacted='1';
+  el.style.setProperty('transform','translateY(-72px)','important');
+  el.style.setProperty('position','relative','important');
+  el.style.setProperty('z-index','1','important');
+ });
+}
+const compactObserver=new MutationObserver(compactConstructor);
+compactObserver.observe(document.documentElement,{childList:true,subtree:true});
+let compactTries=0;
+const compactTimer=setInterval(()=>{compactConstructor();if(++compactTries>30)clearInterval(compactTimer)},250);
+setTimeout(()=>compactObserver.disconnect(),12000);
+
+/* Remove the empty ruled text block from the diary spread completely.
+   The diary canvas stays available for user-added list and image blocks. */
 const emptyTextBlockStyle=document.createElement('style');
-emptyTextBlockStyle.id='bookavy-remove-empty-text-area';
+emptyTextBlockStyle.id='bookavy-remove-empty-text-area-v2';
 emptyTextBlockStyle.textContent=[
- '.v31_48{display:none!important}',
- '.v31_48[contenteditable="true"]{display:none!important}'
+ '.v31_48,.v31_48[contenteditable="true"]{display:none!important;visibility:hidden!important}',
+ '.v31_48 *{display:none!important}',
+ '[data-bookavy-empty-writing-area="true"]{display:none!important}'
 ].join('');
 (document.head||document.documentElement).append(emptyTextBlockStyle);
-if(body){body.contentEditable='false';body.setAttribute('aria-hidden','true');}
+if(body){
+ body.style.setProperty('display','none','important');
+ body.contentEditable='false';
+ body.setAttribute('aria-hidden','true');
+ body.setAttribute('data-bookavy-empty-writing-area','true');
+}
 
 /* The exported page uses custom square SVG/div controls, not native checkbox inputs.
    Turn those controls into emoji while preserving their original click targets. */
