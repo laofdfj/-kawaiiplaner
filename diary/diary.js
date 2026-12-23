@@ -22,10 +22,10 @@ function refresh(){
  const date=$('.v31_36');if(date)date.textContent=fmt(selected);
  const value=state.diary[selected]||'';
  if(body){body.textContent=value;body.contentEditable='true';body.setAttribute('role','textbox');body.setAttribute('aria-label','Текст записи');}
- if(title){title.textContent=state.diaryTitles[selected]||'Маленькие радости';title.contentEditable='true';title.setAttribute('aria-label','Название записи');}
- if(thought){thought.textContent=state.diaryThoughts[selected]||'Хороший день не обязательно должен быть особенным.';thought.contentEditable='true';}
- if(tomorrow){tomorrow.textContent=state.diaryTomorrow[selected]||'Прогуляться до кофе и взять фотоаппарат.';tomorrow.contentEditable='true';}
- if(mood){mood.textContent=state.diaryMood[selected]||'Спокойно';mood.contentEditable='true';}
+ if(title){title.textContent=state.diaryTitles[selected]||'';title.contentEditable='true';title.setAttribute('aria-label','Название записи');}
+ if(thought){thought.textContent=state.diaryThoughts[selected]||'';thought.contentEditable='true';}
+ if(tomorrow){tomorrow.textContent=state.diaryTomorrow[selected]||'';tomorrow.contentEditable='true';}
+ if(mood){mood.textContent=state.diaryMood[selected]||'';mood.contentEditable='true';}
  const dates=Object.keys(state.diary).filter(k=>String(state.diary[k]||'').trim()).sort();
  const n=Math.max(1,dates.indexOf(selected)+1);
  const count=$('.v31_246');if(count)count.textContent='Запись '+n+' из '+Math.max(1,dates.length);
