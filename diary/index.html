@@ -50,7 +50,7 @@
   if(!panel)return false;
   const set=(name,value)=>panel.style.setProperty(name,value,'important');
   if(window.matchMedia('(min-width: 1000px)').matches){
-   set('position','fixed');set('top','19vh');set('right','6.3vw');set('left','auto');
+   set('position','fixed');set('top','16vh');set('right','6.3vw');set('left','auto');
    set('bottom','auto');set('width','min(365px, 25vw)');set('height','70vh');
    set('max-height','70vh');set('max-width','calc(100vw - 32px)');
    set('overflow-y','auto');set('overflow-x','hidden');set('z-index','10000');
@@ -105,7 +105,7 @@
       pager.style.setProperty('border','0','important');
       pager.style.setProperty('box-shadow','none','important');
       pager.style.setProperty('backdrop-filter','none','important');
-      pager.style.setProperty('transform','translateY(-48px)','important');
+      pager.style.setProperty('transform','translateY(-78px)','important');
       pager.style.setProperty('z-index','3','important');
       pager.setAttribute('data-bookavy-clean-pager','true');
     }
@@ -134,7 +134,7 @@
   for(let p=el;p&&p!==document.body;p=p.parentElement){
    const r=p.getBoundingClientRect();
    if(r.width>=innerWidth*minWidth&&r.height>=minHeight&&r.height<=maxHeight){
-    p.style.setProperty('transform','translateY(-26px)','important');
+    p.style.setProperty('transform','translateY(-56px)','important');
     return p;
    }
   }
