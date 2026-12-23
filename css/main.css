@@ -3309,8 +3309,6 @@ body {
 }
 .v1_738{z-index:5!important}
 
-/* Remove the obsolete cover/moon control entirely. */
-.v1_660,.v1_663{display:none!important}
 /* Make the chibi larger while keeping it free of any panel or frame. */
 .v1_721{overflow:visible!important;background:transparent!important;border:0!important;border-radius:0!important;box-shadow:none!important}
 .v1_727{width:390px!important;height:510px!important;top:82px!important;left:25px!important;background:transparent!important;border:0!important;border-radius:0!important;box-shadow:none!important;overflow:visible!important}
@@ -3321,47 +3319,11 @@ body {
 .v1_739:after{content:"✎";font-size:27px!important;font-weight:800!important;line-height:1}
 .v1_740{display:none!important}
 
-/* Final cleanup: the moon/star were baked into the sidebar's exported background image,
-   not present as live HTML nodes. Cover that exact artwork and draw the pencil there. */
-.v1_644:after{
- content:"✎"!important;
- position:absolute!important;
- top:211px!important;left:740px!important;
- width:52px!important;height:50px!important;
- display:grid!important;place-items:center!important;
- border-radius:11px!important;
- background:#fce2f0!important;
- color:#7b315b!important;
- font:800 27px/1 "Nunito",sans-serif!important;
- z-index:50!important;
- box-shadow:0 2px 6px #38204b25!important;
-}
 /* Drop the chibi lower in the open workspace. */
 .v1_727{top:102px!important}
 .v1_728{top:24px!important}
 /* Pencil action below the character, not overlapping its feet. */
 .v1_738{top:548px!important;left:193px!important}
-
-/* Correct source of the moon + sparkle: exported nodes v1_650..v1_653.
-   Replace them with a pencil in the same position on the purple sidebar. */
-.v1_650,.v1_651,.v1_652,.v1_653{display:none!important;background:none!important}
-.v1_644::after{
- content:"✎"!important;
- position:absolute!important;
- top:358px!important;
- left:744px!important;
- width:52px!important;
- height:50px!important;
- display:grid!important;
- place-items:center!important;
- border-radius:11px!important;
- background:#fce2f0!important;
- color:#7b315b!important;
- font:800 29px/1 "Nunito",sans-serif!important;
- box-shadow:0 2px 6px #38204b25!important;
- z-index:100!important;
- pointer-events:none!important;
-}
 
 /* Lower the pencil action below the chibi's shoes. */
 .v1_738{top:596px!important;left:193px!important}
@@ -3597,26 +3559,3 @@ body {
 .v1_738,.v1_739,.v1_740{display:none!important}
 
 
-/* Home page: remove the separate lower pencil tile only.
-   Keep .v1_658, the upper diary-cover colour picker. */
-.v1_660,
-.v1_660:before,
-.v1_660:after {
-  display:none!important;
-  visibility:hidden!important;
-  pointer-events:none!important;
-}
-
-
-/* Remove the extra lower pencil drawn by the book-cover pseudo-element.
-   Keep the real diary colour-picker button (.v1_658) untouched. */
-@media (min-width: 701px) {
-  .v1_644::after,
-  .v1_644:after {
-    content: none !important;
-    display: none !important;
-    visibility: hidden !important;
-    opacity: 0 !important;
-    pointer-events: none !important;
-  }
-}
