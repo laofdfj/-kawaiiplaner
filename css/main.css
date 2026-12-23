@@ -3606,3 +3606,17 @@ body {
   visibility:hidden!important;
   pointer-events:none!important;
 }
+
+
+/* Remove the extra lower pencil drawn by the book-cover pseudo-element.
+   Keep the real diary colour-picker button (.v1_658) untouched. */
+@media (min-width: 701px) {
+  .v1_644::after,
+  .v1_644:after {
+    content: none !important;
+    display: none !important;
+    visibility: hidden !important;
+    opacity: 0 !important;
+    pointer-events: none !important;
+  }
+}
