@@ -88,6 +88,13 @@
     return null;
   }
   function apply(){
+    // Remove only the selected diary title/header block; keep the book and editor intact.
+    const diaryTitle=findByText(t=>t==='Дневник Луны');
+    const diaryHeader=diaryTitle&&nearestWide(diaryTitle,35,190);
+    if(diaryHeader){
+      diaryHeader.style.setProperty('display','none','important');
+      diaryHeader.setAttribute('data-bookavy-removed-diary-header','true');
+    }
     // Remove the original Figma top status bar (Bookavy logo, XP and coins).
     const brand=findByText(t=>t==='Bookavy');
     const top=brand&&nearestWide(brand,35,125);
