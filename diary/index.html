@@ -80,6 +80,45 @@
   })();
   <\\/script>`;
   page=page.replace(/<\\/body>/i,layoutFix+'</body>');
+
+  const clearDemo = `
+  <script id="bookavy-empty-diary-pages">
+  (function(){
+    function hideBlock(el, minW, minH, maxW, maxH){
+      let node=el;
+      for(let i=0;i<6 && node && node!==document.body;i++,node=node.parentElement){
+        const r=node.getBoundingClientRect();
+        if(r.width>=minW && r.width<=maxW && r.height>=minH && r.height<=maxH){
+          node.style.setProperty('display','none','important');
+          return;
+        }
+      }
+      el.style.setProperty('display','none','important');
+    }
+    function clear(){
+      // Keep the two paper surfaces and the editable writing area, but remove the Figma demo widgets.
+      document.querySelectorAll('.v31_36,.v31_38,.v31_53,.v31_115,.v31_121,.v31_100,.v31_105').forEach(el=>{
+        if(el.matches('.v31_100,.v31_105')) hideBlock(el,80,20,500,100);
+        else hideBlock(el,60,18,520,260);
+      });
+      const phrases=['Первый снег','Список дел','Заварить чай','Прочитать 10 минут','Выбрать фото','Прогуляться до','НА ЗАВТРА','Настроение дня','НА ПОЛЯХ','ЛИЧНОЕ / ЗАПИСЬ 04'];
+      for(const phrase of phrases){
+        const matches=[...document.querySelectorAll('body *')].filter(el=>el.children.length<3 && el.textContent.trim().includes(phrase));
+        for(const el of matches){
+          if(el.closest('.v31_217,.v31_224,.v31_229,.v31_234')) continue;
+          hideBlock(el,phrase==='Первый снег'?240:90,phrase==='Первый снег'?100:20,phrase==='Первый снег'?520:480,phrase==='Первый снег'?360:260);
+        }
+      }
+      const editor=document.querySelector('.v31_48');
+      if(editor && !editor.innerText.trim()) editor.textContent='';
+    }
+    let runs=0;
+    const timer=setInterval(()=>{clear();if(++runs>40)clearInterval(timer)},300);
+    new MutationObserver(clear).observe(document.documentElement,{childList:true,subtree:true});
+    window.addEventListener('resize',clear);
+  })();
+  <\\/script>`;
+  page=page.replace(/<\\/body>/i,clearDemo+'</body>');
   page=page.replace(/<head([^>]*)>/i,'<head$1><base href="./"><style id="bookavy-figma-css">'+css.replace(/<\/style/gi,'<\\/style')+'</style>');
   document.open();document.write(page);document.close();
  }catch(e){
