@@ -99,3 +99,9 @@ body.bk-pages-active>.v1_481{display:none!important}
 
 .bk-app-pages.bk-diary-frame-mode{position:fixed;inset:0;z-index:9999;width:100vw;max-width:none;height:100dvh;min-height:100dvh;margin:0;padding:0;overflow:hidden;background:#faf4fa}
 .bk-figma-diary-frame{display:block;width:100%;height:100%;border:0;background:#faf4fa}
+
+/* Figma diary uses the same bottom navigation as the planner home. */
+.bk-app-pages.bk-diary-frame-mode{position:fixed;inset:0;z-index:9999;width:100vw;max-width:none;height:100dvh;min-height:100dvh;margin:0;padding:0;overflow:hidden;background:#fff7fb}
+.bk-app-pages.bk-diary-frame-mode .bk-figma-diary-frame{position:absolute;inset:0;width:100%;height:100%;border:0;background:#fff7fb;z-index:0}
+.bk-app-pages.bk-diary-frame-mode .bp-nav{position:fixed;left:50%;bottom:12px;transform:translateX(-50%);z-index:10001;width:min(900px,calc(100vw - 32px));margin:0;box-shadow:0 6px 22px #80516c30}
+@media(max-width:760px){.bk-app-pages.bk-diary-frame-mode .bp-nav{bottom:max(8px,env(safe-area-inset-bottom));width:calc(100vw - 20px);overflow-x:auto}}
