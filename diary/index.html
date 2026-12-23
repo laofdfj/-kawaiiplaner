@@ -19,7 +19,7 @@
   const unzip=async s=>new Response(new Blob([decode(s)]).stream().pipeThrough(new DecompressionStream('gzip'))).text();
   let [page,css]=await Promise.all([unzip(html64),unzip(css64)]);
   // Force the cleaned diary script to bypass a previously cached copy.
-  page=page.replaceAll('diary.js','diary.js?v=20261223-diarya11y2');
+  page=page.replaceAll('diary.js','diary.js?v=20261223-diarya11y3');
 
 
   page=page.replace(/<link\\b[^>]*href=["'][^"']*main\\.css[^"']*["'][^>]*>/gi,'');
