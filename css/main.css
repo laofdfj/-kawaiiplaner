@@ -3595,3 +3595,14 @@ body {
   background-repeat:no-repeat!important;
 }
 .v1_738,.v1_739,.v1_740{display:none!important}
+
+
+/* Home page: remove the separate lower pencil tile only.
+   Keep .v1_658, the upper diary-cover colour picker. */
+.v1_660,
+.v1_660:before,
+.v1_660:after {
+  display:none!important;
+  visibility:hidden!important;
+  pointer-events:none!important;
+}
