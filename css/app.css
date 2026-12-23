@@ -1162,3 +1162,39 @@ body{background:radial-gradient(ellipse at 12% 8%,#fff0f8 0,transparent 32%),rad
 
 /* The Bookavy status panel stays visible on the home page.
    Diary-only hiding is scoped inside the diary iframe. */
+
+
+/* Restore the actual diary-cover colour pencil (.v1_658).
+   The separate avatar/wardrobe pencil (.v1_738) stays removed. */
+@media (min-width:1101px) {
+  .v1_654 .v1_658,
+  .v1_654 .v1_658:before,
+  .v1_654 .v1_658:after {
+    display:grid!important;
+    visibility:visible!important;
+    pointer-events:auto!important;
+  }
+  .v1_654 .v1_658 {
+    position:absolute!important;
+    left:27px!important;
+    top:94px!important;
+    width:42px!important;
+    height:42px!important;
+    place-items:center!important;
+    border:0!important;
+    border-radius:12px!important;
+    background:#fff0f8!important;
+    box-shadow:0 3px 0 #e4bfd3!important;
+    overflow:visible!important;
+    cursor:pointer!important;
+    z-index:30!important;
+  }
+  .v1_654 .v1_658:before {
+    content:"✎"!important;
+    color:#70445f!important;
+    font:800 25px/1 Nunito,sans-serif!important;
+    text-shadow:none!important;
+  }
+  .v1_654 .v1_658 .v1_659 {display:none!important}
+  .v1_738,.v1_739,.v1_740 {display:none!important}
+}
