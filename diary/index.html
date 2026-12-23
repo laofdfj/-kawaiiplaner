@@ -50,7 +50,7 @@
   if(!panel)return false;
   const set=(name,value)=>panel.style.setProperty(name,value,'important');
   if(window.matchMedia('(min-width: 1000px)').matches){
-   set('position','fixed');set('top','16vh');set('right','6.3vw');set('left','auto');
+   set('position','fixed');set('top','7vh');set('right','6.3vw');set('left','auto');
    set('bottom','auto');set('width','min(365px, 25vw)');set('height','70vh');
    set('max-height','70vh');set('max-width','calc(100vw - 32px)');
    set('overflow-y','auto');set('overflow-x','hidden');set('z-index','10000');
@@ -104,17 +104,12 @@
     }
     // Keep the page counter and arrows, but remove their full-width tray
     // and lift the controls clear of the fixed bottom navigation.
-    const counter=findByText(t=>/^Запись\\s+\\d+\\s+из\\s+\\d+/.test(t));
+    const counter=findByText(t=>/^Запись\s+\d+\s+из\s+\d+/.test(t));
     const pager=counter&&nearestWide(counter,25,130);
     if(pager){
-      pager.style.setProperty('background','transparent','important');
-      pager.style.setProperty('background-color','transparent','important');
-      pager.style.setProperty('border','0','important');
-      pager.style.setProperty('box-shadow','none','important');
-      pager.style.setProperty('backdrop-filter','none','important');
-      pager.style.setProperty('transform','translateY(-78px)','important');
-      pager.style.setProperty('z-index','3','important');
-      pager.setAttribute('data-bookavy-clean-pager','true');
+      // The entire crossed-out pagination strip is removed, not merely made transparent.
+      pager.style.setProperty('display','none','important');
+      pager.setAttribute('data-bookavy-removed-pager','true');
     }
   }
   let tries=0;
@@ -156,7 +151,7 @@
    for(let p=writingPage;p&&p!==document.body;p=p.parentElement){
     const r=p.getBoundingClientRect();
     if(r.width>=innerWidth*.55&&r.height>=420&&r.height<=innerHeight*1.15){
-     p.style.setProperty('transform','translateY(-26px)','important');
+     p.style.setProperty('transform','translateY(-78px)','important');
      break;
     }
    }
