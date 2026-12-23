@@ -70,50 +70,52 @@
 </script>
 <script id="bookavy-remove-extra-panels">
 (function(){
-  function findTextNode(text){
-    return [...document.querySelectorAll('h1,h2,h3,h4,div,span,p,button')].find(el=>
-      el.children.length<3 && el.textContent.replace(/\\s+/g,' ').trim().startsWith(text)
-    );
-  }
-  function widePanel(node,minH,maxH){
-    let el=node;
-    while(el && el!==document.body){
-      const r=el.getBoundingClientRect();
-      if(r.width>window.innerWidth*.72 && r.height>=minH && r.height<=maxH) return el;
-      el=el.parentElement;
+  function findByText(test){
+    const walker=document.createTreeWalker(document.body,NodeFilter.SHOW_ELEMENT);
+    let node;
+    while(node=walker.nextNode()){
+      if(node.children.length>2)continue;
+      const t=(node.textContent||'').replace(/\\s+/g,' ').trim();
+      if(test(t,node))return node;
     }
     return null;
   }
-  function clean(){
-    const heading=findTextNode('Дневник Луны');
-    const header=heading && widePanel(heading,45,155);
-    if(header){
-      header.classList.add('bk-clean-title-strip');
-      header.style.setProperty('background','transparent','important');
-      header.style.setProperty('background-color','transparent','important');
-      header.style.setProperty('border-color','transparent','important');
-      header.style.setProperty('box-shadow','none','important');
-      header.style.setProperty('backdrop-filter','none','important');
+  function nearestWide(node,minH,maxH){
+    for(let el=node;el&&el!==document.body;el=el.parentElement){
+      const r=el.getBoundingClientRect();
+      if(r.width>=innerWidth*.72&&r.height>=minH&&r.height<=maxH)return el;
     }
-    const counter=findTextNode('Запись 1 из');
-    const pager=counter && widePanel(counter,28,105);
+    return null;
+  }
+  function apply(){
+    // Remove the original Figma top status bar (Bookavy logo, XP and coins).
+    const brand=findByText(t=>t==='Bookavy');
+    const top=brand&&nearestWide(brand,35,125);
+    if(top){
+      top.style.setProperty('display','none','important');
+      top.setAttribute('data-bookavy-removed-topbar','true');
+    }
+    // Keep the page counter and arrows, but remove their full-width tray
+    // and lift the controls clear of the fixed bottom navigation.
+    const counter=findByText(t=>/^Запись\\s+\\d+\\s+из\\s+\\d+/.test(t));
+    const pager=counter&&nearestWide(counter,25,130);
     if(pager){
-      pager.classList.add('bk-clean-page-strip');
       pager.style.setProperty('background','transparent','important');
       pager.style.setProperty('background-color','transparent','important');
-      pager.style.setProperty('border-color','transparent','important');
+      pager.style.setProperty('border','0','important');
       pager.style.setProperty('box-shadow','none','important');
       pager.style.setProperty('backdrop-filter','none','important');
-      pager.style.setProperty('transform','translateY(-42px)','important');
-      pager.style.setProperty('z-index','2','important');
+      pager.style.setProperty('transform','translateY(-34px)','important');
+      pager.style.setProperty('z-index','3','important');
+      pager.setAttribute('data-bookavy-clean-pager','true');
     }
   }
   let tries=0;
-  const timer=setInterval(()=>{clean();if(++tries>=24)clearInterval(timer)},250);
-  window.addEventListener('resize',clean);
-  const observer=new MutationObserver(clean);
+  const timer=setInterval(()=>{apply();if(++tries>=36)clearInterval(timer)},250);
+  window.addEventListener('resize',apply);
+  const observer=new MutationObserver(apply);
   observer.observe(document.documentElement,{childList:true,subtree:true});
-  setTimeout(()=>observer.disconnect(),8000);
+  setTimeout(()=>observer.disconnect(),10000);
 })();
 </script>
 </body></html>
