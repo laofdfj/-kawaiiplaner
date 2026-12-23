@@ -28,6 +28,31 @@ cleanStyle.textContent=[
 ].join('');
 (document.head||document.documentElement).append(cleanStyle);
 
+/* Constructor cleanup: remove the Text block option and use friendly emoji for square checkboxes. */
+const constructorCleanup=document.createElement('style');
+constructorCleanup.id='bookavy-constructor-emoji-cleanup';
+constructorCleanup.textContent=[
+ '.v31_156{display:none!important}',
+ 'input[type="checkbox"]{appearance:none!important;-webkit-appearance:none!important;display:inline-grid!important;place-items:center!important;width:22px!important;height:22px!important;border:0!important;background:transparent!important;cursor:pointer!important}',
+ 'input[type="checkbox"]::before{content:"😊";font-size:18px;line-height:1}',
+ 'input[type="checkbox"]:checked::before{content:"😄"}',
+ '.v31_164 svg,.v31_172 svg{display:none!important}',
+ '.v31_164::before{content:"📋";font-size:20px}',
+ '.v31_172::before{content:"🖼️";font-size:20px}'
+].join('');
+(document.head||document.documentElement).append(constructorCleanup);
+function removeTextBlockOption(){
+ document.querySelectorAll('.v31_156').forEach(el=>{
+  const row=el.closest('button,[role="button"],li')||el;
+  row.style.setProperty('display','none','important');
+  row.setAttribute('data-bookavy-text-block-removed','true');
+ });
+}
+removeTextBlockOption();
+const constructorObserver=new MutationObserver(removeTextBlockOption);
+constructorObserver.observe(document.documentElement,{childList:true,subtree:true});
+setTimeout(()=>constructorObserver.disconnect(),15000);
+
 function persist(){state.selectedDate=selected;localStorage.setItem(KEY,JSON.stringify(state));}
 function saveFields(){if(!body)return;state.diary[selected]=body.innerText.trim();state.diaryTitles[selected]=title?.innerText.trim()||'';state.diaryThoughts[selected]=thought?.innerText.trim()||'';state.diaryTomorrow[selected]=tomorrow?.innerText.trim()||'';state.diaryMood[selected]=mood?.innerText.trim()||'';persist();}
 function refresh(){
