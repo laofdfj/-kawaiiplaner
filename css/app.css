@@ -1160,7 +1160,5 @@ body{background:radial-gradient(ellipse at 12% 8%,#fff0f8 0,transparent 32%),rad
   }
 }
 
-/* TEMP REVIEW: header marked by the user for removal; hide only, do not delete yet. */
-.v1_598 {
-  display: none !important;
-}
+/* The Bookavy status panel stays visible on the home page.
+   Diary-only hiding is scoped inside the diary iframe. */
