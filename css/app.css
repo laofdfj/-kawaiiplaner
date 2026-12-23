@@ -1234,3 +1234,22 @@ body{background:radial-gradient(ellipse at 12% 8%,#fff0f8 0,transparent 32%),rad
     pointer-events:auto!important;
   }
 }
+
+
+/* Exact fix: remove the lower pencil button on the HOME book spine.
+   It is .v1_660, a sibling of .v1_654 inside .v1_644.
+   Keep .v1_658 untouched: that is the upper diary colour-picker pencil. */
+@media (min-width: 701px) {
+  .v1_644 > .v1_660 {
+    display: none !important;
+    visibility: hidden !important;
+    opacity: 0 !important;
+    pointer-events: none !important;
+  }
+  .v1_644 > .v1_654 .v1_658 {
+    display: grid !important;
+    visibility: visible !important;
+    opacity: 1 !important;
+    pointer-events: auto !important;
+  }
+}
