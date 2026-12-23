@@ -18,7 +18,68 @@
   const decode=s=>Uint8Array.from(atob(s.trim()),c=>c.charCodeAt(0));
   const unzip=async s=>new Response(new Blob([decode(s)]).stream().pipeThrough(new DecompressionStream('gzip'))).text();
   let [page,css]=await Promise.all([unzip(html64),unzip(css64)]);
-  page=page.replace(/<link\b[^>]*href=["'][^"']*main\.css[^"']*["'][^>]*>/gi,'');
+
+  page=page.replace(/<link\\b[^>]*href=["'][^"']*main\\.css[^"']*["'][^>]*>/gi,'');
+  const layoutFix = `
+  <script id="bookavy-diary-layout-fix">
+  (function(){
+    function fix(){
+      const all=[...document.querySelectorAll('body *')];
+      const title=all.find(e=>e.children.length<3 && e.textContent.trim()==='Дневник Луны');
+      const create=all.find(e=>e.children.length<3 && e.textContent.trim()==='Новая запись');
+      if(title && create){
+        let header=title;
+        while(header && header!==document.body && !header.contains(create)) header=header.parentElement;
+        if(header && header!==document.body){
+          let candidate=header;
+          while(candidate.parentElement && candidate.parentElement!==document.body){
+            const b=candidate.getBoundingClientRect();
+            if(b.width>=window.innerWidth*.78 && b.height>=65 && b.height<=230) break;
+            candidate=candidate.parentElement;
+          }
+          const b=candidate.getBoundingClientRect();
+          if(b.width>=window.innerWidth*.78 && b.height>=65 && b.height<=230){
+            candidate.remove();
+          }
+        }
+      }
+      const headings=[...document.querySelectorAll('h1,h2,h3,h4,div,span,p')];
+      const constructorTitle=headings.find(e=>e.children.length<3 && e.textContent.trim()==='Конструктор');
+      if(constructorTitle){
+        let panel=constructorTitle;
+        while(panel.parentElement && panel.parentElement!==document.body){
+          const b=panel.getBoundingClientRect();
+          if(b.width>=270 && b.width<=440 && b.height>=450) break;
+          panel=panel.parentElement;
+        }
+        const b=panel.getBoundingClientRect();
+        if(b.width>=270 && b.width<=440){
+          Object.assign(panel.style,{position:'fixed',top:'16vh',right:'5.5vw',left:'auto',bottom:'auto',width:'min(365px,25vw)',height:'70vh',maxHeight:'70vh',overflowY:'auto',overflowX:'hidden',zIndex:'10000',transform:'none',margin:'0',boxSizing:'border-box'});
+        }
+      }
+      const pageCounter=headings.find(e=>e.children.length<3 && /^Запись\\s+\\d+\\s+из\\s+\\d+$/.test(e.textContent.trim()));
+      if(pageCounter){
+        let bar=pageCounter;
+        while(bar.parentElement && bar.parentElement!==document.body){
+          const box=bar.getBoundingClientRect();
+          if(box.width>window.innerWidth*.65 && box.height>=35 && box.height<=110) break;
+          bar=bar.parentElement;
+        }
+        const box=bar.getBoundingClientRect();
+        if(box.width>window.innerWidth*.65 && box.height>=35 && box.height<=110){
+          bar.style.setProperty('transform','translateY(-68px)','important');
+          bar.style.setProperty('position','relative','important');
+          bar.style.setProperty('z-index','1','important');
+        }
+      }
+    }
+    let count=0;
+    const timer=setInterval(()=>{fix();if(++count>40)clearInterval(timer)},250);
+    new MutationObserver(fix).observe(document.documentElement,{childList:true,subtree:true});
+    window.addEventListener('resize',fix);
+  })();
+  <\\/script>`;
+  page=page.replace(/<\\/body>/i,layoutFix+'</body>');
   page=page.replace(/<head([^>]*)>/i,'<head$1><base href="./"><style id="bookavy-figma-css">'+css.replace(/<\/style/gi,'<\\/style')+'</style>');
   document.open();document.write(page);document.close();
  }catch(e){
