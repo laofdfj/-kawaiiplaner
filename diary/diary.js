@@ -16,6 +16,18 @@ state.diaryChecks=state.diaryChecks||{};
 let selected=state.selectedDate||today(),timer;
 const body=$('.v31_48'),title=$('.v31_38'),thought=$('.v31_53'),tomorrow=$('.v31_115'),mood=$('.v31_121');
 const safe=(v)=>String(v||'').replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+/* Empty the exported sample blocks while preserving the notebook paper and editable writing surface. */
+const cleanStyle=document.createElement('style');
+cleanStyle.id='bookavy-empty-diary-spread';
+cleanStyle.textContent=[
+ '.v31_49,.v31_54{display:none!important}',
+ '.v31_56,.v31_58,.v31_59,.v31_85,.v31_86,.v31_87,.v31_88,.v31_89,.v31_90,.v31_91,.v31_92,.v31_93,.v31_94,.v31_95{display:none!important}',
+ '.v31_96,.v31_111,.v31_116{display:none!important}',
+ '.v31_38:empty{display:none!important}',
+ '.v31_48:empty:before,.v31_48:empty:after{content:none!important;display:none!important}'
+].join('');
+(document.head||document.documentElement).append(cleanStyle);
+
 function persist(){state.selectedDate=selected;localStorage.setItem(KEY,JSON.stringify(state));}
 function saveFields(){if(!body)return;state.diary[selected]=body.innerText.trim();state.diaryTitles[selected]=title?.innerText.trim()||'';state.diaryThoughts[selected]=thought?.innerText.trim()||'';state.diaryTomorrow[selected]=tomorrow?.innerText.trim()||'';state.diaryMood[selected]=mood?.innerText.trim()||'';persist();}
 function refresh(){
