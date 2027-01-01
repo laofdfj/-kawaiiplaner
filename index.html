@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#fff9f6">
+  <meta name="description" content="Мягкий планер-квест: маленькие шаги, личные награды и дневник, который можно собрать по-своему.">
+  <title>Луна — планер маленьких побед</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;600;700&family=Cormorant+Garamond:wght@600;700&family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./css/app.css">
+  <link rel="stylesheet" href="./css/theme.css">
+</head>
+<body>
+  <div class="app-shell">
+    <main class="main-area">
+      <header class="topbar">
+        <div class="game-hud">
+          <section class="hud-rank" aria-label="Уровень персонажа">
+            <div class="rank-medallion"><img src="./images/character.png" alt="Чиби-персонаж"><span class="rank-level" id="level-label">УР. 1</span></div>
+            <div class="rank-details"><small>ТВОЙ РАНГ</small><b>Путешественница</b><span id="xp-caption">0 / 100 XP</span><div class="rank-xp-track"><i id="xp-fill"></i></div></div>
+          </section>
+          <div class="hud-divider" aria-hidden="true"></div>
+          <div class="header-reward" id="header-reward"><span class="header-reward-icon">🎁</span><span class="header-reward-copy"><b>Моя награда</b><small>Выбери цель для копилки</small></span><button class="hud-choose-reward" data-view="rewards" aria-label="Выбрать награду">›</button></div>
+          <section class="wallet" aria-label="Игровые монеты"><img class="wallet-coin-icon" src="./images/coin-stack.png" alt=""><div class="wallet-amount"><b id="coin-count">0</b><small>монет</small></div><button class="wallet-plus" data-view="rewards" aria-label="Открыть награды">+</button></section>
+          <div class="hud-menu-wrap">
+            <button class="hud-menu-toggle hud-settings-button" id="hud-menu-toggle" type="button" data-view="settings" aria-label="Настройки" title="Настройки">⚙</button>
+            <nav class="game-menu" id="game-menu" aria-label="Меню игры" hidden>
+              <div class="game-menu-heading"><span>МОЁ ПРОСТРАНСТВО</span><b>Меню игры</b></div>
+              <button data-view="today"><span>🏠</span>Главная</button><button data-view="calendar"><span>🗓️</span>Календарь</button><button data-view="goals"><span>🎯</span>Цели</button><button data-view="diary"><span>📔</span>Дневник</button><button data-view="bank"><span>📁</span>Банк дел</button><button data-view="notes"><span>📝</span>Заметки</button><button data-view="achievements"><span>🏆</span>Достижения</button><button data-view="timer"><span>🍅</span>Фокус</button><button data-view="rewards"><span>🎁</span>Награды</button><button data-view="settings"><span>⚙️</span>Настройки</button>
+            </nav>
+          </div>
+        </div>
+      </header>
+      <div id="view-root" class="view-root"></div>
+    </main>
+  </div>
+  <nav class="game-nav" aria-label="Разделы игры"><button data-view="today"><img src="./images/stickers/15.png" alt=""> <span>Главная</span></button><button data-view="calendar"><img src="./images/stickers/45.png" alt=""> <span>Календарь</span></button><button data-view="goals"><img src="./images/stickers/33.png" alt=""> <span>Цели</span></button><button data-view="diary"><img src="./images/stickers/5.png" alt=""> <span>Дневник</span></button><button data-view="bank"><img src="./images/stickers/41.png" alt=""> <span>Банк дел</span></button><button data-view="notes"><img src="./images/stickers/35.png" alt=""> <span>Заметки</span></button><button data-view="achievements"><img src="./images/stickers/13.png" alt=""> <span>Достижения</span></button><button data-view="timer"><img src="./images/stickers/67.png" alt=""> <span>Фокус</span></button><button data-view="rewards"><img src="./images/stickers/21.png" alt=""> <span>Награды</span></button><button data-view="settings"><img src="./images/stickers/20.png" alt=""> <span>Настройки</span></button></nav>
+  <div id="toast-region" class="toast-region" aria-live="polite"></div>
+  <script src="./js/app.js"></script>
+</body>
+</html>
