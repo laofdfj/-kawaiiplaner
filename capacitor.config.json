@@ -1,0 +1,8 @@
+{
+  "appId": "com.kawaiiplanner.luna",
+  "appName": "Kawaii Planner",
+  "webDir": "www",
+  "server": {
+    "androidScheme": "https"
+  }
+}
