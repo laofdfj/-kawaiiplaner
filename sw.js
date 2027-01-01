@@ -5,11 +5,17 @@ const APP_SHELL = [
   './manifest.webmanifest',
   './css/app.css',
   './css/theme.css',
+  './css/pwa.css',
+  './js/cloud.js',
   './js/app.js',
   './icons/icon.svg',
   './images/character.png',
   './images/coin-stack.png',
-  './images/diary-spread.png'
+  './images/diary-spread.png',
+  './sounds/achievement.mp3',
+  './sounds/background.mp3',
+  './sounds/button-tap.mp3',
+  ...Array.from({ length: 67 }, (_, index) => './images/stickers/' + (index + 1) + '.png')
 ];
 
 self.addEventListener('install', event => {
