@@ -1,0 +1,17 @@
+{
+  "name": "kawaii-planner",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Тихая луна · Kawaii Planner",
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "android:sync": "npm run build && cap sync android"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^7.4.3"
+  },
+  "dependencies": {
+    "@capacitor/android": "^7.4.3",
+    "@capacitor/core": "^7.4.3"
+  }
+}
