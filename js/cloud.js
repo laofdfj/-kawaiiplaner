@@ -3,6 +3,7 @@
 
   const CONFIG_KEY = 'kawaii-planner-cloud-config-v1';
   const TABLE = 'kawaii_planner_state';
+  const PENDING_KEY = 'kawaii-planner-cloud-pending-v1';
   let client = null;
   let currentUser = null;
   let channel = null;
@@ -76,7 +77,7 @@
           if (channel) client.removeChannel(channel);
           channel = null;
           setStatus('Вы вышли. Данные остались на этом устройстве.', 'idle');
-        } else if (session && (event === 'SIGNED_IN' || event === 'INITIAL_SESSION' || event === 'TOKEN_REFRESHED')) {
+        } else if (session && event === 'SIGNED_IN') {
           queueMicrotask(() => loadCloudState());
         }
       });
@@ -141,7 +142,9 @@
     }
     const localState = getState();
     const cloudState = data.data || {};
-    if (meaningful(localState) && snapshot(localState) !== snapshot(cloudState)) {
+    if (localStorage.getItem(PENDING_KEY) === '1') {
+      await saveCloudState();
+    } else if (meaningful(localState) && snapshot(localState) !== snapshot(cloudState)) {
       const useCloud = window.confirm(
         'В облаке уже есть планер с данными. Нажми OK, чтобы загрузить облачную копию на это устройство. Нажми «Отмена», чтобы сохранить текущие данные этого устройства в облако.'
       );
@@ -174,13 +177,16 @@
     setStatus('Сохраняю изменения…', 'busy');
     const { error } = await client.from(TABLE).upsert(payload, { onConflict: 'user_id' });
     if (error) {
+      localStorage.setItem(PENDING_KEY, '1');
       setStatus('Не удалось сохранить в облако: ' + error.message, 'error');
       return;
     }
+    localStorage.removeItem(PENDING_KEY);
     setStatus('Сохранено в облаке', 'online');
   }
   function scheduleSave() {
     if (!client || !currentUser || applyingRemote) return;
+    localStorage.setItem(PENDING_KEY, '1');
     clearTimeout(saveTimer);
     setStatus('Есть изменения, синхронизирую…', 'busy');
     saveTimer = setTimeout(() => saveCloudState(), 900);
@@ -197,6 +203,7 @@
       }, payload => {
         const remote = payload.new?.data;
         if (!remote || applyingRemote) return;
+        if (localStorage.getItem(PENDING_KEY) === '1') { scheduleSave(); return; }
         if (snapshot(remote) !== snapshot(getState())) {
           clearTimeout(saveTimer);
           applyRemoteState(remote);
@@ -285,6 +292,9 @@
     event.preventDefault();
     installPrompt = event;
     updatePanel();
+  });
+  window.addEventListener('online', () => {
+    if (currentUser && localStorage.getItem(PENDING_KEY) === '1') syncNow();
   });
   window.addEventListener('appinstalled', () => {
     installPrompt = null;
