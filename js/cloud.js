@@ -186,7 +186,7 @@
   }
   function scheduleSave() {
     if (!client || !currentUser || applyingRemote) return;
-    localStorage.setItem(PENDING_KEY, '1');
+    localStorage.setItem(PENDING_KEY, currentUser.id);
     clearTimeout(saveTimer);
     setStatus('Есть изменения, синхронизирую…', 'busy');
     saveTimer = setTimeout(() => saveCloudState(), 900);
@@ -196,14 +196,14 @@
     if (channel) client.removeChannel(channel);
     channel = client.channel('kawaii-planner-' + currentUser.id)
       .on('postgres_changes', {
-        event: 'UPDATE',
+        event: '*',
         schema: 'public',
         table: TABLE,
         filter: 'user_id=eq.' + currentUser.id
       }, payload => {
         const remote = payload.new?.data;
         if (!remote || applyingRemote) return;
-        if (localStorage.getItem(PENDING_KEY) === '1') { scheduleSave(); return; }
+        if (localStorage.getItem(PENDING_KEY) === currentUser.id) { scheduleSave(); return; }
         if (snapshot(remote) !== snapshot(getState())) {
           clearTimeout(saveTimer);
           applyRemoteState(remote);
