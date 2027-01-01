@@ -142,7 +142,7 @@
     }
     const localState = getState();
     const cloudState = data.data || {};
-    if (localStorage.getItem(PENDING_KEY) === '1') {
+    if (localStorage.getItem(PENDING_KEY) === currentUser.id) {
       await saveCloudState();
     } else if (meaningful(localState) && snapshot(localState) !== snapshot(cloudState)) {
       const useCloud = window.confirm(
@@ -177,7 +177,7 @@
     setStatus('Сохраняю изменения…', 'busy');
     const { error } = await client.from(TABLE).upsert(payload, { onConflict: 'user_id' });
     if (error) {
-      localStorage.setItem(PENDING_KEY, '1');
+      localStorage.setItem(PENDING_KEY, currentUser.id);
       setStatus('Не удалось сохранить в облако: ' + error.message, 'error');
       return;
     }
@@ -231,7 +231,6 @@
     else {
       currentUser = (await client.auth.getSession()).data.session?.user || null;
       updatePanel();
-      await loadCloudState();
     }
   }
   async function signUp() {
@@ -252,7 +251,6 @@
     else {
       currentUser = data.user;
       updatePanel();
-      await loadCloudState();
     }
   }
   async function signOut() {
