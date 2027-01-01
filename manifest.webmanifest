@@ -1,0 +1,17 @@
+{
+  "id": "./",
+  "name": "Тихая луна · Kawaii Planner",
+  "short_name": "Kawaii Planner",
+  "description": "Уютный планер маленьких побед",
+  "lang": "ru",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#fff9f6",
+  "theme_color": "#fff0f6",
+  "categories": ["productivity", "lifestyle"],
+  "icons": [
+    { "src": "./icons/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }
+  ]
+}
