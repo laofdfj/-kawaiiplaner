@@ -34,7 +34,8 @@
       (value.rewards || []).length || (value.rewardHistory || []).length
     );
   };
-  const snapshot = (value) => JSON.stringify(value || {});
+  const canonical = value => Array.isArray(value) ? value.map(canonical) : value && typeof value === 'object' ? Object.keys(value).sort().reduce((result, key) => { result[key] = canonical(value[key]); return result; }, {}) : value;
+  const snapshot = (value) => JSON.stringify(canonical(value || {}));
   function updatePanel() {
     const config = readConfig();
     const url = $('#cloud-url');
@@ -292,7 +293,7 @@
     updatePanel();
   });
   window.addEventListener('online', () => {
-    if (currentUser && localStorage.getItem(PENDING_KEY) === '1') syncNow();
+    if (currentUser && localStorage.getItem(PENDING_KEY) === currentUser.id) syncNow();
   });
   window.addEventListener('appinstalled', () => {
     installPrompt = null;
