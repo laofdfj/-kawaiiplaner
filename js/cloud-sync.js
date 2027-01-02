@@ -3,6 +3,7 @@ import { createClient } from '@supabase/supabase-js';
 (() => {
   'use strict';
   const PROJECT_URL = 'https://rlsttxqgczzzmddmionb.supabase.co';
+  const DEFAULT_PUBLISHABLE_KEY = 'sb_publishable_xNpAsrWzu0klku6gQJhxVQ_D3VyAiWc';
   const DATA_KEY = 'bookavy-planner-v2';
   const KEY_STORAGE = 'kawaii-planner-supabase-publishable-key';
   const DEVICE_STORAGE = 'kawaii-planner-device-id';
@@ -286,7 +287,9 @@ import { createClient } from '@supabase/supabase-js';
   window.addEventListener('offline', () => { if (user) status('Нет интернета', 'offline', 'Изменения продолжают сохраняться локально.'); });
   document.addEventListener('visibilitychange', () => { if (!document.hidden) void checkCloud(); });
 
-  const savedKey = localStorage.getItem(KEY_STORAGE);
-  if (savedKey && isPublicKey(savedKey)) configure(savedKey).catch(error => status('Ошибка подключения', 'offline', error.message || 'Не удалось открыть сессию Supabase.'));
-  else updateWidget();
+  const savedKey = localStorage.getItem(KEY_STORAGE) || DEFAULT_PUBLISHABLE_KEY;
+  if (savedKey && isPublicKey(savedKey)) {
+    if (!localStorage.getItem(KEY_STORAGE)) nativeSetItem.call(localStorage, KEY_STORAGE, savedKey);
+    configure(savedKey).catch(error => status('Ошибка подключения', 'offline', error.message || 'Не удалось открыть сессию Supabase.'));
+  } else updateWidget();
 })();
