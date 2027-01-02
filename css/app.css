@@ -42,7 +42,7 @@ body{background:radial-gradient(ellipse at 75% 16%,#fff5fb 0,transparent 42%),#f
 .page-blocks.drag-over{outline:2px dashed #c7a8d1;outline-offset:-6px;background:#fbf6fc}
 .home-bank-date-picker{position:relative;display:flex;align-items:center;gap:9px;flex-wrap:wrap;margin:12px 0;color:#786d7b;font-size:11px}
 .home-bank-date-picker>[data-home-bank-date-toggle]{margin:0}
-.home-bank-calendar{position:relative;z-index:4;width:min(290px,100%);padding:11px;border:1px solid #eadce9;border-radius:14px;background:#fff;box-shadow:0 10px 30px rgba(80,60,80,.12)}
+.home-bank-calendar{position:absolute;top:calc(100% + 6px);left:0;z-index:4;width:min(290px,calc(100vw - 54px));padding:11px;border:1px solid #eadce9;border-radius:14px;background:#fff;box-shadow:0 10px 30px rgba(80,60,80,.12)}
 .home-bank-calendar[hidden]{display:none}
 .home-bank-calendar-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px;color:#67556e;font-size:12px}
 .home-bank-calendar-head button{width:28px;height:28px;border:0;border-radius:8px;background:#f6eff7;color:#755e7c;font-size:17px}
