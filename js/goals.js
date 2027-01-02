@@ -300,11 +300,12 @@
     const why = isRoot ? '<p class="goal-node-why">' + escapeHtml(node.why || 'Добавь личное «зачем», чтобы помнить смысл этой цели.') + '</p>' : (node.description ? '<p class="goal-node-description">' + escapeHtml(node.description) + '</p>' : '');
     const criteria = isRoot && node.successCriteria ? '<p class="goal-node-criteria"><b>Критерий успеха:</b> ' + escapeHtml(node.successCriteria) + '</p>' : '';
     const deadline = node.deadline ? '<small class="goal-node-deadline">Срок: ' + fmtDate(node.deadline) + '</small>' : '';
+    const summary = isRoot && node.summary ? '<p class="goal-node-summary">' + escapeHtml(node.summary) + '</p>' : '';
     const bonus = Number(node.rewardAmount) > 0 ? '<small class="goal-node-bonus">Бонус за этап: +' + Number(node.rewardAmount) + ' XP / монет</small>' : '';
     return '<section class="goal-tree-node depth-' + Math.min(depth, 6) + '" data-node-id="' + escapeHtml(node.id) + '">' +
       '<article class="goal-node-card type-' + escapeHtml(node.type) + ' status-' + escapeHtml(node.status) + '">' +
       '<header class="goal-node-header"><button class="goal-collapse" data-goal-collapse="' + escapeHtml(node.id) + '" aria-label="' + (collapsed ? 'Развернуть' : 'Свернуть') + '">' + (collapsed ? '＋' : '−') + '</button><div class="goal-node-heading"><span class="goal-node-type">' + (typeLabels[node.type] || 'Узел цели') + '</span><h3>' + escapeHtml(node.title) + '</h3></div><span class="goal-node-status">' + (statusLabels[node.status] || 'В работе') + '</span></header>' +
-      why + criteria + deadline + bonus +
+      summary + why + criteria + deadline + bonus +
       '<div class="goal-progress-meta"><span>Прогресс ветви</span><b>' + progress + '%</b></div><div class="goal-progress-track"><i style="width:' + progress + '%"></i></div>' +
       '<div class="goal-node-actions">' + actions + '</div>' +
       cycles +
