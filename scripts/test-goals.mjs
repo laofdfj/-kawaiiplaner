@@ -79,6 +79,21 @@ const overdueMarkup = goals.render(nestedState, () => '');
 assert.equal(cycle.status, 'checkpoint_due');
 assert.ok(overdueMarkup.includes('Контрольная точка'));
 assert.ok(overdueMarkup.includes('data-goal-checkpoint="continue"'));
+assert.ok(!overdueMarkup.includes('data-goal-start-cycle="action-one"'), 'An action with an open cycle must not offer a duplicate cycle');
+
+// The click handler also guards against a duplicate cycle if a stale button is clicked.
+let duplicateCycleWarning = '';
+const duplicateCycleTarget = {
+  closest(selector) {
+    return selector === '[data-goal-start-cycle]' ? { dataset: { goalStartCycle: 'action-one' } } : null;
+  }
+};
+const duplicateHandled = goals.handleClick({ target: duplicateCycleTarget }, {
+  state: nestedState,
+  toast(message) { duplicateCycleWarning = message; }
+});
+assert.equal(duplicateHandled, true);
+assert.ok(duplicateCycleWarning.includes('незавершённый цикл'));
 
 // Goal-cycle cards expose each dated quest and can jump straight to that day.
 const firstQuestDate = '2027-01-01';
