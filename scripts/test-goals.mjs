@@ -80,4 +80,45 @@ assert.equal(cycle.status, 'checkpoint_due');
 assert.ok(overdueMarkup.includes('Контрольная точка'));
 assert.ok(overdueMarkup.includes('data-goal-checkpoint="continue"'));
 
-console.log('Проверки целей пройдены: миграция, повторный запуск, вложенное дерево, контрольная точка.');
+// Goal-cycle cards expose each dated quest and can jump straight to that day.
+const firstQuestDate = '2027-01-01';
+const openEventTarget = {
+  closest(selector) {
+    return selector === '[data-goal-open-quest]' ? { dataset: { goalOpenQuest: firstQuestDate } } : null;
+  }
+};
+let openedView = null;
+const openHandled = goals.handleClick({ target: openEventTarget }, {
+  state: nestedState,
+  setView(view) { openedView = view; }
+});
+assert.equal(openHandled, true);
+assert.equal(nestedState.selectedDate, firstQuestDate);
+assert.equal(openedView, 'today');
+
+// Pausing and resuming moves unfinished work forward without moving completed history.
+const actionNode = nested.children[0].children[0];
+const pausedCycle = actionNode.cycles[0];
+pausedCycle.status = 'paused';
+pausedCycle.endDate = '2020-01-02';
+nestedState.days = {
+  '2020-01-01': [{ id: 'quest-done', goalCycleId: pausedCycle.id, title: 'Уже выполнен', done: true, archived: false }],
+  '2020-01-02': [{ id: 'quest-open', goalCycleId: pausedCycle.id, title: 'Ещё сделать', done: false, archived: false }]
+};
+const today = new Date();
+const todayDate = today.getFullYear() + '-' + String(today.getMonth() + 1).padStart(2, '0') + '-' + String(today.getDate()).padStart(2, '0');
+const resumeEventTarget = {
+  closest(selector) {
+    return selector === '[data-goal-resume-cycle]' ? { dataset: { goalResumeCycle: pausedCycle.id } } : null;
+  }
+};
+const resumeHandled = goals.handleClick({ target: resumeEventTarget }, {
+  state: nestedState, persist() {}, render() {}, toast() {}
+});
+assert.equal(resumeHandled, true);
+assert.equal(pausedCycle.status, 'active');
+assert.equal(nestedState.days['2020-01-01'][0].done, true);
+assert.ok(nestedState.days[todayDate].some(task => task.id === 'quest-open'));
+assert.equal(pausedCycle.endDate, todayDate);
+
+console.log('Проверки целей пройдены: миграция, вложенность, контрольная точка, переход к дню и пауза цикла.');
