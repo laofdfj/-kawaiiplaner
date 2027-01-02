@@ -62,8 +62,13 @@ import { createClient } from '@supabase/supabase-js';
   function equalSnapshots(left, right) { return JSON.stringify(left) === JSON.stringify(right); }
 
   // The planner persists its complete state to localStorage. Hook this existing write path.
+  const nativeRemoveItem = Storage.prototype.removeItem;
   Storage.prototype.setItem = function (key, value) {
     nativeSetItem.call(this, key, value);
+    if (this === localStorage && key === DATA_KEY && user && !applyingRemote) scheduleSave();
+  };
+  Storage.prototype.removeItem = function (key) {
+    nativeRemoveItem.call(this, key);
     if (this === localStorage && key === DATA_KEY && user && !applyingRemote) scheduleSave();
   };
 
@@ -166,8 +171,22 @@ import { createClient } from '@supabase/supabase-js';
       const pending = localStorage.getItem(PENDING_STORAGE) === '1';
       if (!remote) {
         revision = 0;
-        nativeSetItem.call(localStorage, USER_STORAGE, user.id);
-        await saveCloud();
+        if (lastUser && lastUser !== user.id && hasContent(readLocal())) {
+          const keepPreviousAccountData = confirm('На этом устройстве остались данные другого аккаунта. Нажми «ОК», чтобы скопировать их в новый аккаунт. Нажми «Отмена», чтобы начать с пустого планера.');
+          if (!keepPreviousAccountData) {
+            applyingRemote = true;
+            nativeSetItem.call(localStorage, DATA_KEY, '{}');
+            localStorage.removeItem(PENDING_STORAGE);
+            applyingRemote = false;
+            location.reload();
+          } else {
+            nativeSetItem.call(localStorage, USER_STORAGE, user.id);
+            await saveCloud();
+          }
+        } else {
+          nativeSetItem.call(localStorage, USER_STORAGE, user.id);
+          await saveCloud();
+        }
       } else if ((pending && lastUser === user.id) || (lastUser !== user.id && hasContent(readLocal()))) {
         await resolveConflict(remote);
       } else applyRemote(remote);
