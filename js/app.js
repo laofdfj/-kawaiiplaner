@@ -33,6 +33,9 @@
   state.bankTargetDate ||= state.selectedDate;
   state.events ||= [];
   state.goals ||= [];
+  if (window.KawaiiGoals) window.KawaiiGoals.migrate(state);
+  state.rewardLedger ||= [];
+  Object.values(state.days || {}).forEach(tasks => { if (Array.isArray(tasks)) tasks.forEach(task => { if (task.done && typeof task.rewardClaimed === 'undefined') task.rewardClaimed = true; }); });
   state.stickyNotes ||= [];
   state.achievementUnlocks ||= {};
   state.stats ||= { notesCreated: state.stickyNotes.length };
@@ -49,6 +52,7 @@
   let currentView = 'today';
   let calendarMonth = new Date(new Date(state.selectedDate).getFullYear(), new Date(state.selectedDate).getMonth(), 1);
   let bankPickerMonth = parseDate(state.bankTargetDate);
+  let goalPickerMonth = parseDate(state.selectedDate);
   let calendarMode = 'month';
   let timerInterval = null;
   let lastHudLevel = null;
@@ -101,13 +105,25 @@
     while (remaining >= needed) { remaining -= needed; level += 1; needed = 100 + (level - 1) * 50; }
     return { level, current: remaining, needed };
   }
+  function awardReward(sourceType, sourceId, amount, description) {
+    const value = Math.max(0, Math.round(Number(amount) || 0));
+    if (!value) return false;
+    state.rewardLedger ||= [];
+    const idempotencyKey = sourceType + ':' + sourceId;
+    if (state.rewardLedger.some(entry => entry.idempotencyKey === idempotencyKey)) return false;
+    state.rewardLedger.push({ id: uid('reward-event'), idempotencyKey, sourceType, sourceId, xpDelta: value, coinDelta: value, description: String(description || ''), createdAt: new Date().toISOString(), delivery: 'local-pending-server-ledger' });
+    state.xp += value;
+    state.coins += value;
+    return true;
+  }
   function achievementStats() {
     const quests = Object.values(state.days || {}).reduce((sum, tasks) => sum + (Array.isArray(tasks) ? tasks.filter(task => task.done).length : 0), 0);
     const diaryDays = Object.entries(state.diaryEntries || {}).filter(([, entry]) => entry?.blocks?.length).map(([key]) => key).sort();
     let diaryStreak = 0, bestStreak = 0, previous = null;
     for (const key of diaryDays) { const date = parseDate(key); const dayNumber = Date.UTC(date.getFullYear(), date.getMonth(), date.getDate()) / 86400000; const run = previous !== null && dayNumber === previous + 1 ? diaryStreak + 1 : 1; diaryStreak = run; bestStreak = Math.max(bestStreak, run); previous = dayNumber; }
-    const goalSteps = (state.goals || []).reduce((sum, goal) => sum + (goal.steps || []).filter(step => step.done).length, 0);
-    const completedGoals = (state.goals || []).filter(goal => goal.steps?.length && goal.steps.every(step => step.done)).length;
+    const goalStats = window.KawaiiGoals ? window.KawaiiGoals.stats(state) : { completedNodes: 0, completedGoals: 0 };
+    const goalSteps = goalStats.completedNodes;
+    const completedGoals = goalStats.completedGoals;
     return { quests, notes: Number(state.stats?.notesCreated) || 0, diaryDays: diaryDays.length, diaryStreak: bestStreak, goalSteps, completedGoals, bank: state.bank.length, recurringBank: state.bank.filter(item => item.recurring).length, events: state.events.length, focusSessions: Number(state.timer.sessions) || 0, rewards: state.rewards.length, rewardBuys: state.rewardHistory.length, level: levelInfo().level };
   }
   function checkAchievements() {
@@ -233,6 +249,7 @@
   function diaryEntry(key = state.selectedDate) { return state.diaryEntries[key] || (state.diaryEntries[key] = { mood: '', blocks: [] }); }
   function pageBlocks(entry, side) { return entry.blocks.filter(block => (block.page || 'right') === side); }
   function diaryView() {
+    root.classList.add('diary-wide-view');
     const entry = diaryEntry();
     const d = parseDate(state.selectedDate);
     const dateItems = Array.from({ length: 7 }, (_, i) => { const day = new Date(d); day.setDate(d.getDate() - 3 + i); const key = dateKey(day); const hasContent = Boolean(state.diaryEntries[key]?.blocks?.length); return `<button class="diary-date ${key === state.selectedDate ? 'active' : ''}" data-diary-date="${key}">${escapeHtml(fmtDate(key, { weekday: 'short', day: 'numeric', month: 'short' }))}<i>${hasContent ? '✦' : ''}</i></button>`; }).join('');
@@ -269,7 +286,7 @@
     root.innerHTML = `${pageHeading('МЯГКО ПЛАНИРУЕМ', 'Календарь', 'Выбери день или посмотри, как распределялась активность за год.', '🗓️')}<section class="panel section-card"><div class="calendar-head">${navigator}<button class="button soft tiny" data-calendar-today>Сегодня</button></div>${calendarContent}</section><section class="panel section-card"><div class="panel-heading"><div><h2 class="section-title">${escapeHtml(fmtDate(state.selectedDate))}</h2><div class="subtle">События этого дня</div></div></div><form class="form-grid event-form" id="event-form"><input class="input" name="title" placeholder="Добавить событие" maxlength="90" required><input class="input" name="time" type="time" aria-label="Время"><input class="input" name="duration" type="number" min="5" max="1440" value="30" aria-label="Длительность в минутах"><select class="select" name="color"><option value="#dc91b6">Розовый</option><option value="#9e83bd">Лавандовый</option><option value="#7daeb0">Мятный</option><option value="#d5a35f">Персиковый</option></select><select class="select" name="repeat"><option value="none">Один раз</option><option value="weekly">Каждую неделю</option></select><input class="input" name="note" placeholder="Заметка к событию (необязательно)"><button class="button">＋ Событие</button></form><div class="event-list">${events.map(item=>`<article class="bank-row"><span class="category-dot" style="background:${escapeHtml(item.color)}"></span><div class="bank-row-main"><b>${escapeHtml(item.time||'Без времени')} · ${escapeHtml(item.title)}</b><small>${Number(item.duration)||30} мин${item.note?` · ${escapeHtml(item.note)}`:''}${item.repeat==='weekly'?' · каждую неделю':''}</small></div><button class="icon-button" data-event-edit="${escapeHtml(item.id)}" aria-label="Изменить">✎</button><button class="icon-button" data-event-delete="${escapeHtml(item.id)}" aria-label="Удалить">×</button></article>`).join('')||'<div class="bank-empty"><span>☁</span><b>Пока планов нет</b><p>Добавь сюда событие, встречу или время для себя.</p></div>'}</div></section>`;
   }
   function goalsView() {
-    root.innerHTML = `${pageHeading('ИДЁМ СВОИМ ТЕМПОМ', 'Цели', 'Большая цель становится легче, когда у неё есть маленький следующий шаг.', '🎯')}<section class="panel section-card"><form class="form-grid" id="goal-form"><input class="input" name="title" placeholder="Название цели" maxlength="90" required><input class="input" name="deadline" type="date" aria-label="Срок цели"><input class="input" name="description" placeholder="Короткое описание"><button class="button">＋ Цель</button></form><div class="goal-list">${state.goals.map(goal=>{const total=goal.steps?.length||0,done=(goal.steps||[]).filter(s=>s.done).length;return `<article class="goal-card"><header><div><h3>${escapeHtml(goal.title)}</h3><small>${escapeHtml(goal.description||'')} ${goal.deadline?`· до ${escapeHtml(goal.deadline)}`:''}</small></div><button class="icon-button" data-goal-delete="${escapeHtml(goal.id)}" aria-label="Удалить цель">×</button></header><div class="progress-track"><i style="width:${total?done/total*100:0}%"></i></div><small>${done} / ${total} шагов</small><div class="goal-steps">${(goal.steps||[]).map(step=>`<label><input type="checkbox" data-goal-step="${escapeHtml(goal.id)}" data-step-id="${escapeHtml(step.id)}" ${step.done?'checked':''}> ${escapeHtml(step.title)}</label>`).join('')}</div><form class="goal-step-form" data-goal-form="${escapeHtml(goal.id)}"><input class="input" name="step" placeholder="Следующий маленький шаг" required><button class="button soft tiny">＋ Шаг</button></form></article>`}).join('')||'<div class="bank-empty"><span>🎯</span><b>Здесь появятся твои цели</b><p>Добавь одну — и разбей на посильные шаги.</p></div>'}</div></section>`;
+    root.innerHTML = window.KawaiiGoals ? window.KawaiiGoals.render(state, pageHeading) : pageHeading('ИДЁМ СВОИМ ТЕМПОМ', 'Мои цели', 'Загружаю дерево целей.', '🎯');
   }
   function timerView() {
     const t=state.timer, remaining=t.runningUntil?Math.max(0,Math.ceil((t.runningUntil-Date.now())/1000)):t.remaining, minutes=String(Math.floor(remaining/60)).padStart(2,'0'),seconds=String(remaining%60).padStart(2,'0');
@@ -292,6 +309,7 @@
   function exportData() { const blob=new Blob([JSON.stringify({format:'kawaii-planner-backup',version:1,exportedAt:new Date().toISOString(),data:state},null,2)],{type:'application/json'});const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=`kawaii-planner-${todayKey()}.json`;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);toast('Резервная копия скачана.'); }
   function timerTick() { const t=state.timer;if(!t.runningUntil){clearInterval(timerInterval);timerInterval=null;return;}const left=Math.max(0,Math.ceil((t.runningUntil-Date.now())/1000));const readout=$('#timer-readout');if(readout)readout.textContent=`${String(Math.floor(left/60)).padStart(2,'0')}:${String(left%60).padStart(2,'0')}`;if(left===0){const wasFocus=t.mode==='focus';t.runningUntil=null;t.mode=wasFocus?'break':'focus';t.remaining=(wasFocus?t.breakMinutes:t.focusMinutes)*60;if(wasFocus)t.sessions++;persist();toast(wasFocus?'Сессия завершена — время передохнуть!':'Перерыв окончен, можно возвращаться.');if(currentView==='timer')render();clearInterval(timerInterval);timerInterval=null;}}
   function render() {
+    if (currentView !== 'diary') root.classList.remove('diary-wide-view');
     if (currentView === 'today') { todayView(); setupHomeBank(); } else if (currentView === 'bank') bankView(); else if (currentView === 'diary') { diaryView(); addDiaryNotesPanel(); } else if (currentView === 'notes') { currentView='diary'; diaryView(); addDiaryNotesPanel(); } else if (currentView === 'calendar') calendarView(); else if (currentView === 'goals') goalsView(); else if (currentView === 'achievements') rewardsView(); else if (currentView === 'timer') timerView(); else if (currentView === 'settings') settingsView(); else rewardsView();
     if(currentView==='rewards'||currentView==='achievements')appendAchievementShelf();
     persist();
@@ -352,6 +370,7 @@
   function highlightSelection(color) { const selection = window.getSelection(); if (!selection || selection.isCollapsed) { toast('Сначала выдели слова на странице.'); return; } const range = selection.getRangeAt(0); const mark = document.createElement('mark'); mark.className = color === 'clear' ? '' : `mark-${color}`; try { range.surroundContents(mark); const block = range.commonAncestorContainer.parentElement?.closest('.diary-block'); if (block) { const item = diaryEntry().blocks.find(x => x.id === block.dataset.blockId); if (item) item.html = block.innerHTML.replace(/<div class="block-tools">[\s\S]*?<\/div>/, ''); } saveEntry(); } catch { toast('Выдели фрагмент внутри одного текстового блока.'); } }
 
   document.addEventListener('click', event => {
+    if (window.KawaiiGoals && window.KawaiiGoals.handleClick(event, { state, render, persist, toast, awardReward })) return;
     const menuToggle = event.target.closest('[data-hud-menu-toggle]');
     if (menuToggle) {
       const menu = $('#game-menu'), open = Boolean(menu?.hidden);
@@ -390,14 +409,14 @@
     if (bankDateChoice) { const box = bankDateChoice.closest('.home-bank'), key = bankDateChoice.dataset.bankDate; state.bankTargetDate = key; const field = box?.querySelector('[data-home-bank-date]'), trigger = box?.querySelector('[data-home-bank-date-toggle]'), picker = box?.querySelector('[data-home-bank-calendar]'); if (field) field.value = key; if (trigger) trigger.textContent = fmtDate(key, { day: 'numeric', month: 'long', year: 'numeric' }) + ' ▾'; if (picker) picker.hidden = true; return; }
     const dayButton = event.target.closest('[data-day]'); if (dayButton) { moveDay(Number(dayButton.dataset.day)); state.bankTargetDate = state.selectedDate; bankPickerMonth = parseDate(state.bankTargetDate); return; }
     if (event.target.closest('[data-open-task]')) { openTaskModal(); return; }
-    const toggle = event.target.closest('[data-task-toggle]'); if (toggle) { const task = dayTasks().find(item => item.id === toggle.dataset.taskToggle); if (!task) return; task.done = !task.done; const delta = task.done ? 1 : -1; state.xp = Math.max(0, state.xp + delta * (Number(task.xp) || 0)); state.coins = Math.max(0, state.coins + delta * (Number(task.xp) || 0)); persist(); render(); toast(task.done ? `+${task.xp} XP — один шаг сделан` : 'Квест снова открыт'); return; }
+    const toggle = event.target.closest('[data-task-toggle]'); if (toggle) { const task = dayTasks().find(item => item.id === toggle.dataset.taskToggle); if (!task) return; if (!task.done) { task.done = true; task.status = 'completed'; task.completedAt = new Date().toISOString(); if (!task.rewardClaimed) { const paid = awardReward('quest_completion', task.id, task.xp, 'Выполнен квест: ' + task.title); task.rewardClaimed = true; toast(paid ? `+${task.xp} XP · +${task.xp} монет` : 'Квест отмечен выполненным.'); } else toast('Квест снова отмечен выполненным. Награда за него уже была получена.'); } else { task.done = false; task.status = 'planned'; toast('Квест снова открыт. Уже заработанные XP и монеты сохранены.'); } persist(); render(); return; }
     const edit = event.target.closest('[data-task-edit]'); if (edit) { const task = dayTasks().find(item => item.id === edit.dataset.taskEdit); if (!task) return; const action = prompt(`Действие для «${task.title}»\nВведите: изменить / удалить / в банк`, 'изменить'); if (action === 'изменить') { promptBlock('Изменить квест', task.title, value => { if (value === null || !value) return; task.title = value; render(); }); } else if (action === 'удалить' && confirm('Удалить этот квест из дня?')) { if (task.done) { state.xp = Math.max(0, state.xp - task.xp); state.coins = Math.max(0, state.coins - task.xp); } state.days[state.selectedDate] = dayTasks().filter(item => item.id !== task.id); render(); } else if (action === 'в банк') { state.bank.push({ id: uid('bank'), title: task.title, category: task.category || 'Другое', xp: task.xp }); render(); toast('Квест сохранён в банк дел.'); } return; }
     const bankAdd = event.target.closest('[data-bank-add]'); if (bankAdd) { const item = state.bank.find(entry => entry.id === bankAdd.dataset.bankAdd); if (item) { openTaskModal(item); } return; }
     if(event.target.closest('[data-bank-add-selected]')){const box=event.target.closest('.home-bank'),key=box?.querySelector('[data-home-bank-date]')?.value||state.selectedDate,ids=[...box.querySelectorAll('input[type=checkbox]:checked')].map(input=>input.value);if(!ids.length){toast('Выбери одно или несколько дел.');return;}state.selectedDate=key;state.days[key] ||= [];ids.forEach(id=>{const item=state.bank.find(x=>x.id===id);if(item&&!state.days[key].some(t=>t.bankId===id))state.days[key].push({id:uid('task'),bankId:id,title:item.title,category:item.category,xp:item.xp,done:false});});render();toast('Дела добавлены в выбранный день.');return;}
     const bankDelete = event.target.closest('[data-bank-delete]'); if (bankDelete) { state.bank = state.bank.filter(item => item.id !== bankDelete.dataset.bankDelete); render(); return; }
     const diaryDate = event.target.closest('[data-diary-date]'); if (diaryDate) { state.selectedDate = diaryDate.dataset.diaryDate; render(); return; }
     const diaryShift=event.target.closest('[data-diary-shift]'); if(diaryShift){const d=parseDate(state.selectedDate);d.setDate(d.getDate()+Number(diaryShift.dataset.diaryShift));state.selectedDate=dateKey(d);calendarMonth=new Date(d.getFullYear(),d.getMonth(),1);render();return;}
-    const textFrame=event.target.closest('[data-block-frame]');if(textFrame){const block=diaryEntry().blocks.find(x=>x.id===textFrame.dataset.blockFrame),frames=['soft','lined','dashed'];if(block){block.frame=frames[(frames.indexOf(block.frame)+1)%frames.length];saveEntry();render();}return;}
+    const textFrame=event.target.closest('[data-block-frame]');if(textFrame){const block=diaryEntry().blocks.find(x=>x.id===textFrame.dataset.blockFrame),frames=['soft','lined','dashed','none'];if(block){block.frame=frames[(frames.indexOf(block.frame)+1)%frames.length];saveEntry();render();}return;}
     const savedNote=event.target.closest('[data-note-to-diary]');if(savedNote){const note=state.stickyNotes.find(x=>x.id===savedNote.dataset.noteToDiary);if(note){const n=diaryEntry().blocks.filter(x=>x.type==='sticker'||x.type==='image').length;diaryEntry().blocks.push({id:uid('block'),type:'sticker',text:note.text||'',noteColor:note.color,page:'right',x:10+n*12%55,y:12+n*10%50});saveEntry();render();}return;}
     const toolTab = event.target.closest('[data-tool-tab]'); if (toolTab) { $$('.tool-tab').forEach(button => { const selected=button===toolTab;button.classList.toggle('active',selected);button.setAttribute('aria-selected',String(selected)); }); $$('[data-tool-panel]').forEach(panel => panel.hidden=panel.dataset.toolPanel!==toolTab.dataset.toolTab); return; }
     const pageColor = event.target.closest('[data-page-color]'); if (pageColor) { diaryEntry().pageColor = pageColor.dataset.pageColor; saveEntry(); render(); return; }
@@ -421,6 +440,7 @@
     playSound('tap');
   });
   document.addEventListener('submit', event => {
+    if (window.KawaiiGoals && window.KawaiiGoals.handleSubmit(event, { state, render, persist, toast, awardReward })) return;
     if(event.target.id==='event-form'){event.preventDefault();const d=new FormData(event.target);state.events.push({id:uid('event'),title:String(d.get('title')).trim(),date:state.selectedDate,time:String(d.get('time')||''),duration:Math.max(5,Number(d.get('duration'))||30),color:String(d.get('color')),repeat:String(d.get('repeat')),note:String(d.get('note')||'').trim()});render();toast('Событие добавлено в календарь.');}
     
     if(event.target.id==='goal-form'){event.preventDefault();const d=new FormData(event.target),title=String(d.get('title')).trim();if(title){state.goals.unshift({id:uid('goal'),title,description:String(d.get('description')||'').trim(),deadline:String(d.get('deadline')||''),steps:[]});render();toast('Цель добавлена.');}}
