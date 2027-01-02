@@ -10,6 +10,5 @@ for (const file of ['manifest.webmanifest', 'service-worker.js']) await copyFile
 await copyFileToDist('js/pwa-register.js');
 const common = { bundle: true, platform: 'browser', target: ['es2022'], minify: true, sourcemap: true, legalComments: 'none' };
 await build({ ...common, entryPoints: ['js/app.js'], outfile: 'dist/js/app.js', format: 'iife' });
-await build({ ...common, entryPoints: ['js/goals.js'], outfile: 'dist/js/goals.js', format: 'iife' });
 await build({ ...common, entryPoints: ['js/cloud-sync.js'], outfile: 'dist/js/cloud-sync.js', format: 'esm' });
 console.log('Готово: приложение собрано в dist/.');
