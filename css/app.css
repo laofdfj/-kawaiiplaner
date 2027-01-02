@@ -56,3 +56,5 @@ body{background:radial-gradient(ellipse at 75% 16%,#fff5fb 0,transparent 42%),#f
 .home-bank-calendar-blank{display:block}
 @media(max-width:900px){.diary-layout{grid-template-columns:1fr}}
 @media(max-width:600px){.block-drag-handle{left:1px;top:3px;width:22px;height:24px}.book-spread .diary-block{padding-left:25px}.home-bank-calendar{width:min(270px,calc(100vw - 54px))}}
+
+.diary-block:not(.free-item){padding-left:32px}
