@@ -1,8 +1,8 @@
-const CACHE = 'kawaii-planner-shell-v1';
+const CACHE = 'kawaii-planner-shell-v2';
 const SHELL = [
   './', './index.html', './manifest.webmanifest',
   './css/app.css', './css/theme.css', './css/cloud-sync.css',
-  './js/app.js', './js/cloud-sync.js', './js/pwa-register.js',
+  './js/goals.js', './js/app.js', './js/cloud-sync.js', './js/pwa-register.js',
   './images/character.png', './images/coin-stack.png'
 ];
 self.addEventListener('install', event => {
