@@ -1,7 +1,7 @@
 import { cp, mkdir, rm, copyFile } from 'node:fs/promises';
 import { build } from 'esbuild';
-const copy = name => cp('../' + name, 'dist/' + name, { recursive: true });
-const copyFileToDist = name => copyFile('../' + name, 'dist/' + name);
+const copy = name => cp(name, 'dist/' + name, { recursive: true });
+const copyFileToDist = name => copyFile(name, 'dist/' + name);
 await rm('dist', { recursive: true, force: true });
 await mkdir('dist/js', { recursive: true });
 await copyFileToDist('index.html');
