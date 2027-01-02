@@ -1,0 +1,12 @@
+[package]
+name = "kawaii-planner"
+version = "1.0.0"
+description = "Kawaii Planner desktop app"
+authors = ["Kawaii Planner"]
+edition = "2021"
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+tauri = { version = "2", features = [] }
