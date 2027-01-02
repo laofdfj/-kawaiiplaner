@@ -168,7 +168,7 @@ import { createClient } from '@supabase/supabase-js';
         revision = 0;
         nativeSetItem.call(localStorage, USER_STORAGE, user.id);
         await saveCloud();
-      } else if ((pending && lastUser === user.id) || (lastUser && lastUser !== user.id && hasContent(readLocal()))) {
+      } else if ((pending && lastUser === user.id) || (lastUser !== user.id && hasContent(readLocal()))) {
         await resolveConflict(remote);
       } else applyRemote(remote);
       nativeSetItem.call(localStorage, USER_STORAGE, user.id);
