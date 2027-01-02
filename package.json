@@ -1,0 +1,25 @@
+{
+  "name": "kawaii-planner",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "dev": "npm run build && node scripts/serve.mjs",
+    "cap:sync": "npm run build && cap sync",
+    "android:add": "cap add android",
+    "android:open": "cap open android",
+    "tauri:dev": "tauri dev",
+    "tauri:build": "tauri build --bundles nsis,msi"
+  },
+  "dependencies": {
+    "@supabase/supabase-js": "2.121.0"
+  },
+  "devDependencies": {
+    "@capacitor/android": "9.2.1",
+    "@capacitor/cli": "9.2.1",
+    "@capacitor/core": "9.2.1",
+    "@tauri-apps/cli": "2.13.1",
+    "esbuild": "0.28.2"
+  }
+}

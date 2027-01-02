@@ -1,0 +1,16 @@
+{
+  "id": "./",
+  "name": "Kawaii Planner",
+  "short_name": "Kawaii Planner",
+  "description": "Уютный планер-квест с календарём, дневником и личными наградами.",
+  "lang": "ru",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#fff9f6",
+  "theme_color": "#fff9f6",
+  "icons": [
+    { "src": "./images/character.png", "sizes": "any", "type": "image/png", "purpose": "any" }
+  ]
+}
