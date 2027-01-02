@@ -58,3 +58,111 @@ body{background:radial-gradient(ellipse at 75% 16%,#fff5fb 0,transparent 42%),#f
 @media(max-width:600px){.block-drag-handle{left:1px;top:3px;width:22px;height:24px}.book-spread .diary-block{padding-left:25px}.home-bank-calendar{width:min(270px,calc(100vw - 54px))}}
 
 .diary-block:not(.free-item){padding-left:32px}
+
+/* Kawaii Planner: wider diary workspace and goal tree system. */
+.view-root.diary-wide-view{max-width:none;width:100%;padding-left:clamp(12px,2.2vw,34px);padding-right:clamp(12px,2.2vw,34px)}
+.diary-layout{display:flex;flex-direction:column;gap:12px;width:100%}
+.diary-date-panel{width:100%;padding:10px 14px}
+.diary-date-panel h2{margin-bottom:7px}
+.diary-date-list{display:flex;flex-wrap:nowrap;overflow-x:auto;gap:6px;scrollbar-width:thin}
+.diary-date{min-width:max-content;padding:8px 11px}
+.book-area{width:100%;min-width:0}
+.book-spread{width:100%;min-height:clamp(620px,78vh,980px);grid-template-columns:minmax(0,1fr) 18px minmax(0,1fr);padding:24px}
+.book-page{padding:30px clamp(22px,3vw,48px) 48px}
+.page-blocks{min-height:clamp(500px,66vh,820px);gap:13px}
+.book-spread .diary-block{padding-top:11px;padding-bottom:11px}
+.book-spread .block-content{min-height:25px}
+.book-spread .diary-block.text-frame.frame-soft{background:#fffafc;border:1px solid #f1e4ed;box-shadow:0 2px 6px #79566d0a}
+.book-spread .diary-block.text-frame.frame-lined{background:repeating-linear-gradient(to bottom,transparent 0,transparent 27px,#dce5f0 28px);border:1px solid #dfe7ef}
+.book-spread .diary-block.text-frame.frame-dashed{background:transparent;border:1px dashed #d7b8d4}
+.book-spread .diary-block.text-frame.frame-none{background:transparent!important;border:1px solid transparent!important;box-shadow:none!important}
+.book-spread .diary-block.text-frame.frame-none:hover{background:transparent!important;border-color:transparent!important}
+.diary-wide-view .diary-save-hint{margin-bottom:18px}
+.goal-overview{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:14px 16px;border:1px solid #f0dfeb;border-radius:16px;background:linear-gradient(110deg,#fff,#fff8fc);box-shadow:0 4px 0 #f6e8f1}
+.goal-overview>div{min-width:90px;display:grid;gap:2px;padding:0 12px;border-right:1px solid #f0e5ee}
+.goal-overview>div span{color:#a18fa0;font-size:9px}
+.goal-overview>div b{color:#79556f;font:800 19px Manrope}
+.goal-overview>.button{margin-left:auto}
+.goal-tree-list{display:grid;gap:14px;margin-top:16px}
+.goal-tree-node{position:relative;padding-left:12px;border-left:1px solid #ead8e7}
+.book-spread .diary-block{cursor:default}.book-spread .diary-block.free-item{cursor:grab}
+.goal-node-card{padding:14px 16px;border:1px solid #efdfeb;border-radius:15px;background:#fff;box-shadow:0 4px 0 #f7eaf2}
+.goal-node-card.status-completed{background:#fbfdfb;border-color:#dcebdd}
+.goal-node-header{display:flex;align-items:center;gap:10px}
+.goal-collapse{width:26px;height:26px;flex:none;border:0;border-radius:8px;background:#f8eff7;color:#866486;font-weight:800}
+.goal-node-heading{min-width:0;flex:1}
+.goal-node-type{display:block;color:#b092b0;font-size:8px;font-weight:800;letter-spacing:1px;text-transform:uppercase}
+.goal-node-heading h3{margin:2px 0 0;color:#6b4c66;font:800 14px Manrope;overflow-wrap:anywhere}
+.goal-node-status,.goal-cycle-status{padding:5px 8px;border-radius:99px;background:#f8f2f7;color:#927990;font-size:9px;font-weight:700;white-space:nowrap}
+.goal-node-card.status-completed .goal-node-status,.goal-cycle-status.completed{background:#e8f3e8;color:#638469}
+.goal-node-status{margin-left:auto}
+.goal-node-why,.goal-node-summary,.goal-node-description,.goal-node-criteria{margin:10px 0 0;color:#8f8090;font-size:10px;line-height:1.55}
+.goal-node-why{padding:9px 11px;border-radius:10px;background:#fff8fc}
+.goal-node-criteria{padding:8px 10px;border-left:2px solid #d9b8d6}
+.goal-node-deadline,.goal-node-bonus{display:inline-block;margin:8px 10px 0 0;color:#9a8398;font-size:9px}
+.goal-progress-meta{display:flex;justify-content:space-between;margin-top:11px;color:#a08f9f;font-size:9px}
+.goal-progress-meta b{color:#88658a}
+.goal-progress-track{height:5px;margin-top:5px;overflow:hidden;border-radius:20px;background:#f0e8ef}
+.goal-progress-track i{display:block;height:100%;border-radius:20px;background:linear-gradient(90deg,#c59ac8,#e8a9c2)}
+.goal-node-actions,.goal-cycle-controls{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-top:11px}
+.goal-node-actions .button{padding:7px 9px;font-size:9px}
+.goal-node-actions .icon-button{width:26px;height:26px}
+.goal-node-children{display:grid;gap:10px;margin-top:13px}
+.goal-collapsed-hint{display:block;margin-top:8px;color:#ac9baa;font-size:9px}
+.goal-cycle-card{margin-top:11px;padding:11px 12px;border:1px solid #eee4ee;border-radius:12px;background:#fffcff}
+.goal-cycle-card>header{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.goal-cycle-card>header b,.goal-cycle-card>header small{display:block}
+.goal-cycle-card>header b{color:#70566d;font-size:10px}
+.goal-cycle-card>header small{margin-top:3px;color:#a395a3;font-size:9px}
+.goal-cycle-progress{display:block;margin-top:7px;color:#a08e9f;font-size:9px}
+.goal-cycle-controls{margin-top:8px}
+.goal-cycle-controls .button{padding:6px 9px;font-size:9px}
+.goal-checkpoint{margin-top:11px;padding:12px;border:1px solid #e8d9ef;border-radius:11px;background:#fbf7ff}
+.goal-checkpoint>b{color:#795d87;font:800 10px Manrope}
+.goal-checkpoint p{margin:4px 0 8px;color:#8e7d93;font-size:10px}
+.goal-checkpoint button{margin:3px 4px 0 0}
+.goal-empty{padding:35px 20px;text-align:center;border:1px dashed #e7d4e4;border-radius:17px;background:#fffafd}
+.goal-empty>span{display:block;font-size:30px}
+.goal-empty b{display:block;margin-top:8px;color:#795b75;font:800 13px Manrope}
+.goal-empty p{max-width:460px;margin:6px auto 13px;color:#a18fa0;font-size:10px;line-height:1.5}
+.goal-drafts{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:12px}
+.goal-drafts h2{width:100%;margin:0;color:#8a7087;font:800 11px Manrope}
+.goal-draft-card{display:grid;gap:3px;min-width:180px;padding:10px 12px;text-align:left;border:1px dashed #ddc7dc;border-radius:12px;background:#fffafd;color:#70576e}
+.goal-draft-card span,.goal-draft-card small{color:#ac94a9;font-size:8px}
+.goal-draft-card b{font-size:10px}
+.goal-modal{width:min(640px,100%);max-height:min(90vh,900px);overflow:auto}
+.goal-modal h2{margin:0 0 7px;color:#74506e;font:800 19px Manrope}
+.goal-modal label{display:grid;gap:5px;margin-top:12px;color:#826a80;font-size:10px;font-weight:700}
+.goal-modal .textarea{min-height:68px}
+.goal-wizard-modal .goal-modal{max-width:640px}
+.goal-wizard-progress{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;color:#b28fad;font-size:9px;font-weight:800;letter-spacing:.8px}
+.goal-wizard-progress b{color:#876785;letter-spacing:0}
+.goal-wizard-step[hidden]{display:none}
+.goal-wizard-step p,.goal-modal>p{margin:5px 0 15px;color:#a08fa0;font-size:10px;line-height:1.55}
+.goal-field-hint{color:#ab9dab;font-size:8px;font-weight:400}
+.goal-wizard-footer{display:flex;align-items:center;gap:7px;flex-wrap:wrap;margin-top:17px;padding-top:12px;border-top:1px solid #f0e7ef}
+.goal-wizard-footer button{font-size:9px}
+.goal-wizard-spacer{flex:1}
+.goal-date-trigger{margin-top:6px}
+.goal-date-calendar{position:relative;z-index:5;width:min(310px,100%);margin-top:7px;padding:11px;border:1px solid #ead9e9;border-radius:13px;background:#fff;box-shadow:0 8px 24px #60405e18}
+.goal-date-calendar[hidden]{display:none}
+.goal-calendar-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;color:#765a76;font-size:11px}
+.goal-calendar-head button{width:27px;height:27px;border:0;border-radius:8px;background:#f5edf6;color:#806582;font-size:16px}
+.goal-calendar-weekdays,.goal-calendar-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px;text-align:center}
+.goal-calendar-weekdays{margin-bottom:4px;color:#ad9cad;font-size:8px}
+.goal-calendar-day,.goal-calendar-blank{min-height:29px}
+.goal-calendar-day{border:0;border-radius:8px;background:transparent;color:#705e70;font-size:10px}
+.goal-calendar-day.today{box-shadow:inset 0 0 0 1px #d6b3d5}
+.goal-calendar-day.selected{background:#ebdcef;color:#694b73;font-weight:800}
+.goal-cycle-grid{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+@media(max-width:900px){.view-root.diary-wide-view{padding-left:12px;padding-right:12px}.book-spread{min-height:clamp(560px,72vh,820px);padding:14px}.book-page{padding:22px 18px 42px}.page-blocks{min-height:500px}}
+@media(max-width:600px){.view-root.diary-wide-view{padding:12px 7px 86px}.book-spread{min-height:520px;grid-template-columns:minmax(0,1fr) 9px minmax(0,1fr);padding:6px}.book-page{padding:13px 8px 34px}.page-blocks{min-height:440px;padding-top:11px}.book-spread .diary-block{padding-left:25px;padding-right:23px}.goal-tree-node{margin-left:5px;padding-left:7px}.goal-overview{padding:10px}.goal-overview>div{min-width:72px;padding:0 7px}.goal-overview>.button{width:100%;margin:5px 0 0}.goal-node-card{padding:11px}.goal-node-heading h3{font-size:12px}.goal-node-status{font-size:8px}.goal-modal{padding:17px}.goal-wizard-footer{gap:5px}.goal-wizard-footer button{padding:8px}.goal-cycle-grid{grid-template-columns:1fr 1fr}}
+@media(prefers-reduced-motion:reduce){.goal-node-card,.goal-tree-node{animation:none!important;transition:none!important}}
+
+.goal-cycle-quests{display:grid;gap:5px;margin-top:8px}
+.goal-cycle-quest{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:7px 8px;border-radius:9px;background:#fff}
+.goal-cycle-quest>span{display:grid;gap:2px;min-width:0}
+.goal-cycle-quest small{color:#aa99a9;font-size:8px}
+.goal-cycle-quest b{color:#7a6679;font-size:9px;overflow-wrap:anywhere}
+.goal-cycle-quest.done b{text-decoration:line-through;color:#9eaa9f}
+.goal-cycle-quest .button{flex:none;padding:6px 8px;font-size:8px}

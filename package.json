@@ -4,13 +4,14 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "build": "node scripts/build.mjs",
+    "build": "npm run test:goals && node scripts/build.mjs",
     "dev": "npm run build && node scripts/serve.mjs",
     "cap:sync": "npm run build && cap sync",
     "android:add": "cap add android",
     "android:open": "cap open android",
     "tauri:dev": "tauri dev",
-    "tauri:build": "tauri build --bundles nsis,msi"
+    "tauri:build": "tauri build --bundles nsis,msi",
+    "test:goals": "node scripts/test-goals.mjs"
   },
   "dependencies": {
     "@supabase/supabase-js": "2.121.0"
