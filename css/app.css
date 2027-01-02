@@ -158,3 +158,11 @@ body{background:radial-gradient(ellipse at 75% 16%,#fff5fb 0,transparent 42%),#f
 @media(max-width:900px){.view-root.diary-wide-view{padding-left:12px;padding-right:12px}.book-spread{min-height:clamp(560px,72vh,820px);padding:14px}.book-page{padding:22px 18px 42px}.page-blocks{min-height:500px}}
 @media(max-width:600px){.view-root.diary-wide-view{padding:12px 7px 86px}.book-spread{min-height:520px;grid-template-columns:minmax(0,1fr) 9px minmax(0,1fr);padding:6px}.book-page{padding:13px 8px 34px}.page-blocks{min-height:440px;padding-top:11px}.book-spread .diary-block{padding-left:25px;padding-right:23px}.goal-tree-node{margin-left:5px;padding-left:7px}.goal-overview{padding:10px}.goal-overview>div{min-width:72px;padding:0 7px}.goal-overview>.button{width:100%;margin:5px 0 0}.goal-node-card{padding:11px}.goal-node-heading h3{font-size:12px}.goal-node-status{font-size:8px}.goal-modal{padding:17px}.goal-wizard-footer{gap:5px}.goal-wizard-footer button{padding:8px}.goal-cycle-grid{grid-template-columns:1fr 1fr}}
 @media(prefers-reduced-motion:reduce){.goal-node-card,.goal-tree-node{animation:none!important;transition:none!important}}
+
+.goal-cycle-quests{display:grid;gap:5px;margin-top:8px}
+.goal-cycle-quest{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:7px 8px;border-radius:9px;background:#fff}
+.goal-cycle-quest>span{display:grid;gap:2px;min-width:0}
+.goal-cycle-quest small{color:#aa99a9;font-size:8px}
+.goal-cycle-quest b{color:#7a6679;font-size:9px;overflow-wrap:anywhere}
+.goal-cycle-quest.done b{text-decoration:line-through;color:#9eaa9f}
+.goal-cycle-quest .button{flex:none;padding:6px 8px;font-size:8px}
