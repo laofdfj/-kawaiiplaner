@@ -84,7 +84,8 @@ body{background:radial-gradient(ellipse at 75% 16%,#fff5fb 0,transparent 42%),#f
 .goal-overview>div b{color:#79556f;font:800 19px Manrope}
 .goal-overview>.button{margin-left:auto}
 .goal-tree-list{display:grid;gap:14px;margin-top:16px}
-.goal-tree-node{position:relative;margin-left:calc(min(var(--depth,0),5)*16px);padding-left:12px;border-left:1px solid #ead8e7}
+.goal-tree-node{position:relative;padding-left:12px;border-left:1px solid #ead8e7}
+.book-spread .diary-block{cursor:default}.book-spread .diary-block.free-item{cursor:grab}
 .goal-node-card{padding:14px 16px;border:1px solid #efdfeb;border-radius:15px;background:#fff;box-shadow:0 4px 0 #f7eaf2}
 .goal-node-card.status-completed{background:#fbfdfb;border-color:#dcebdd}
 .goal-node-header{display:flex;align-items:center;gap:10px}
