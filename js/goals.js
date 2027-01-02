@@ -313,9 +313,10 @@
     const children = node.children || [];
     const childMarkup = collapsed ? '' : children.map(child => renderNode(state, child, depth + 1)).join('');
     const cycles = (node.cycles || []).map(cycle => renderCycle(state, node, cycle)).join('');
+    const hasOpenCycle = (node.cycles || []).some(cycle => ['active', 'paused', 'checkpoint_due'].includes(cycle.status));
     const isRoot = node.type === 'goal';
     let actions = '<button class="button soft tiny" data-goal-add-child="' + escapeHtml(node.id) + '" data-child-type="milestone">＋ Этап</button><button class="button soft tiny" data-goal-add-child="' + escapeHtml(node.id) + '" data-child-type="action">＋ Действие</button>';
-    if (node.type === 'action' && node.status !== 'completed') actions += '<button class="button soft tiny" data-goal-start-cycle="' + escapeHtml(node.id) + '">＋ Цикл квестов</button>';
+    if (node.type === 'action' && node.status === 'active' && !hasOpenCycle) actions += '<button class="button soft tiny" data-goal-start-cycle="' + escapeHtml(node.id) + '">＋ Цикл квестов</button>';
     if (node.status === 'completed') actions += '<button class="button soft tiny" data-goal-reopen="' + escapeHtml(node.id) + '">Вернуть в работу</button>';
     else actions += '<button class="button soft tiny" data-goal-node-complete="' + escapeHtml(node.id) + '">Завершить</button>';
     if (node.status === 'paused') actions += '<button class="button soft tiny" data-goal-node-resume="' + escapeHtml(node.id) + '">Возобновить</button>';
@@ -492,7 +493,12 @@
     if (addChild) { openNodeModal(state, addChild.dataset.goalAddChild, addChild.dataset.childType || 'milestone'); return true; }
 
     const startCycle = event.target.closest('[data-goal-start-cycle]');
-    if (startCycle) { openCycleModal(state, startCycle.dataset.goalStartCycle); return true; }
+    if (startCycle) {
+      const info = findNode(state, startCycle.dataset.goalStartCycle);
+      if (info && !(info.node.cycles || []).some(cycle => ['active', 'paused', 'checkpoint_due'].includes(cycle.status))) openCycleModal(state, info.node.id);
+      else ctx.toast('У этого действия уже есть незавершённый цикл.');
+      return true;
+    }
 
     const openQuest = event.target.closest('[data-goal-open-quest]');
     if (openQuest) { ctx.state.selectedDate = openQuest.dataset.goalOpenQuest; if (ctx.setView) ctx.setView('today'); else { ctx.persist(); ctx.render(); } return true; }
