@@ -215,7 +215,8 @@
     const info = findNode(state, nodeId);
     if (!info) return;
     const cycle = existingCycle || {};
-    const startDate = cycle.startDate && cycle.status === 'active' ? cycle.startDate : (existingCycle ? addDays(cycle.endDate || todayKey(), 1) : todayKey());
+    const nextCycleDate = addDays(cycle.endDate || todayKey(), 1);
+    const startDate = existingCycle ? (nextCycleDate > todayKey() ? nextCycleDate : todayKey()) : todayKey();
     cycleCalendarMonth = parseDate(startDate);
     const options = (state.bank || []).map(item => '<option value="' + escapeHtml(item.id) + '">' + escapeHtml(item.title) + ' · ' + (Number(item.xp) || 3) + ' XP</option>').join('');
     const taskLines = Array.isArray(cycle.taskTitles) ? cycle.taskTitles.join('\n') : '';
@@ -477,10 +478,6 @@
       if (!item) return true;
       const cycle = item.node.cycles.find(entry => entry.id === cycleId);
       if (answer === 'continue') {
-        cycle.status = 'continued';
-        cycle.checkpoint = cycle.checkpoint || {};
-        cycle.checkpoint.answer = 'continue';
-        archiveOpenCycleTasks(state, cycle);
         openCycleModal(state, item.node.id, cycle);
       } else {
         const early = answer === 'early';
@@ -649,7 +646,7 @@
       const sourceCycleId = String(data.get('sourceCycleId') || '');
       if (sourceCycleId) {
         const old = (info.node.cycles || []).find(cycle => cycle.id === sourceCycleId);
-        if (old) { old.status = 'continued'; old.checkpoint = old.checkpoint || {}; old.checkpoint.answer = 'continue'; }
+        if (old) { old.status = 'continued'; old.checkpoint = old.checkpoint || {}; old.checkpoint.answer = 'continue'; archiveOpenCycleTasks(ctx.state, old); }
       }
       const cycleNumber = Math.max(0, ...(info.node.cycles || []).map(cycle => Number(cycle.number) || 0)) + 1;
       const cycle = {
