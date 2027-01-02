@@ -288,6 +288,8 @@
 
   function renderCycle(state, node, cycle) {
     const tasks = findQuestTasks(state, cycle.id);
+    const datedTasks = Object.entries(state.days || {}).flatMap(([date, items]) => (Array.isArray(items) ? items : []).filter(task => task.goalCycleId === cycle.id).map(task => ({ date, task }))).sort((a, b) => a.date.localeCompare(b.date));
+    const taskMarkup = datedTasks.map(({ date, task }) => '<div class="goal-cycle-quest ' + (task.done ? 'done' : '') + '"><span><small>' + fmtDate(date) + '</small><b>' + escapeHtml(task.title) + '</b></span><button type="button" class="button soft tiny" data-goal-open-quest="' + date + '">' + (task.done ? 'Посмотреть' : 'Открыть день') + '</button></div>').join('');
     const completed = tasks.filter(task => task.done).length;
     const total = tasks.length;
     const statusLabels = { active: 'Идёт', checkpoint_due: 'Нужна контрольная точка', paused: 'На паузе', continued: 'Продолжен новым циклом', completed: 'Завершён', cancelled: 'Отменён' };
@@ -300,7 +302,7 @@
     } else if (cycle.status === 'paused') {
       controls = '<button class="button soft tiny" data-goal-resume-cycle="' + escapeHtml(cycle.id) + '">Продолжить цикл</button>';
     }
-    return '<article class="goal-cycle-card"><header><div><b>' + escapeHtml(cycle.title || node.title) + '</b><small>' + fmtDate(cycle.startDate) + ' – ' + fmtDate(cycle.endDate) + '</small></div><span class="goal-cycle-status ' + escapeHtml(cycle.status) + '">' + (statusLabels[cycle.status] || 'Запланирован') + '</span></header><div class="goal-progress-track"><i style="width:' + progress + '%"></i></div><small class="goal-cycle-progress">' + completed + ' из ' + total + ' квестов · ' + progress + '% · +' + (Number(cycle.rewardAmount) || 3) + ' XP / монет за день</small><div class="goal-cycle-controls">' + controls + '</div></article>';
+    return '<article class="goal-cycle-card"><header><div><b>' + escapeHtml(cycle.title || node.title) + '</b><small>' + fmtDate(cycle.startDate) + ' – ' + fmtDate(cycle.endDate) + '</small></div><span class="goal-cycle-status ' + escapeHtml(cycle.status) + '">' + (statusLabels[cycle.status] || 'Запланирован') + '</span></header><div class="goal-progress-track"><i style="width:' + progress + '%"></i></div><small class="goal-cycle-progress">' + completed + ' из ' + total + ' квестов · ' + progress + '% · +' + (Number(cycle.rewardAmount) || 3) + ' XP / монет за день</small><div class="goal-cycle-quests">' + taskMarkup + '</div><div class="goal-cycle-controls">' + controls + '</div></article>';
   }
 
   function renderNode(state, node, depth) {
@@ -491,6 +493,9 @@
 
     const startCycle = event.target.closest('[data-goal-start-cycle]');
     if (startCycle) { openCycleModal(state, startCycle.dataset.goalStartCycle); return true; }
+
+    const openQuest = event.target.closest('[data-goal-open-quest]');
+    if (openQuest) { ctx.state.selectedDate = openQuest.dataset.goalOpenQuest; if (ctx.setView) ctx.setView('today'); else { ctx.persist(); ctx.render(); } return true; }
 
     const checkpoint = event.target.closest('[data-goal-checkpoint]');
     if (checkpoint) {
