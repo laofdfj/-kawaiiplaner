@@ -334,6 +334,21 @@
   }
   function editDiaryBlock(id) { const block = diaryEntry().blocks.find(item => item.id === id); if (!block || block.type === 'image') return; const title = { heading: 'Заголовок', text: 'Текст', quote: 'Цитата', subheading: 'Подзаголовок' }[block.type] || 'Текст'; promptBlock(title, block.text, value => { if (value === null) return; block.text = value; saveEntry(); render(); }); }
   function reorderBlock(id, offset) { const blocks = diaryEntry().blocks, index = blocks.findIndex(block => block.id === id), target = index + offset; if (index < 0 || target < 0 || target >= blocks.length) return; [blocks[index], blocks[target]] = [blocks[target], blocks[index]]; saveEntry(); render(); }
+  function moveDiaryBlock(id, page, targetId, after) {
+    const blocks = diaryEntry().blocks, from = blocks.findIndex(block => block.id === id);
+    if (from < 0) return;
+    const moved = blocks.splice(from, 1)[0];
+    moved.page = page;
+    let insertAt = targetId ? blocks.findIndex(item => item.id === targetId) : -1;
+    if (insertAt >= 0) insertAt += after ? 1 : 0;
+    else {
+      const pageIndexes = blocks.reduce((indexes, item, index) => { if ((item.page || 'right') === page) indexes.push(index); return indexes; }, []);
+      insertAt = pageIndexes.length ? pageIndexes[pageIndexes.length - 1] + 1 : blocks.length;
+    }
+    blocks.splice(insertAt, 0, moved);
+    saveEntry();
+    render();
+  }
   function highlightSelection(color) { const selection = window.getSelection(); if (!selection || selection.isCollapsed) { toast('Сначала выдели слова на странице.'); return; } const range = selection.getRangeAt(0); const mark = document.createElement('mark'); mark.className = color === 'clear' ? '' : `mark-${color}`; try { range.surroundContents(mark); const block = range.commonAncestorContainer.parentElement?.closest('.diary-block'); if (block) { const item = diaryEntry().blocks.find(x => x.id === block.dataset.blockId); if (item) item.html = block.innerHTML.replace(/<div class="block-tools">[\s\S]*?<\/div>/, ''); } saveEntry(); } catch { toast('Выдели фрагмент внутри одного текстового блока.'); } }
 
   document.addEventListener('click', event => {
@@ -441,12 +456,51 @@
   document.addEventListener('pointerdown', event => { const card = event.target.closest('.home-sticky-note'); if (!card || !event.target.closest('header') || event.target.closest('button')) return; const stage = card.parentElement, rect = stage.getBoundingClientRect(); movingNote = { card, stage, rect, note: state.stickyNotes.find(item => item.id === card.dataset.sticky) }; card.setPointerCapture?.(event.pointerId); event.preventDefault(); });
   document.addEventListener('pointermove', event => { if (!movingNote) return; const { card, rect } = movingNote; const maxX = Math.min(Math.max(0, rect.width - card.offsetWidth), rect.width * (window.innerWidth <= 680 ? 0.45 : 0.70)); const maxY = Math.min(Math.max(0, rect.height - card.offsetHeight), rect.height * 0.38); const x = Math.max(0, Math.min(maxX, event.clientX - rect.left - card.offsetWidth / 2)); const y = Math.max(0, Math.min(maxY, event.clientY - rect.top - 14)); card.style.left = `${rect.width ? x / rect.width * 100 : 0}%`; card.style.top = `${rect.height ? y / rect.height * 100 : 0}%`; if (movingNote.note) { movingNote.note.x = rect.width ? x / rect.width * 100 : 0; movingNote.note.y = rect.height ? y / rect.height * 100 : 0; } });
   document.addEventListener('pointerup', () => { if (movingNote) { persist(); movingNote = null; } });
-  let draggedId = null;
-  document.addEventListener('dragstart', event => { const block = event.target.closest('.diary-block'); if (!block) return; draggedId = block.dataset.blockId; block.classList.add('dragging'); event.dataTransfer.effectAllowed = 'move'; event.dataTransfer.setData('text/plain', draggedId); });
-  document.addEventListener('dragend', event => { event.target.closest('.diary-block')?.classList.remove('dragging'); $$('.diary-block.drag-target').forEach(block => block.classList.remove('drag-target')); draggedId = null; });
-  document.addEventListener('dragover', event => { const page=event.target.closest('.page-blocks'),target=event.target.closest('.diary-block'); if (!page || !draggedId || target?.dataset.blockId === draggedId) return; event.preventDefault(); target?.classList.add('drag-target'); });
-  document.addEventListener('dragleave', event => event.target.closest('.diary-block')?.classList.remove('drag-target'));
-  document.addEventListener('drop', event => { const page=event.target.closest('.page-blocks'),target=event.target.closest('.diary-block');if(!page||!draggedId)return;event.preventDefault();const blocks=diaryEntry().blocks,from=blocks.findIndex(x=>x.id===draggedId);if(from<0)return;const [block]=blocks.splice(from,1);block.page=page.dataset.page;let at;if(target&&target.dataset.blockId!==draggedId){at=blocks.findIndex(x=>x.id===target.dataset.blockId);if(at>=0&&event.clientY>target.getBoundingClientRect().top+target.offsetHeight/2)at++;}else{const ix=blocks.map((x,i)=>x.page===page.dataset.page?i:-1).filter(i=>i>=0);at=ix.length?ix[ix.length-1]+1:blocks.length;}blocks.splice(at<0?blocks.length:at,0,block);saveEntry();render();});
+  let diaryTextDrag = null;
+  function clearDiaryTextDrag() {
+    if (!diaryTextDrag) return;
+    diaryTextDrag.card.classList.remove('dragging');
+    $$('.diary-block.drag-target').forEach(block => block.classList.remove('drag-target'));
+    $$('.page-blocks.drag-over').forEach(page => page.classList.remove('drag-over'));
+    diaryTextDrag = null;
+  }
+  document.addEventListener('pointerdown', event => {
+    const handle = event.target.closest('[data-block-drag]');
+    if (!handle) return;
+    const card = handle.closest('.diary-block'), block = diaryEntry().blocks.find(item => item.id === handle.dataset.blockDrag);
+    if (!card || !block) return;
+    diaryTextDrag = { id: block.id, card, pointerId: event.pointerId, startX: event.clientX, startY: event.clientY, moved: false };
+    card.classList.add('dragging');
+    handle.setPointerCapture?.(event.pointerId);
+    event.preventDefault();
+  });
+  document.addEventListener('pointermove', event => {
+    const drag = diaryTextDrag;
+    if (!drag || event.pointerId !== drag.pointerId) return;
+    if (!drag.moved && Math.hypot(event.clientX - drag.startX, event.clientY - drag.startY) < 6) return;
+    drag.moved = true;
+    const underneath = document.elementFromPoint(event.clientX, event.clientY);
+    const targetCard = underneath?.closest('.diary-block');
+    const targetPage = targetCard?.closest('.page-blocks') || underneath?.closest('.page-blocks');
+    $$('.diary-block.drag-target').forEach(block => block.classList.remove('drag-target'));
+    $$('.page-blocks.drag-over').forEach(page => page.classList.remove('drag-over'));
+    if (targetCard && targetCard !== drag.card) targetCard.classList.add('drag-target');
+    else if (targetPage) targetPage.classList.add('drag-over');
+  });
+  document.addEventListener('pointerup', event => {
+    const drag = diaryTextDrag;
+    if (!drag || event.pointerId !== drag.pointerId) return;
+    const underneath = document.elementFromPoint(event.clientX, event.clientY);
+    const targetCard = underneath?.closest('.diary-block');
+    const targetPage = targetCard?.closest('.page-blocks') || underneath?.closest('.page-blocks');
+    const shouldMove = drag.moved && targetPage && targetCard !== drag.card;
+    const targetId = targetCard?.dataset.blockId || null;
+    const after = Boolean(targetCard && event.clientY > targetCard.getBoundingClientRect().top + targetCard.offsetHeight / 2);
+    const page = targetPage?.dataset.page;
+    clearDiaryTextDrag();
+    if (shouldMove) moveDiaryBlock(drag.id, page, targetId, after);
+  });
+  document.addEventListener('pointercancel', event => { if (diaryTextDrag && event.pointerId === diaryTextDrag.pointerId) clearDiaryTextDrag(); });
   document.addEventListener('keydown', event => { if (event.key === 'Escape') { $('.modal-backdrop')?.remove(); closeGameMenu(); } });
   render();
   document.documentElement.dataset.theme=state.theme;
