@@ -1,0 +1,14 @@
+import { cp, mkdir, rm, copyFile } from 'node:fs/promises';
+import { build } from 'esbuild';
+const copy = name => cp('../' + name, 'dist/' + name, { recursive: true });
+const copyFileToDist = name => copyFile('../' + name, 'dist/' + name);
+await rm('dist', { recursive: true, force: true });
+await mkdir('dist/js', { recursive: true });
+await copyFileToDist('index.html');
+for (const dir of ['css', 'images', 'sounds']) await copy(dir);
+for (const file of ['manifest.webmanifest', 'service-worker.js']) await copyFileToDist(file);
+await copyFileToDist('js/pwa-register.js');
+const common = { bundle: true, platform: 'browser', target: ['es2022'], minify: true, sourcemap: true, legalComments: 'none' };
+await build({ ...common, entryPoints: ['js/app.js'], outfile: 'dist/js/app.js', format: 'iife' });
+await build({ ...common, entryPoints: ['js/cloud-sync.js'], outfile: 'dist/js/cloud-sync.js', format: 'esm' });
+console.log('Готово: приложение собрано в dist/.');
