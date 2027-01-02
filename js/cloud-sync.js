@@ -17,23 +17,30 @@ import { createClient } from '@supabase/supabase-js';
   let saveTimer = null, saving = false, saveAgain = false, applyingRemote = false, conflictOpen = false, lastUpdatedAt = null;
 
   const widget = document.createElement('div');
-  widget.className = 'cloud-widget';
-  widget.innerHTML = '<button class="cloud-widget-toggle" type="button" aria-expanded="false" aria-label="Облачная синхронизация">☁</button>' +
-    '<section class="cloud-widget-panel" aria-label="Облачное сохранение" hidden>' +
-    '<header class="cloud-widget-header"><div><b>Облачное сохранение</b><small>Синхронизация телефона и компьютера</small></div><button type="button" class="cloud-widget-close" aria-label="Закрыть">×</button></header>' +
-    '<div class="cloud-widget-status" data-state="local">Только на устройстве</div><p class="cloud-widget-detail">Локальная копия работает и без интернета.</p>' +
-    '<label for="cloud-publishable-key">Публичный ключ Supabase</label><input id="cloud-publishable-key" type="password" autocomplete="off" placeholder="sb_publishable_…">' +
-    '<button class="cloud-widget-button secondary" type="button" data-cloud-save-key>Сохранить ключ</button>' +
-    '<small class="cloud-widget-help">Project Settings → API Keys → Publishable key. Не используй пароль базы, secret или service_role.</small>' +
-    '<div class="cloud-widget-auth" hidden><label for="cloud-email">Электронная почта</label><input id="cloud-email" type="email" autocomplete="email" placeholder="name@example.com">' +
-    '<label for="cloud-password">Пароль</label><input id="cloud-password" type="password" minlength="6" autocomplete="current-password" placeholder="Минимум 6 символов">' +
-    '<div class="cloud-widget-actions"><button class="cloud-widget-button" data-cloud-auth="signin" type="button">Войти</button><button class="cloud-widget-button secondary" data-cloud-auth="signup" type="button">Создать аккаунт</button></div>' +
-    '<small class="cloud-widget-help">После регистрации может потребоваться подтверждение почты.</small></div>' +
-    '<div class="cloud-widget-account" hidden><span>Аккаунт: <b data-cloud-email></b></span><button class="cloud-widget-button secondary" type="button" data-cloud-signout>Выйти</button></div>' +
-    '<button class="cloud-widget-sync" type="button" data-cloud-sync-now hidden>Синхронизировать сейчас</button></section>';
-  document.body.append(widget);
+  widget.className = 'cloud-sync-card';
+  widget.innerHTML = [
+    '<section class="cloud-widget-panel" aria-label="Облачное сохранение">',
+    '<header class="cloud-widget-header"><div><b>Облачное сохранение</b><small>Синхронизация телефона и компьютера</small></div></header>',
+    '<div class="cloud-widget-status" data-state="local">Только на устройстве</div><p class="cloud-widget-detail">Локальная копия работает и без интернета.</p>',
+    '<label for="cloud-publishable-key">Публичный ключ Supabase</label><input id="cloud-publishable-key" type="password" autocomplete="off" placeholder="sb_publishable_…">',
+    '<button class="cloud-widget-button secondary" type="button" data-cloud-save-key>Сохранить ключ</button>',
+    '<small class="cloud-widget-help">Project Settings → API Keys → Publishable key. Не используй пароль базы, secret или service_role.</small>',
+    '<div class="cloud-widget-auth" hidden><label for="cloud-email">Электронная почта</label><input id="cloud-email" type="email" autocomplete="email" placeholder="name@example.com">',
+    '<label for="cloud-password">Пароль</label><input id="cloud-password" type="password" minlength="6" autocomplete="current-password" placeholder="Минимум 6 символов">',
+    '<div class="cloud-widget-actions"><button class="cloud-widget-button" data-cloud-auth="signin" type="button">Войти</button><button class="cloud-widget-button secondary" data-cloud-auth="signup" type="button">Создать аккаунт</button></div>',
+    '<small class="cloud-widget-help">После регистрации может потребоваться подтверждение почты.</small></div>',
+    '<div class="cloud-widget-account" hidden><span>Аккаунт: <b data-cloud-email></b></span><button class="cloud-widget-button secondary" type="button" data-cloud-signout>Выйти</button></div>',
+    '<button class="cloud-widget-sync" type="button" data-cloud-sync-now hidden>Синхронизировать сейчас</button></section>'
+  ].join('');
   const $ = selector => widget.querySelector(selector);
-
+  function mountWidget() {
+    const mount = document.getElementById('cloud-sync-mount');
+    if (mount && !mount.contains(widget)) mount.append(widget);
+  }
+  mountWidget();
+  const mountObserver = new MutationObserver(mountWidget);
+  const viewRoot = document.getElementById('view-root');
+  if (viewRoot) mountObserver.observe(viewRoot, { childList: true, subtree: true });
   function status(label, kind, detail) {
     $('.cloud-widget-status').textContent = label;
     $('.cloud-widget-status').dataset.state = kind || 'local';
@@ -233,15 +240,6 @@ import { createClient } from '@supabase/supabase-js';
     return true;
   }
 
-  $('.cloud-widget-toggle').addEventListener('click', () => {
-    const panel = $('.cloud-widget-panel');
-    panel.hidden = !panel.hidden;
-    $('.cloud-widget-toggle').setAttribute('aria-expanded', String(!panel.hidden));
-  });
-  $('.cloud-widget-close').addEventListener('click', () => {
-    $('.cloud-widget-panel').hidden = true;
-    $('.cloud-widget-toggle').setAttribute('aria-expanded', 'false');
-  });
   $('[data-cloud-save-key]').addEventListener('click', async () => {
     const key = $('#cloud-publishable-key').value.trim();
     if (!isPublicKey(key)) { status('Неверный ключ', 'offline', 'Нужен публичный Publishable key, не secret/service_role.'); return; }
