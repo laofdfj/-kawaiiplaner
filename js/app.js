@@ -131,10 +131,11 @@
     for (const achievement of ACHIEVEMENTS) {
       if (!state.achievementUnlocks[achievement.id] && stats[achievement.metric] >= achievement.goal) {
         state.achievementUnlocks[achievement.id] = new Date().toISOString();
-        state.xp += achievement.xp;
-        state.coins += achievement.coins;
-        playSound('achievement');
-        toast(`${achievement.icon} Достижение «${achievement.title}» · +${achievement.xp} XP`);
+        const awarded = awardReward('achievement_unlock', achievement.id, achievement.xp, 'Достижение: ' + achievement.title);
+        if (awarded) {
+          playSound('achievement');
+          toast(`${achievement.icon} Достижение «${achievement.title}» · +${achievement.xp} XP · +${achievement.xp} монет`);
+        }
       }
     }
   }
