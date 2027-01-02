@@ -30,6 +30,7 @@
     };
   }
   let state = loadState();
+  state.bankTargetDate ||= state.selectedDate;
   state.events ||= [];
   state.goals ||= [];
   state.stickyNotes ||= [];
@@ -47,6 +48,7 @@
   state.timer ||= { focusMinutes: 25, breakMinutes: 5, mode: 'focus', remaining: 1500, runningUntil: null, sessions: 0 };
   let currentView = 'today';
   let calendarMonth = new Date(new Date(state.selectedDate).getFullYear(), new Date(state.selectedDate).getMonth(), 1);
+  let bankPickerMonth = parseDate(state.bankTargetDate);
   let calendarMode = 'month';
   let timerInterval = null;
   let lastHudLevel = null;
@@ -186,6 +188,21 @@
     const notes = state.stickyNotes;
     return `<section class="home-notes"><div class="home-notes-heading"><b>Заметки на полях</b><button class="button soft tiny" data-note-create>＋ Новая</button></div><div class="home-note-stage">${notes.map(note => `<article class="sticky-note home-sticky-note" data-sticky="${escapeHtml(note.id)}" style="--note:${escapeHtml(note.color)};left:${Math.max(0,Math.min(window.innerWidth <= 680 ? 45 : 70,Number(note.x)||0))}%;top:${Math.max(0,Math.min(38,Number(note.y)||0))}%"><header><b>Заметка</b><button data-note-sticker="${escapeHtml(note.id)}" aria-label="Добавить стикер">✿</button><button data-note-color="${escapeHtml(note.id)}" aria-label="Сменить цвет">🎨</button><button data-note-delete="${escapeHtml(note.id)}" aria-label="Удалить заметку">×</button></header>${note.sticker ? `<img class="sticky-decal" src="${stickerSrc(note.sticker)}" alt="Стикер заметки">` : ''}<textarea data-note-text="${escapeHtml(note.id)}" placeholder="О чём хочется помнить?">${escapeHtml(note.text)}</textarea></article>`).join('') || '<p class="home-note-empty">Запиши мысль, чтобы она не потерялась ♡</p>'}</div></section>`;
   }
+  function bankDatePickerMarkup() {
+    const year = bankPickerMonth.getFullYear(), month = bankPickerMonth.getMonth();
+    const first = new Date(year, month, 1), count = new Date(year, month + 1, 0).getDate();
+    const offset = state.weekStart === '0' ? first.getDay() : (first.getDay() + 6) % 7;
+    const weekdays = state.weekStart === '0' ? ['Вс','Пн','Вт','Ср','Чт','Пт','Сб'] : ['Пн','Вт','Ср','Чт','Пт','Сб','Вс'];
+    const cells = Array.from({ length: 42 }, (_, i) => {
+      const day = i - offset + 1;
+      if (day < 1 || day > count) return '<span class="home-bank-calendar-blank"></span>';
+      const key = dateKey(new Date(year, month, day));
+      const classes = 'home-bank-calendar-day' + (key === state.bankTargetDate ? ' selected' : '') + (key === todayKey() ? ' today' : '');
+      return '<button type="button" class="' + classes + '" data-bank-date="' + key + '">' + day + '</button>';
+    }).join('');
+    const monthTitle = escapeHtml(new Intl.DateTimeFormat('ru-RU', { month: 'long', year: 'numeric' }).format(bankPickerMonth));
+    return '<div class="home-bank-calendar-head"><button type="button" data-bank-date-shift="-1" aria-label="Предыдущий месяц">‹</button><b>' + monthTitle + '</b><button type="button" data-bank-date-shift="1" aria-label="Следующий месяц">›</button></div><div class="home-bank-calendar-weekdays">' + weekdays.map(day => '<span>' + day + '</span>').join('') + '</div><div class="home-bank-calendar-grid">' + cells + '</div>';
+  }
   function todayView() {
     applyRecurringTasks();
     const tasks = dayTasks(), done = tasks.filter(task => task.done).length;
@@ -194,7 +211,7 @@
       <div class="today-layout"><div class="today-left"><section class="panel quest-panel" style="--game-cover:${escapeHtml(state.coverColor || '#a875ad')}"><div class="panel-heading"><div><h2>Доска квестов</h2><div class="subtle">Можно начать с одного дела</div></div><div class="date-picker"><button data-day="-1" aria-label="Предыдущий день">‹</button><span class="date-label">${escapeHtml(fmtDate(state.selectedDate))}</span><button data-day="1" aria-label="Следующий день">›</button></div></div>
       <div class="progress-card"><span class="progress-icon">🌷</span><div class="progress-copy"><strong>${done} из ${tasks.length} маленьких побед</strong><small>План на день можно менять в любой момент</small><div class="progress-track"><i style="width:${tasks.length ? done / tasks.length * 100 : 0}%"></i></div></div><span class="progress-number">${tasks.length ? Math.round(done / tasks.length * 100) : 0}%</span></div>
       <div class="task-list">${tasks.length ? tasks.map(task => `<article class="task-row ${task.done ? 'done' : ''}"><button class="task-check" data-task-toggle="${escapeHtml(task.id)}" aria-label="${task.done ? 'Вернуть дело' : 'Отметить выполненным'}">✓</button><div class="task-content"><div class="task-name">${escapeHtml(task.title)}</div><div class="task-meta">${escapeHtml(task.category || 'Маленький шаг')}</div></div><span class="task-reward">+${Number(task.xp) || 0} XP</span><button class="task-menu" data-task-edit="${escapeHtml(task.id)}" aria-label="Изменить дело">···</button></article>`).join('') : `<div class="task-empty"><span>☁</span><b>Здесь можно начать с одного дела</b><p>Добавь дело вручную или выбери его из банка.</p></div>`}</div>
-      <button class="add-row" data-open-task>＋ Добавить квест</button><details class="home-bank"><summary>📚 Открыть банк дел</summary><p class="subtle">Выбери несколько сохранённых дел или перейди к настройке повторяющихся квестов и категорий.</p><button class="button soft tiny" data-view="bank">Настроить банк дел</button><label>На дату <input type="date" data-home-bank-date value="${escapeHtml(state.selectedDate)}"></label><div class="home-bank-options">${state.bank.map(item=>`<label><input type="checkbox" value="${escapeHtml(item.id)}"> ${escapeHtml(item.title)} <small>${escapeHtml(item.category)} · +${Number(item.xp)||10} XP</small></label>`).join('')||'<small>Банк дел пока пуст</small>'}</div><button class="button" data-bank-add-selected>Добавить выбранные</button></details></section>${homeNotesMarkup()}</div>
+      <button class="add-row" data-open-task>＋ Добавить квест</button><details class="home-bank"><summary>📚 Открыть банк дел</summary><p class="subtle">Выбери несколько сохранённых дел или перейди к настройке повторяющихся квестов и категорий.</p><button class="button soft tiny" data-view="bank">Настроить банк дел</button><div class="home-bank-date-picker"><span>Добавить на дату</span><input type="hidden" data-home-bank-date value="${escapeHtml(state.bankTargetDate || state.selectedDate)}"><button type="button" class="button soft tiny" data-home-bank-date-toggle>${escapeHtml(fmtDate(state.bankTargetDate || state.selectedDate, { day: "numeric", month: "long", year: "numeric" }))} ▾</button><div class="home-bank-calendar" data-home-bank-calendar hidden></div></div><div class="home-bank-options">${state.bank.map(item=>`<label><input type="checkbox" value="${escapeHtml(item.id)}"> ${escapeHtml(item.title)} <small>${escapeHtml(item.category)} · +${Number(item.xp)||10} XP</small></label>`).join('')||'<small>Банк дел пока пуст</small>'}</div><button class="button" data-bank-add-selected>Добавить выбранные</button></details></section>${homeNotesMarkup()}</div>
       <div class="right-stack">
       <section class="character-stage"><div class="character-art"><div class="character-glow"></div><span class="character-star star-one">✦</span><span class="character-star star-two">♡</span><img src="./images/character.png" alt="Твой кавайный персонаж и его котик" class="main-character"></div><div class="character-caption"><b>Твой персонаж</b><small>Новые образы и одежда появятся в наградах</small></div></section><section class="panel streak-panel"><h2>Неделя в своём ритме</h2>${weekStrip()}</section></div></div>`;
   }
@@ -230,7 +247,7 @@
     const frame = ['flower', 'film'].includes(block.frame) ? 'polaroid' : block.frame;
     const noteCard = block.type === 'sticker' && !block.src;
     const noteMarkup = noteCard ? `<div class="diary-note-card" style="--note-color:${escapeHtml(block.noteColor || '#fff2bd')}"><header><span>✿</span><b>Заметка</b></header><p>${escapeHtml(block.text || 'Пустая заметка')}</p></div>` : contents;
-    return `<article class="diary-block ${noteCard ? 'diary-note-item' : ''} ${block.highlight ? `highlight-${block.highlight}` : ''} ${frame ? `${movable?'photo-frame':'text-frame'} frame-${escapeHtml(frame)}` : ''} ${movable ? 'free-item' : ''}" ${movable ? `style="left:${Number(block.x ?? 12)}%;top:${Number(block.y ?? 18)}%;--item-size:${Number(block.size)||150}px;--item-rotation:${Number(block.rotation)||0}deg"` : ''} draggable="${!movable}" data-block-id="${escapeHtml(block.id)}" data-block-index="${index}" tabindex="0"><div class="block-content" ${movable ? '' : `data-block-content="${escapeHtml(block.id)}" contenteditable="true" spellcheck="true"`}>${noteMarkup}</div>${movable ? `<button class="rotate-handle" data-rotate-handle="${escapeHtml(block.id)}" aria-label="Зажми и потяни, чтобы повернуть">●</button><button class="size-handle" data-size-handle="${escapeHtml(block.id)}" aria-label="Зажми и потяни, чтобы изменить размер">↘</button>` : ''}<div class="block-tools"><button data-block-up="${escapeHtml(block.id)}" aria-label="Переместить выше">↑</button><button data-block-down="${escapeHtml(block.id)}" aria-label="Переместить ниже">↓</button><button data-block-page="${escapeHtml(block.id)}" aria-label="Перенести на другую страницу">⇄</button>${movable?'':`<button data-block-frame="${escapeHtml(block.id)}" aria-label="Изменить рамку текста">▢</button>`}${movable?'':`<button data-block-edit="${escapeHtml(block.id)}" aria-label="Изменить">✎</button>`}<button data-block-delete="${escapeHtml(block.id)}" aria-label="Удалить">×</button></div></article>`;
+    return `<article class="diary-block ${noteCard ? 'diary-note-item' : ''} ${block.highlight ? `highlight-${block.highlight}` : ''} ${frame ? `${movable?'photo-frame':'text-frame'} frame-${escapeHtml(frame)}` : ''} ${movable ? 'free-item' : ''}" ${movable ? `style="left:${Number(block.x ?? 12)}%;top:${Number(block.y ?? 18)}%;--item-size:${Number(block.size)||150}px;--item-rotation:${Number(block.rotation)||0}deg"` : ''} draggable="false" data-block-id="${escapeHtml(block.id)}" data-block-index="${index}" tabindex="0"><button type="button" class="block-drag-handle" data-block-drag="${escapeHtml(block.id)}" aria-label="Перетащить блок" ${movable ? 'hidden' : ''}>⠿</button><div class="block-content" ${movable ? '' : `data-block-content="${escapeHtml(block.id)}" contenteditable="true" spellcheck="true"`}>${noteMarkup}</div>${movable ? `<button class="rotate-handle" data-rotate-handle="${escapeHtml(block.id)}" aria-label="Зажми и потяни, чтобы повернуть">●</button><button class="size-handle" data-size-handle="${escapeHtml(block.id)}" aria-label="Зажми и потяни, чтобы изменить размер">↘</button>` : ''}<div class="block-tools"><button data-block-up="${escapeHtml(block.id)}" aria-label="Переместить выше">↑</button><button data-block-down="${escapeHtml(block.id)}" aria-label="Переместить ниже">↓</button><button data-block-page="${escapeHtml(block.id)}" aria-label="Перенести на другую страницу">⇄</button>${movable?'':`<button data-block-frame="${escapeHtml(block.id)}" aria-label="Изменить рамку текста">▢</button>`}${movable?'':`<button data-block-edit="${escapeHtml(block.id)}" aria-label="Изменить">✎</button>`}<button data-block-delete="${escapeHtml(block.id)}" aria-label="Удалить">×</button></div></article>`;
   }
   function rewardsView() {
     const cards = state.rewards.map(reward => `<article class="reward-card ${reward.id === state.selectedRewardId ? 'selected' : ''}"><span class="reward-emoji">${escapeHtml(reward.icon || '🎁')}</span><div class="reward-card-copy"><h3>${escapeHtml(reward.name)}</h3><p>${escapeHtml(reward.description || 'Твоя личная награда')}</p><b>✧ ${Number(reward.price).toLocaleString('ru-RU')} монет</b><br><button class="button soft tiny" data-reward-select="${escapeHtml(reward.id)}">${reward.id === state.selectedRewardId ? 'Выбрана для накопления' : 'Копить на эту награду'}</button></div><button class="icon-button reward-delete" data-reward-delete="${escapeHtml(reward.id)}" aria-label="Удалить награду">×</button></article>`).join('');
@@ -259,7 +276,7 @@
     root.innerHTML=`${pageHeading('ВРЕМЯ ДЛЯ ОДНОГО ДЕЛА', 'Фокус', 'Короткая сессия, затем заслуженный отдых.', '🍅')}<section class="panel timer-card"><div class="timer-mode"><button class="tool-tab ${t.mode==='focus'?'active':''}" data-timer-mode="focus">Фокус</button><button class="tool-tab ${t.mode==='break'?'active':''}" data-timer-mode="break">Перерыв</button></div><div class="timer-ring"><strong id="timer-readout">${minutes}:${seconds}</strong><small>${t.mode==='focus'?'время для себя':'можно отдохнуть'}</small></div><div class="timer-controls"><button class="button" data-timer-toggle>${t.runningUntil?'Пауза':'Начать'}</button><button class="button soft" data-timer-reset>Сначала</button></div><form id="timer-settings" class="timer-settings"><label>Фокус, мин<input class="input" name="focus" type="number" min="1" max="180" value="${t.focusMinutes}"></label><label>Перерыв, мин<input class="input" name="break" type="number" min="1" max="60" value="${t.breakMinutes}"></label><button class="button soft tiny">Сохранить</button></form><p class="subtle">Завершено фокус-сессий: ${t.sessions}</p></section>`;
   }
   function settingsView() {
-    root.innerHTML=`${pageHeading('ПОД СЕБЯ', 'Настройки и резервная копия', 'Имя, оформление, звук и сохранение твоих данных.', '⚙️')}<section class="panel section-card"><form class="form-grid" id="settings-form"><input class="input" name="userName" maxlength="40" value="${escapeHtml(state.userName)}" aria-label="Имя"><select class="select" name="theme"><option value="rose" ${state.theme==='rose'?'selected':''}>Розовая пастель</option><option value="lavender" ${state.theme==='lavender'?'selected':''}>Лавандовая</option><option value="mint" ${state.theme==='mint'?'selected':''}>Мятная</option></select><select class="select" name="weekStart"><option value="1" ${state.weekStart==='1'?'selected':''}>Неделя с понедельника</option><option value="0" ${state.weekStart==='0'?'selected':''}>Неделя с воскресенья</option></select><button class="button">Сохранить настройки</button><fieldset class="audio-settings"><legend>Звуки игры</legend><label class="audio-toggle"><input type="checkbox" name="soundEnabled" ${state.soundEnabled?'checked':''}> Звуки интерфейса</label><label class="audio-toggle"><input type="checkbox" name="musicEnabled" ${state.musicEnabled?'checked':''}> Фоновая музыка</label><label class="audio-volume">Громкость щелчков и достижений <strong id="effects-volume-value">${state.effectsVolume}%</strong><input type="range" name="effectsVolume" min="0" max="100" value="${state.effectsVolume}"></label><label class="audio-volume">Громкость музыки <strong id="music-volume-value">${state.musicVolume}%</strong><input type="range" name="musicVolume" min="0" max="100" value="${state.musicVolume}"></label><small>Музыка начнёт играть после первого нажатия в приложении. Громкость настроена отдельно для музыки и звуков интерфейса.</small></fieldset></form><div class="backup-actions"><button class="button soft" data-export>Экспортировать резервную копию</button><label class="button soft file-pick">Импортировать JSON<input id="import-json" type="file" accept="application/json,.json"></label><button class="button danger" data-reset-data>Очистить все данные</button></div><p class="subtle">Данные хранятся в этом браузере. Экспорт сохраняет задачи, записи, настройки и игровые предметы в JSON.</p></section>`;
+    root.innerHTML=`${pageHeading('ПОД СЕБЯ', 'Настройки и резервная копия', 'Имя, оформление, звук и сохранение твоих данных.', '⚙️')}<section class="panel section-card"><form class="form-grid" id="settings-form"><input class="input" name="userName" maxlength="40" value="${escapeHtml(state.userName)}" aria-label="Имя"><select class="select" name="theme"><option value="rose" ${state.theme==='rose'?'selected':''}>Розовая пастель</option><option value="lavender" ${state.theme==='lavender'?'selected':''}>Лавандовая</option><option value="mint" ${state.theme==='mint'?'selected':''}>Мятная</option></select><select class="select" name="weekStart"><option value="1" ${state.weekStart==='1'?'selected':''}>Неделя с понедельника</option><option value="0" ${state.weekStart==='0'?'selected':''}>Неделя с воскресенья</option></select><button class="button">Сохранить настройки</button><fieldset class="audio-settings"><legend>Звуки игры</legend><label class="audio-toggle"><input type="checkbox" name="soundEnabled" ${state.soundEnabled?'checked':''}> Звуки интерфейса</label><label class="audio-toggle"><input type="checkbox" name="musicEnabled" ${state.musicEnabled?'checked':''}> Фоновая музыка</label><label class="audio-volume">Громкость щелчков и достижений <strong id="effects-volume-value">${state.effectsVolume}%</strong><input type="range" name="effectsVolume" min="0" max="100" value="${state.effectsVolume}"></label><label class="audio-volume">Громкость музыки <strong id="music-volume-value">${state.musicVolume}%</strong><input type="range" name="musicVolume" min="0" max="100" value="${state.musicVolume}"></label><small>Музыка начнёт играть после первого нажатия в приложении. Громкость настроена отдельно для музыки и звуков интерфейса.</small></fieldset></form><section class="cloud-settings-section"><h2 class="section-title">Аккаунт и облачная синхронизация</h2><p class="subtle">Войди в аккаунт Supabase, чтобы синхронизировать планер между устройствами. Локальная копия продолжит работать без интернета.</p><div id="cloud-sync-mount"></div></section><div class="backup-actions"><button class="button soft" data-export>Экспортировать резервную копию</button><label class="button soft file-pick">Импортировать JSON<input id="import-json" type="file" accept="application/json,.json"></label><button class="button danger" data-reset-data>Очистить все данные</button></div><p class="subtle">Данные сохраняются на устройстве. При подключённом аккаунте они также синхронизируются через облако. Экспорт сохраняет задачи, записи, настройки и игровые предметы в JSON.</p></section>`;
   }
   function eventOnDate(event, date) { if (event.date===date) return true; if(event.repeat!=='weekly') return false; const current=parseDate(date), start=parseDate(event.date); return current>=start && current.getDay()===start.getDay(); }
   function calendarHasActivity(date) { return (state.days[date] || []).some(task => task.done) || Boolean(state.diaryEntries[date]?.blocks?.length); }
@@ -317,6 +334,21 @@
   }
   function editDiaryBlock(id) { const block = diaryEntry().blocks.find(item => item.id === id); if (!block || block.type === 'image') return; const title = { heading: 'Заголовок', text: 'Текст', quote: 'Цитата', subheading: 'Подзаголовок' }[block.type] || 'Текст'; promptBlock(title, block.text, value => { if (value === null) return; block.text = value; saveEntry(); render(); }); }
   function reorderBlock(id, offset) { const blocks = diaryEntry().blocks, index = blocks.findIndex(block => block.id === id), target = index + offset; if (index < 0 || target < 0 || target >= blocks.length) return; [blocks[index], blocks[target]] = [blocks[target], blocks[index]]; saveEntry(); render(); }
+  function moveDiaryBlock(id, page, targetId, after) {
+    const blocks = diaryEntry().blocks, from = blocks.findIndex(block => block.id === id);
+    if (from < 0) return;
+    const moved = blocks.splice(from, 1)[0];
+    moved.page = page;
+    let insertAt = targetId ? blocks.findIndex(item => item.id === targetId) : -1;
+    if (insertAt >= 0) insertAt += after ? 1 : 0;
+    else {
+      const pageIndexes = blocks.reduce((indexes, item, index) => { if ((item.page || 'right') === page) indexes.push(index); return indexes; }, []);
+      insertAt = pageIndexes.length ? pageIndexes[pageIndexes.length - 1] + 1 : blocks.length;
+    }
+    blocks.splice(insertAt, 0, moved);
+    saveEntry();
+    render();
+  }
   function highlightSelection(color) { const selection = window.getSelection(); if (!selection || selection.isCollapsed) { toast('Сначала выдели слова на странице.'); return; } const range = selection.getRangeAt(0); const mark = document.createElement('mark'); mark.className = color === 'clear' ? '' : `mark-${color}`; try { range.surroundContents(mark); const block = range.commonAncestorContainer.parentElement?.closest('.diary-block'); if (block) { const item = diaryEntry().blocks.find(x => x.id === block.dataset.blockId); if (item) item.html = block.innerHTML.replace(/<div class="block-tools">[\s\S]*?<\/div>/, ''); } saveEntry(); } catch { toast('Выдели фрагмент внутри одного текстового блока.'); } }
 
   document.addEventListener('click', event => {
@@ -335,7 +367,7 @@
     const calYearShift=event.target.closest('[data-calendar-year-shift]');if(calYearShift){calendarMonth=new Date(calendarMonth.getFullYear()+Number(calYearShift.dataset.calendarYearShift),calendarMonth.getMonth(),1);render();return;}
     const calMode=event.target.closest('[data-calendar-mode]');if(calMode){calendarMode=calMode.dataset.calendarMode;render();return;}
     if (event.target.closest('[data-calendar-today]')) { state.selectedDate=todayKey(); calendarMonth=new Date(parseDate(state.selectedDate).getFullYear(),parseDate(state.selectedDate).getMonth(),1); calendarMode='month'; render(); return; }
-    const calDate=event.target.closest('[data-calendar-date]'); if(calDate){state.selectedDate=calDate.dataset.calendarDate;const selected=parseDate(state.selectedDate);calendarMonth=new Date(selected.getFullYear(),selected.getMonth(),1);if(calendarMode==='year')calendarMode='month';render();return;}
+    const calDate=event.target.closest('[data-calendar-date]'); if(calDate){state.selectedDate=calDate.dataset.calendarDate;state.bankTargetDate=state.selectedDate;bankPickerMonth=parseDate(state.bankTargetDate);const selected=parseDate(state.selectedDate);calendarMonth=new Date(selected.getFullYear(),selected.getMonth(),1);if(calendarMode==='year')calendarMode='month';render();return;}
     const eventDelete=event.target.closest('[data-event-delete]');if(eventDelete){if(confirm('Удалить это событие?')){state.events=state.events.filter(x=>x.id!==eventDelete.dataset.eventDelete);render()}return;}
     const eventEdit=event.target.closest('[data-event-edit]');if(eventEdit){const item=state.events.find(x=>x.id===eventEdit.dataset.eventEdit);if(item){const title=prompt('Название события',item.title);if(title?.trim()){item.title=title.trim();render()}}return;}
     const goalDelete=event.target.closest('[data-goal-delete]');if(goalDelete){if(confirm('Удалить цель и её шаги?')){state.goals=state.goals.filter(x=>x.id!==goalDelete.dataset.goalDelete);render()}return;}
@@ -350,7 +382,13 @@
     const noteNewColor = event.target.closest('[data-note-new-color]'); if (noteNewColor) { state.stickyNotes ||= []; state.stats.notesCreated = (Number(state.stats.notesCreated) || 0) + 1; const i = state.stickyNotes.length; state.stickyNotes.push({ id: uid('note'), text: '', color: noteNewColor.dataset.noteNewColor, x: Math.min(65, 5 + i * 12), y: Math.min(50, 5 + i * 12) }); render(); return; }
     const noteDelete = event.target.closest('[data-note-delete]'); if (noteDelete) { state.stickyNotes = (state.stickyNotes || []).filter(note => note.id !== noteDelete.dataset.noteDelete); render(); return; }
     const noteColor = event.target.closest('[data-note-color]'); if (noteColor) { const note = state.stickyNotes.find(item => item.id === noteColor.dataset.noteColor); const colors = ['#fff2bd','#dff2e7','#e4efff','#f8e1f1','#f5e5d6']; if (note) note.color = colors[(colors.indexOf(note.color) + 1) % colors.length]; render(); return; }
-    const dayButton = event.target.closest('[data-day]'); if (dayButton) { moveDay(Number(dayButton.dataset.day)); return; }
+    const bankPickerToggle = event.target.closest('[data-home-bank-date-toggle]');
+    if (bankPickerToggle) { const box = bankPickerToggle.closest('.home-bank'), picker = box?.querySelector('[data-home-bank-calendar]'); if (picker) { picker.hidden = !picker.hidden; bankPickerMonth = parseDate(box.querySelector('[data-home-bank-date]').value || state.selectedDate); picker.innerHTML = bankDatePickerMarkup(); } return; }
+    const bankMonthShift = event.target.closest('[data-bank-date-shift]');
+    if (bankMonthShift) { bankPickerMonth.setMonth(bankPickerMonth.getMonth() + Number(bankMonthShift.dataset.bankDateShift)); const picker = bankMonthShift.closest('[data-home-bank-calendar]'); if (picker) picker.innerHTML = bankDatePickerMarkup(); return; }
+    const bankDateChoice = event.target.closest('[data-bank-date]');
+    if (bankDateChoice) { const box = bankDateChoice.closest('.home-bank'), key = bankDateChoice.dataset.bankDate; state.bankTargetDate = key; const field = box?.querySelector('[data-home-bank-date]'), trigger = box?.querySelector('[data-home-bank-date-toggle]'), picker = box?.querySelector('[data-home-bank-calendar]'); if (field) field.value = key; if (trigger) trigger.textContent = fmtDate(key, { day: 'numeric', month: 'long', year: 'numeric' }) + ' ▾'; if (picker) picker.hidden = true; return; }
+    const dayButton = event.target.closest('[data-day]'); if (dayButton) { moveDay(Number(dayButton.dataset.day)); state.bankTargetDate = state.selectedDate; bankPickerMonth = parseDate(state.bankTargetDate); return; }
     if (event.target.closest('[data-open-task]')) { openTaskModal(); return; }
     const toggle = event.target.closest('[data-task-toggle]'); if (toggle) { const task = dayTasks().find(item => item.id === toggle.dataset.taskToggle); if (!task) return; task.done = !task.done; const delta = task.done ? 1 : -1; state.xp = Math.max(0, state.xp + delta * (Number(task.xp) || 0)); state.coins = Math.max(0, state.coins + delta * (Number(task.xp) || 0)); persist(); render(); toast(task.done ? `+${task.xp} XP — один шаг сделан` : 'Квест снова открыт'); return; }
     const edit = event.target.closest('[data-task-edit]'); if (edit) { const task = dayTasks().find(item => item.id === edit.dataset.taskEdit); if (!task) return; const action = prompt(`Действие для «${task.title}»\nВведите: изменить / удалить / в банк`, 'изменить'); if (action === 'изменить') { promptBlock('Изменить квест', task.title, value => { if (value === null || !value) return; task.title = value; render(); }); } else if (action === 'удалить' && confirm('Удалить этот квест из дня?')) { if (task.done) { state.xp = Math.max(0, state.xp - task.xp); state.coins = Math.max(0, state.coins - task.xp); } state.days[state.selectedDate] = dayTasks().filter(item => item.id !== task.id); render(); } else if (action === 'в банк') { state.bank.push({ id: uid('bank'), title: task.title, category: task.category || 'Другое', xp: task.xp }); render(); toast('Квест сохранён в банк дел.'); } return; }
@@ -418,12 +456,51 @@
   document.addEventListener('pointerdown', event => { const card = event.target.closest('.home-sticky-note'); if (!card || !event.target.closest('header') || event.target.closest('button')) return; const stage = card.parentElement, rect = stage.getBoundingClientRect(); movingNote = { card, stage, rect, note: state.stickyNotes.find(item => item.id === card.dataset.sticky) }; card.setPointerCapture?.(event.pointerId); event.preventDefault(); });
   document.addEventListener('pointermove', event => { if (!movingNote) return; const { card, rect } = movingNote; const maxX = Math.min(Math.max(0, rect.width - card.offsetWidth), rect.width * (window.innerWidth <= 680 ? 0.45 : 0.70)); const maxY = Math.min(Math.max(0, rect.height - card.offsetHeight), rect.height * 0.38); const x = Math.max(0, Math.min(maxX, event.clientX - rect.left - card.offsetWidth / 2)); const y = Math.max(0, Math.min(maxY, event.clientY - rect.top - 14)); card.style.left = `${rect.width ? x / rect.width * 100 : 0}%`; card.style.top = `${rect.height ? y / rect.height * 100 : 0}%`; if (movingNote.note) { movingNote.note.x = rect.width ? x / rect.width * 100 : 0; movingNote.note.y = rect.height ? y / rect.height * 100 : 0; } });
   document.addEventListener('pointerup', () => { if (movingNote) { persist(); movingNote = null; } });
-  let draggedId = null;
-  document.addEventListener('dragstart', event => { const block = event.target.closest('.diary-block'); if (!block) return; draggedId = block.dataset.blockId; block.classList.add('dragging'); event.dataTransfer.effectAllowed = 'move'; event.dataTransfer.setData('text/plain', draggedId); });
-  document.addEventListener('dragend', event => { event.target.closest('.diary-block')?.classList.remove('dragging'); $$('.diary-block.drag-target').forEach(block => block.classList.remove('drag-target')); draggedId = null; });
-  document.addEventListener('dragover', event => { const page=event.target.closest('.page-blocks'),target=event.target.closest('.diary-block'); if (!page || !draggedId || target?.dataset.blockId === draggedId) return; event.preventDefault(); target?.classList.add('drag-target'); });
-  document.addEventListener('dragleave', event => event.target.closest('.diary-block')?.classList.remove('drag-target'));
-  document.addEventListener('drop', event => { const page=event.target.closest('.page-blocks'),target=event.target.closest('.diary-block');if(!page||!draggedId)return;event.preventDefault();const blocks=diaryEntry().blocks,from=blocks.findIndex(x=>x.id===draggedId);if(from<0)return;const [block]=blocks.splice(from,1);block.page=page.dataset.page;let at;if(target&&target.dataset.blockId!==draggedId){at=blocks.findIndex(x=>x.id===target.dataset.blockId);if(at>=0&&event.clientY>target.getBoundingClientRect().top+target.offsetHeight/2)at++;}else{const ix=blocks.map((x,i)=>x.page===page.dataset.page?i:-1).filter(i=>i>=0);at=ix.length?ix[ix.length-1]+1:blocks.length;}blocks.splice(at<0?blocks.length:at,0,block);saveEntry();render();});
+  let diaryTextDrag = null;
+  function clearDiaryTextDrag() {
+    if (!diaryTextDrag) return;
+    diaryTextDrag.card.classList.remove('dragging');
+    $$('.diary-block.drag-target').forEach(block => block.classList.remove('drag-target'));
+    $$('.page-blocks.drag-over').forEach(page => page.classList.remove('drag-over'));
+    diaryTextDrag = null;
+  }
+  document.addEventListener('pointerdown', event => {
+    const handle = event.target.closest('[data-block-drag]');
+    if (!handle) return;
+    const card = handle.closest('.diary-block'), block = diaryEntry().blocks.find(item => item.id === handle.dataset.blockDrag);
+    if (!card || !block) return;
+    diaryTextDrag = { id: block.id, card, pointerId: event.pointerId, startX: event.clientX, startY: event.clientY, moved: false };
+    card.classList.add('dragging');
+    handle.setPointerCapture?.(event.pointerId);
+    event.preventDefault();
+  });
+  document.addEventListener('pointermove', event => {
+    const drag = diaryTextDrag;
+    if (!drag || event.pointerId !== drag.pointerId) return;
+    if (!drag.moved && Math.hypot(event.clientX - drag.startX, event.clientY - drag.startY) < 6) return;
+    drag.moved = true;
+    const underneath = document.elementFromPoint(event.clientX, event.clientY);
+    const targetCard = underneath?.closest('.diary-block');
+    const targetPage = targetCard?.closest('.page-blocks') || underneath?.closest('.page-blocks');
+    $$('.diary-block.drag-target').forEach(block => block.classList.remove('drag-target'));
+    $$('.page-blocks.drag-over').forEach(page => page.classList.remove('drag-over'));
+    if (targetCard && targetCard !== drag.card) targetCard.classList.add('drag-target');
+    else if (targetPage) targetPage.classList.add('drag-over');
+  });
+  document.addEventListener('pointerup', event => {
+    const drag = diaryTextDrag;
+    if (!drag || event.pointerId !== drag.pointerId) return;
+    const underneath = document.elementFromPoint(event.clientX, event.clientY);
+    const targetCard = underneath?.closest('.diary-block');
+    const targetPage = targetCard?.closest('.page-blocks') || underneath?.closest('.page-blocks');
+    const shouldMove = drag.moved && targetPage && targetCard !== drag.card;
+    const targetId = targetCard?.dataset.blockId || null;
+    const after = Boolean(targetCard && event.clientY > targetCard.getBoundingClientRect().top + targetCard.offsetHeight / 2);
+    const page = targetPage?.dataset.page;
+    clearDiaryTextDrag();
+    if (shouldMove) moveDiaryBlock(drag.id, page, targetId, after);
+  });
+  document.addEventListener('pointercancel', event => { if (diaryTextDrag && event.pointerId === diaryTextDrag.pointerId) clearDiaryTextDrag(); });
   document.addEventListener('keydown', event => { if (event.key === 'Escape') { $('.modal-backdrop')?.remove(); closeGameMenu(); } });
   render();
   document.documentElement.dataset.theme=state.theme;
