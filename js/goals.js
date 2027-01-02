@@ -233,6 +233,27 @@
     ).querySelector('[name="title"]')?.focus();
   }
 
+  function rescheduleOpenCycleTasks(state, cycle) {
+    const pending = [];
+    Object.entries(state.days || {}).forEach(([key, tasks]) => {
+      if (!Array.isArray(tasks)) return;
+      const keep = [];
+      tasks.forEach(task => {
+        if (task.goalCycleId === cycle.id && !task.done && !task.archived) pending.push({ task, oldDate: key });
+        else keep.push(task);
+      });
+      state.days[key] = keep;
+    });
+    pending.sort((left, right) => left.oldDate.localeCompare(right.oldDate));
+    pending.forEach((entry, index) => {
+      const nextDate = addDays(todayKey(), index);
+      entry.task.scheduledFor = nextDate;
+      state.days[nextDate] = Array.isArray(state.days[nextDate]) ? state.days[nextDate] : [];
+      state.days[nextDate].push(entry.task);
+    });
+    if (pending.length) cycle.endDate = addDays(todayKey(), pending.length - 1);
+    cycle.resumedAt = new Date().toISOString();
+  }
   function archiveOpenCycleTasks(state, cycle) {
     findQuestTasks(state, cycle.id).forEach(task => {
       if (!task.done) {
@@ -497,7 +518,7 @@
     if (pauseCycle) {
       const item = flatten(state).find(entry => (entry.node.cycles || []).some(cycle => cycle.id === pauseCycle.dataset.goalPauseCycle));
       const cycle = item && item.node.cycles.find(entry => entry.id === pauseCycle.dataset.goalPauseCycle);
-      if (cycle) { cycle.status = 'paused'; ctx.persist(); ctx.render(); ctx.toast('Цикл поставлен на паузу.'); }
+      if (cycle) { cycle.status = 'paused'; cycle.pausedAt = new Date().toISOString(); ctx.persist(); ctx.render(); ctx.toast('Цикл поставлен на паузу. Прогресс сохранён.'); }
       return true;
     }
 
@@ -505,7 +526,7 @@
     if (resumeCycle) {
       const item = flatten(state).find(entry => (entry.node.cycles || []).some(cycle => cycle.id === resumeCycle.dataset.goalResumeCycle));
       const cycle = item && item.node.cycles.find(entry => entry.id === resumeCycle.dataset.goalResumeCycle);
-      if (cycle) { cycle.status = 'active'; ctx.persist(); ctx.render(); ctx.toast('Цикл продолжен.'); }
+      if (cycle) { rescheduleOpenCycleTasks(state, cycle); cycle.status = 'active'; cycle.pausedAt = null; ctx.persist(); ctx.render(); ctx.toast('Цикл продолжен. Невыполненные квесты перенесены на ближайшие дни.'); }
       return true;
     }
 
