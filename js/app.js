@@ -48,6 +48,7 @@
   state.timer ||= { focusMinutes: 25, breakMinutes: 5, mode: 'focus', remaining: 1500, runningUntil: null, sessions: 0 };
   let currentView = 'today';
   let calendarMonth = new Date(new Date(state.selectedDate).getFullYear(), new Date(state.selectedDate).getMonth(), 1);
+  let bankPickerMonth = parseDate(state.bankTargetDate);
   let calendarMode = 'month';
   let timerInterval = null;
   let lastHudLevel = null;
@@ -186,6 +187,21 @@
     state.stickyNotes ||= [];
     const notes = state.stickyNotes;
     return `<section class="home-notes"><div class="home-notes-heading"><b>Заметки на полях</b><button class="button soft tiny" data-note-create>＋ Новая</button></div><div class="home-note-stage">${notes.map(note => `<article class="sticky-note home-sticky-note" data-sticky="${escapeHtml(note.id)}" style="--note:${escapeHtml(note.color)};left:${Math.max(0,Math.min(window.innerWidth <= 680 ? 45 : 70,Number(note.x)||0))}%;top:${Math.max(0,Math.min(38,Number(note.y)||0))}%"><header><b>Заметка</b><button data-note-sticker="${escapeHtml(note.id)}" aria-label="Добавить стикер">✿</button><button data-note-color="${escapeHtml(note.id)}" aria-label="Сменить цвет">🎨</button><button data-note-delete="${escapeHtml(note.id)}" aria-label="Удалить заметку">×</button></header>${note.sticker ? `<img class="sticky-decal" src="${stickerSrc(note.sticker)}" alt="Стикер заметки">` : ''}<textarea data-note-text="${escapeHtml(note.id)}" placeholder="О чём хочется помнить?">${escapeHtml(note.text)}</textarea></article>`).join('') || '<p class="home-note-empty">Запиши мысль, чтобы она не потерялась ♡</p>'}</div></section>`;
+  }
+  function bankDatePickerMarkup() {
+    const year = bankPickerMonth.getFullYear(), month = bankPickerMonth.getMonth();
+    const first = new Date(year, month, 1), count = new Date(year, month + 1, 0).getDate();
+    const offset = state.weekStart === '0' ? first.getDay() : (first.getDay() + 6) % 7;
+    const weekdays = state.weekStart === '0' ? ['Вс','Пн','Вт','Ср','Чт','Пт','Сб'] : ['Пн','Вт','Ср','Чт','Пт','Сб','Вс'];
+    const cells = Array.from({ length: 42 }, (_, i) => {
+      const day = i - offset + 1;
+      if (day < 1 || day > count) return '<span class="home-bank-calendar-blank"></span>';
+      const key = dateKey(new Date(year, month, day));
+      const classes = 'home-bank-calendar-day' + (key === state.bankTargetDate ? ' selected' : '') + (key === todayKey() ? ' today' : '');
+      return '<button type="button" class="' + classes + '" data-bank-date="' + key + '">' + day + '</button>';
+    }).join('');
+    const monthTitle = escapeHtml(new Intl.DateTimeFormat('ru-RU', { month: 'long', year: 'numeric' }).format(bankPickerMonth));
+    return '<div class="home-bank-calendar-head"><button type="button" data-bank-date-shift="-1" aria-label="Предыдущий месяц">‹</button><b>' + monthTitle + '</b><button type="button" data-bank-date-shift="1" aria-label="Следующий месяц">›</button></div><div class="home-bank-calendar-weekdays">' + weekdays.map(day => '<span>' + day + '</span>').join('') + '</div><div class="home-bank-calendar-grid">' + cells + '</div>';
   }
   function todayView() {
     applyRecurringTasks();
