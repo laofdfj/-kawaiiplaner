@@ -3,6 +3,11 @@ import { readFile } from 'node:fs/promises';
 import vm from 'node:vm';
 
 const source = await readFile(new URL('../js/goals.js', import.meta.url), 'utf8');
+const appEntry = await readFile(new URL('../js/app.js', import.meta.url), 'utf8');
+const htmlEntry = await readFile(new URL('../index.html', import.meta.url), 'utf8');
+assert.ok(appEntry.startsWith("import './goals.js';"), 'Main planner entry must bundle the goal module');
+assert.ok(htmlEntry.includes('<script type="module" src="./js/app.js"></script>'), 'HTML must load the main planner as a module');
+assert.ok(!htmlEntry.includes('./js/goals.js'), 'HTML must not load a separate goal module');
 const sandbox = { window: {} };
 vm.runInNewContext(source, sandbox, { filename: 'js/goals.js' });
 
