@@ -20,6 +20,7 @@
 
   let wizardStep = 1;
   let goalCalendarMonth = new Date();
+  let goalStartCalendarMonth = new Date();
   let cycleCalendarMonth = new Date();
 
   function migrate(state) {
@@ -167,15 +168,17 @@
     wizardStep = 1;
     const value = draft || {};
     goalCalendarMonth = parseDate(value.deadline || todayKey());
+    goalStartCalendarMonth = parseDate(value.startDate || todayKey());
     const backdrop = modal(
       '<form id="goal-wizard-form">' +
         '<div class="goal-wizard-progress"><span>СОЗДАНИЕ БОЛЬШОЙ ЦЕЛИ</span><b data-wizard-progress>Шаг 1 из 3</b></div>' +
         '<div class="goal-wizard-step active" data-wizard-step="1"><h2>Чего ты хочешь достичь?</h2><p>Сформулируй результат так, чтобы через время можно было понять, что ты действительно к нему пришла.</p><label>Название цели<input class="input" name="title" maxlength="120" placeholder="Например: развить блог до 1 000 подписчиков" required value="' + escapeHtml(value.title || '') + '"></label><label>Краткое описание результата<input class="input" name="summary" maxlength="180" placeholder="Что изменится, когда цель будет достигнута?" value="' + escapeHtml(value.summary || '') + '"></label></div>' +
         '<div class="goal-wizard-step" data-wizard-step="2" hidden><h2>Почему это важно?</h2><p>Личное «зачем» поможет вспомнить смысл цели, когда энтузиазм временно уйдёт в отпуск.</p><label>Моя причина<textarea class="textarea" name="why" rows="3" placeholder="Почему мне хочется этого?">' + escapeHtml(value.why || '') + '</textarea></label><label>Как я пойму, что получилось?<textarea class="textarea" name="successCriteria" rows="2" placeholder="Измеримый результат или критерий">' + escapeHtml(value.successCriteria || '') + '</textarea></label></div>' +
-        '<div class="goal-wizard-step" data-wizard-step="3" hidden><h2>Выбери комфортный горизонт</h2><p>Дедлайн необязателен. Можно начать без жёсткого срока и определить его позже.</p><label>Дата начала<input class="input" type="date" name="startDate" value="' + escapeHtml(value.startDate || todayKey()) + '" readonly aria-label="Дата начала"><small class="goal-field-hint">По умолчанию сегодня. Можно изменить в карточке цели.</small></label><label>Срок достижения</label><input type="hidden" name="deadline" value="' + escapeHtml(value.deadline || '') + '"><button type="button" class="button soft tiny goal-date-trigger" data-goal-date-toggle>' + (value.deadline ? fmtDate(value.deadline) : 'Без срока') + ' ▾</button><div class="goal-date-calendar" data-goal-date-calendar hidden>' + calendarMarkup(value.deadline || '', goalCalendarMonth, 'goal', state.weekStart) + '</div></div>' +
+        '<div class="goal-wizard-step" data-wizard-step="3" hidden><h2>Выбери комфортный горизонт</h2><p>Дедлайн необязателен. Можно начать без жёсткого срока и определить его позже.</p><label>Дата начала</label><input type="hidden" name="startDate" value="' + escapeHtml(value.startDate || todayKey()) + '"><button type="button" class="button soft tiny goal-date-trigger" data-goal-start-date-toggle>' + fmtDate(value.startDate || todayKey()) + ' ▾</button><div class="goal-date-calendar" data-goal-start-date-calendar hidden>' + calendarMarkup(value.startDate || todayKey(), goalStartCalendarMonth, 'goal-start', state.weekStart) + '</div><label>Срок достижения</label><input type="hidden" name="deadline" value="' + escapeHtml(value.deadline || '') + '"><button type="button" class="button soft tiny goal-date-trigger" data-goal-date-toggle>' + (value.deadline ? fmtDate(value.deadline) : 'Без срока') + ' ▾</button><div class="goal-date-calendar" data-goal-date-calendar hidden>' + calendarMarkup(value.deadline || '', goalCalendarMonth, 'goal', state.weekStart) + '</div></div>' +
         '<div class="goal-wizard-footer"><button type="button" class="button soft" data-goal-modal-close>Отмена</button><button type="button" class="button soft" data-goal-wizard-save>Сохранить черновик</button><div class="goal-wizard-spacer"></div><button type="button" class="button soft" data-goal-wizard-back hidden>Назад</button><button type="button" class="button" data-goal-wizard-next>Далее</button><button type="submit" class="button" data-goal-wizard-create hidden>Создать цель</button></div>' +
       '</form>', 'goal-wizard-modal'
     );
+    backdrop.querySelector('#goal-wizard-form').dataset.draftId = value.id || '';
     backdrop.querySelector('[name="title"]')?.focus();
   }
 
@@ -200,7 +203,7 @@
     modal(
       '<form id="goal-node-form"><h2>Добавить ' + typeLabel + '</h2><p>Новый узел станет дочерним элементом «' + escapeHtml(parentInfo.node.title) + '».</p>' +
       '<input type="hidden" name="parentId" value="' + escapeHtml(parentId) + '"><input type="hidden" name="nodeType" value="' + type + '">' +
-      '<label>Название<input class="input" name="title" maxlength="120" required placeholder="' + (type === 'milestone' ? 'Например: опубликовать 10 роликов' : 'Например: подготовить сценарий') + '"></label>' +
+      '<label>Название<input class="input" name="title" maxlength="120" placeholder="' + (type === 'milestone' ? 'Например: опубликовать 10 роликов' : 'Например: подготовить сценарий') + '"></label>' +
       '<label>Описание<textarea class="textarea" name="description" rows="2" placeholder="Что входит в этот этап?"></textarea></label>' +
       '<label>Шаблон из банка (необязательно)<select class="select" name="bankTemplateId"><option value="">Создать своё действие</option>' + options + '</select></label>' +
       '<label>Бонус за завершение этапа, XP и монеты<input class="input" name="rewardAmount" type="number" min="0" max="500" value="0"></label>' +
@@ -358,7 +361,7 @@
       const form = saveDraft.closest('form');
       const data = new FormData(form);
       const draft = {
-        id: uid('goal-draft'),
+        id: saveDraft.closest('form').dataset.draftId || uid('goal-draft'),
         title: String(data.get('title') || '').trim(),
         summary: String(data.get('summary') || '').trim(),
         why: String(data.get('why') || '').trim(),
@@ -367,12 +370,32 @@
         deadline: String(data.get('deadline') || '')
       };
       if (!draft.title) { form.querySelector('[name="title"]').focus(); return true; }
+      state.goalDrafts = state.goalDrafts.filter(item => item.id !== draft.id);
       state.goalDrafts.unshift(draft);
       saveDraft.closest('.goal-modal-backdrop').remove();
       ctx.persist(); ctx.render(); ctx.toast('Черновик цели сохранён.');
       return true;
     }
 
+    const goalStartToggle = event.target.closest('[data-goal-start-date-toggle]');
+    if (goalStartToggle) {
+      const backdrop = goalStartToggle.closest('.goal-modal-backdrop'), field = backdrop.querySelector('[name="startDate"]'), calendar = backdrop.querySelector('[data-goal-start-date-calendar]');
+      calendar.hidden = !calendar.hidden; goalStartCalendarMonth = parseDate(field.value || todayKey());
+      calendar.innerHTML = calendarMarkup(field.value, goalStartCalendarMonth, 'goal-start', state.weekStart); return true;
+    }
+    const goalStartShift = event.target.closest('[data-goal-start-month]');
+    if (goalStartShift) {
+      goalStartCalendarMonth.setMonth(goalStartCalendarMonth.getMonth() + Number(goalStartShift.dataset.goalStartMonth));
+      const backdrop = goalStartShift.closest('.goal-modal-backdrop');
+      backdrop.querySelector('[data-goal-start-date-calendar]').innerHTML = calendarMarkup(backdrop.querySelector('[name="startDate"]').value, goalStartCalendarMonth, 'goal-start', state.weekStart); return true;
+    }
+    const goalStartDate = event.target.closest('[data-goal-start-date]');
+    if (goalStartDate) {
+      const backdrop = goalStartDate.closest('.goal-modal-backdrop');
+      backdrop.querySelector('[name="startDate"]').value = goalStartDate.dataset.goalStartDate;
+      backdrop.querySelector('[data-goal-start-date-toggle]').textContent = fmtDate(goalStartDate.dataset.goalStartDate) + ' ▾';
+      backdrop.querySelector('[data-goal-start-date-calendar]').hidden = true; return true;
+    }
     const goalDateToggle = event.target.closest('[data-goal-date-toggle]');
     if (goalDateToggle) {
       const backdrop = goalDateToggle.closest('.goal-modal-backdrop');
@@ -589,9 +612,9 @@
     if (form.id === 'goal-node-form') {
       event.preventDefault();
       const data = new FormData(form), info = findNode(ctx.state, String(data.get('parentId')));
-      const title = String(data.get('title') || '').trim();
-      if (!info || !title) return true;
       const bankItem = ctx.state.bank.find(item => item.id === String(data.get('bankTemplateId') || ''));
+      const title = String(data.get('title') || '').trim() || (bankItem && bankItem.title) || '';
+      if (!info || !title) { form.querySelector('[name="title"]').focus(); return true; }
       const node = {
         id: uid('node'),
         type: String(data.get('nodeType') || 'action'),
