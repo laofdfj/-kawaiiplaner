@@ -64,3 +64,13 @@ begin
   end if;
 end;
 $$;
+-- Restrict direct API execution of the optional project-wide RLS event trigger.
+-- The postgres-owned event trigger continues to run on DDL; public API roles
+-- do not need to invoke this SECURITY DEFINER function directly.
+do $$
+begin
+  if to_regprocedure('public.rls_auto_enable()') is not null then
+    revoke execute on function public.rls_auto_enable() from public, anon, authenticated;
+  end if;
+end;
+$$;
