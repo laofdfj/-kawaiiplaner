@@ -371,7 +371,7 @@
   function highlightSelection(color) { const selection = window.getSelection(); if (!selection || selection.isCollapsed) { toast('Сначала выдели слова на странице.'); return; } const range = selection.getRangeAt(0); const mark = document.createElement('mark'); mark.className = color === 'clear' ? '' : `mark-${color}`; try { range.surroundContents(mark); const block = range.commonAncestorContainer.parentElement?.closest('.diary-block'); if (block) { const item = diaryEntry().blocks.find(x => x.id === block.dataset.blockId); if (item) item.html = block.innerHTML.replace(/<div class="block-tools">[\s\S]*?<\/div>/, ''); } saveEntry(); } catch { toast('Выдели фрагмент внутри одного текстового блока.'); } }
 
   document.addEventListener('click', event => {
-    if (window.KawaiiGoals && window.KawaiiGoals.handleClick(event, { state, render, persist, toast, awardReward })) return;
+    if (window.KawaiiGoals && window.KawaiiGoals.handleClick(event, { state, render, persist, toast, awardReward, setView })) return;
     const menuToggle = event.target.closest('[data-hud-menu-toggle]');
     if (menuToggle) {
       const menu = $('#game-menu'), open = Boolean(menu?.hidden);
@@ -442,7 +442,7 @@
     playSound('tap');
   });
   document.addEventListener('submit', event => {
-    if (window.KawaiiGoals && window.KawaiiGoals.handleSubmit(event, { state, render, persist, toast, awardReward })) return;
+    if (window.KawaiiGoals && window.KawaiiGoals.handleSubmit(event, { state, render, persist, toast, awardReward, setView })) return;
     if(event.target.id==='event-form'){event.preventDefault();const d=new FormData(event.target);state.events.push({id:uid('event'),title:String(d.get('title')).trim(),date:state.selectedDate,time:String(d.get('time')||''),duration:Math.max(5,Number(d.get('duration'))||30),color:String(d.get('color')),repeat:String(d.get('repeat')),note:String(d.get('note')||'').trim()});render();toast('Событие добавлено в календарь.');}
     
     if(event.target.id==='goal-form'){event.preventDefault();const d=new FormData(event.target),title=String(d.get('title')).trim();if(title){state.goals.unshift({id:uid('goal'),title,description:String(d.get('description')||'').trim(),deadline:String(d.get('deadline')||''),steps:[]});render();toast('Цель добавлена.');}}
